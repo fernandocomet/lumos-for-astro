@@ -7,6 +7,11 @@ dist/
 # dependencies
 node_modules/
 
+# sanity studio
+studio/node_modules
+studio/dist
+studio/.sanity
+
 # logs
 npm-debug.log*
 yarn-debug.log*
