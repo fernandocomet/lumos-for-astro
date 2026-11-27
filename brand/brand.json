@@ -7,9 +7,9 @@
       "sha256": "bbd5d457c8c2a11255f5aa742b31121f0591e0cb3e0b799459f0f32f3a03fc59"
     },
     {
-      "bytes": 11362,
+      "bytes": 30473,
       "path": "changelog.md",
-      "sha256": "ef03d3863e429eb098e813e859d5c6b4f2685550d6b8b9944f01169c8decd9dd"
+      "sha256": "39df5713825d9461884ab53fa6b035430d5b3be41b4b8205403142a146319dc2"
     },
     {
       "bytes": 1623,
@@ -37,9 +37,9 @@
       "sha256": "1bfe98495ffd7aeb763b176a47857cf87fa4886f2d8593e66732c3475ce3751e"
     },
     {
-      "bytes": 12324,
+      "bytes": 12637,
       "path": "tokens/tokens.json",
-      "sha256": "20009824a4c0dfdf7bea9c9f9e463f8f2b27194f5486eb1afa2425b2d177d1c0"
+      "sha256": "43cbe3c7a57b17aaaa557af6f7431e714c23e32645781c59ad342068e967d968"
     },
     {
       "bytes": 80,

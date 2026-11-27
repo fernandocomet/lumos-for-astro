@@ -2,9 +2,6 @@
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import Heading from "@/components/typography/Heading.astro";
-import Eyebrow from "@/components/typography/Eyebrow.astro";
-import Img from "@/components/media/Img.astro";
-import lumos_background from "@/assets/graphics/lumos-background.svg";
 import Icon from "@/components/media/Icon.astro";
 import logo_icon from "@/assets/logo/logo-icon.svg";
 import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
@@ -19,7 +16,7 @@ import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
     style="min-height: calc(100svh - var(--nav-height));"
   >
     <ContentWrapper
-      class="flex-grow theme-brand"
+      class="flex-grow theme-invert background-2"
       variant="card"
       mediaOpacity={100}
     >
@@ -27,15 +24,6 @@ import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
       <Heading variant="display" tag="h1" class="margin-block-8">
         Style Guide
       </Heading>
-      <Eyebrow variant="tag">v1.0.5</Eyebrow>
-      <Img
-        slot="column2"
-        src={lumos_background}
-        width={1920}
-        height={1080}
-        loading="eager"
-        fetchPriority="high"
-      />
     </ContentWrapper>
   </Section>
 </Layout>

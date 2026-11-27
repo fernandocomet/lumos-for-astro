@@ -13,15 +13,31 @@ export default defineConfig({
   ],
   fonts: [
     {
-      name: "Inter",
-      cssVariable: "--font-inter",
+      name: "Inter Tight",
+      cssVariable: "--font-inter-tight",
       provider: fontProviders.local(),
+      fallbacks: ["system-ui", "sans-serif"],
       options: {
         variants: [
           {
-            weight: 400,
+            weight: "100 900",
             style: "normal",
-            src: ["./src/assets/fonts/inter-regular.woff2"],
+            src: ["./src/assets/fonts/inter-tight-variable.woff2"],
+          },
+        ],
+      },
+    },
+    {
+      name: "Figtree",
+      cssVariable: "--font-figtree",
+      provider: fontProviders.local(),
+      fallbacks: ["system-ui", "sans-serif"],
+      options: {
+        variants: [
+          {
+            weight: "300 900",
+            style: "normal",
+            src: ["./src/assets/fonts/figtree-variable.woff2"],
           },
         ],
       },
