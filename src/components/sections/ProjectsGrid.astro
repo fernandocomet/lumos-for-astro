@@ -1,0 +1,124 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import ExternalLink from "@/components/utility/ExternalLink.astro";
+import type { Vibecoding } from "@/lib/queries.ts";
+import { childLevel, type HeadingLevel } from "./types.ts";
+
+interface Props {
+  items: Vibecoding[];
+  heading?: string | null;
+  /** Show the tag filter. Defaults to true. */
+  filter?: boolean;
+  headingLevel?: HeadingLevel;
+}
+
+const { items, heading, filter = true, headingLevel = "h2" } = Astro.props;
+const entries = items.filter((e) => e.title);
+const tags = (["Project", "Writing", "Skill"] as const).filter((t) => entries.some((e) => e.tag === t));
+const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
+// Unique per instance, so two grids on one page don't share radios.
+const id = `projects-${Math.random().toString(36).slice(2, 8)}`;
+const formatDate = (d: string) =>
+  new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
+    year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+  });
+---
+
+{entries.length > 0 && (
+  <Section class="projects-grid" data-projects>
+    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+
+    {filter && tags.length > 1 && (
+      <>
+        {/* Hidden until the script runs, so without JS every entry stays visible. */}
+        <fieldset class="projects-grid_filter" data-projects-filter hidden>
+          <legend>Filter by tag</legend>
+          <label class="projects-grid_option"><input type="radio" name={id} value="all" checked /> All</label>
+          {tags.map((t) => <label class="projects-grid_option"><input type="radio" name={id} value={t} /> {t}</label>)}
+        </fieldset>
+        <p class="sr-only" aria-live="polite" data-projects-status></p>
+      </>
+    )}
+
+    <ul class="card-grid" role="list" data-projects-list>
+      {entries.map((e) => (
+        <li class="section-card card-grid_item" data-tag={e.tag ?? ""}>
+          <article class="projects-grid_card">
+            {e.tag && <span class="section-tag">{e.tag}</span>}
+            <Heading tag={itemLevel} variant="h4">{e.title}</Heading>
+            {e.date && <time class="link-collection_meta" datetime={e.date}>{formatDate(e.date)}</time>}
+            {e.tools && e.tools.length > 0 && (
+              <ul class="projects-grid_tools" aria-label="Tools" role="list">
+                {e.tools.map((tool) => <li>{tool}</li>)}
+              </ul>
+            )}
+            {e.description && <Paragraph>{e.description}</Paragraph>}
+            {e.link && <p class="projects-grid_link"><ExternalLink href={e.link}>View {e.title}</ExternalLink></p>}
+          </article>
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-projects]")) {
+    const filter = root.querySelector<HTMLFieldSetElement>("[data-projects-filter]");
+    const status = root.querySelector<HTMLElement>("[data-projects-status]");
+    const items = root.querySelectorAll<HTMLLIElement>("[data-projects-list] > li");
+    if (!filter || !status) continue;
+    filter.hidden = false;
+    filter.addEventListener("change", (event) => {
+      const value = (event.target as HTMLInputElement).value;
+      let shown = 0;
+      items.forEach((item) => {
+        const match = value === "all" || item.dataset.tag === value;
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      status.textContent = `Showing ${shown} ${shown === 1 ? "entry" : "entries"}`;
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .projects-grid_filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin: 0 0 var(--space-6);
+      padding: 0;
+      border: 0;
+      &[hidden] { display: none; }
+      legend { margin-bottom: var(--space-3); font-weight: 600; }
+    }
+    .projects-grid_option {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-round);
+      cursor: pointer;
+      &:has(:checked) { background-color: var(--text); color: var(--background); border-color: var(--text); }
+      &:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+      input { accent-color: currentColor; margin: 0; }
+    }
+    .projects-grid_card { display: grid; gap: var(--space-3); align-content: start; justify-items: start; }
+    .projects-grid_tools {
+      display: flex; flex-wrap: wrap; gap: var(--space-1); padding: 0; margin: 0;
+      li {
+        padding: 0.125rem var(--space-2);
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-small);
+        font-size: var(--text-small);
+        line-height: 1.5;
+      }
+    }
+    .projects-grid_link { margin: 0; }
+    .card-grid_item[hidden] { display: none; }
+  }
+</style>

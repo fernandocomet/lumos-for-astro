@@ -1,0 +1,45 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import ExternalLink from "@/components/utility/ExternalLink.astro";
+import type { HeadingLevel } from "./types.ts";
+
+interface Props {
+  name: string;
+  year?: string | null;
+  role?: string | null;
+  url?: string | null;
+  about?: string | null;
+  headingLevel?: HeadingLevel;
+}
+
+const { name, year, role, url, about, headingLevel = "h1" } = Astro.props;
+const meta = [year, role].filter(Boolean);
+---
+
+<Section paddingTop="large" paddingBottom="medium" class="hero-work">
+  <ContentWrapper>
+    <Heading tag={headingLevel} variant="display" maxWidth={20}>{name}</Heading>
+    {meta.length > 0 && (
+      <ul class="section-meta" aria-label="Project details">
+        {meta.map((m) => <li>{m}</li>)}
+      </ul>
+    )}
+    {about && <Paragraph variant="large" maxWidth={60}>{about}</Paragraph>}
+    {url && (
+      <p class="hero-work_link">
+        <ExternalLink href={url} class="button_wrap">
+          <span class="button_text text-style-trim">Visit site</span>
+        </ExternalLink>
+      </p>
+    )}
+  </ContentWrapper>
+</Section>
+
+<style is:global>
+  @layer components {
+    .hero-work_link { margin-top: var(--space-6); }
+  }
+</style>

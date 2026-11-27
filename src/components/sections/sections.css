@@ -41,4 +41,90 @@
     border-radius: var(--radius-main);
     background-color: var(--background-2);
   }
+
+  /* Small outlined label: service tags, section tags, vibecoding tags. */
+  .section-tag {
+    display: inline-block;
+    width: fit-content;
+    padding: 0.125rem var(--space-3);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-round);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .section-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    padding: 0;
+    margin: var(--space-4) 0 0;
+    list-style: none;
+    color: var(--text-2);
+  }
+
+  /* Text-only link lists and grids (works, services). */
+  .link-collection {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    &.is-list > li { border-bottom: var(--border-width) solid var(--border); }
+    &.is-list > li:first-child { border-top: var(--border-width) solid var(--border); }
+    &.is-grid {
+      display: grid;
+      gap: var(--site-gutter);
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    }
+  }
+  .link-collection_item {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    justify-items: start;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    .is-list & {
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      padding: var(--space-5) 0;
+      @media (width < 30rem) { grid-template-columns: 1fr; }
+    }
+    .is-grid & { padding: var(--space-5); }
+    .is-grid &:not(.section-card) {
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-main);
+    }
+    &:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: var(--radius-small); }
+    @media (hover: hover) {
+      &:hover .link-collection_title { text-decoration: underline; text-underline-offset: 0.2em; }
+    }
+  }
+  .link-collection_title { margin: 0; }
+  .link-collection_meta { color: var(--text-2); font-size: var(--text-small); }
+
+  /* Text-only card grid (CardGrid, ProjectsGrid). */
+  .card-grid {
+    display: grid;
+    gap: var(--site-gutter);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+  .card-grid_item {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    justify-items: start;
+    padding: var(--space-6);
+    & > :is(h2, h3, h4, p) { margin: 0; }
+  }
+
+  /* Space between a section heading and its content. */
+  :is(.works-collection, .services-grid, .sections-slider, .card-grid-section, .projects-grid, .faq, .testimonials) > * > :is(h1, h2, h3):first-child,
+  :is(.works-collection, .services-grid, .sections-slider, .card-grid-section, .projects-grid, .faq, .testimonials) :is(h1, h2, h3).heading_wrap:first-child {
+    margin-bottom: var(--space-6);
+  }
 }

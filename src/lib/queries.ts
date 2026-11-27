@@ -101,6 +101,33 @@ export const workImagesQuery = `*[_type == "work"] | order(year desc, name asc) 
   "images": [challenge.image, contribution.image, situation.image, task.image, action.image, result.image][defined(asset)] ${image}
 }`;
 
+export interface Faq {
+  _id: string;
+  question?: string | null;
+  /** Plain text. Line breaks are kept; lines starting with "- " form a list. */
+  answer?: string | null;
+  order?: number | null;
+}
+
+export interface Testimonial {
+  _id: string;
+  quote?: string | null;
+  name?: string | null;
+  role?: string | null;
+  company?: string | null;
+  photo?: SanityImage | null;
+  url?: string | null;
+  order?: number | null;
+}
+
+export const faqsQuery = `*[_type == "faq"] | order(order asc) {
+  _id, question, answer, order
+}`;
+
+export const testimonialsQuery = `*[_type == "testimonial"] | order(order asc) {
+  _id, quote, name, role, company, url, order, photo ${image}
+}`;
+
 export const vibecodingQuery = `*[_type == "vibecoding"] | order(date desc) {
   _id, title, tag, tools, description, link, date
 }`;

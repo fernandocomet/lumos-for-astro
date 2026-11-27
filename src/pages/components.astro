@@ -11,9 +11,32 @@ import ImagesGrid from "@/components/sections/ImagesGrid.astro";
 import Video from "@/components/sections/Video.astro";
 import Marquee from "@/components/sections/Marquee.astro";
 import CTA from "@/components/sections/CTA.astro";
+import HeroWork from "@/components/sections/HeroWork.astro";
+import WorksCollection from "@/components/sections/WorksCollection.astro";
+import ServicesGrid from "@/components/sections/ServicesGrid.astro";
+import SectionsSlider from "@/components/sections/SectionsSlider.astro";
+import CardGrid from "@/components/sections/CardGrid.astro";
+import ProjectsGrid from "@/components/sections/ProjectsGrid.astro";
+import FAQAccordion from "@/components/sections/FAQAccordion.astro";
+import TestimonialsSlider from "@/components/sections/TestimonialsSlider.astro";
 import type { MediaImage } from "@/components/sections/types.ts";
 import { sanityFetch } from "@/lib/sanity.ts";
-import { workImagesQuery, type SanityImage } from "@/lib/queries.ts";
+import {
+  workImagesQuery, worksQuery, servicesQuery, vibecodingQuery, faqsQuery, testimonialsQuery,
+  type SanityImage, type Work, type Service, type Vibecoding, type Faq, type Testimonial,
+} from "@/lib/queries.ts";
+
+// Real Sanity data for the Sanity-driven sections.
+const [allWorks, services, vibe, faqs, testimonials] = await Promise.all([
+  sanityFetch<Work[]>(worksQuery),
+  sanityFetch<Service[]>(servicesQuery),
+  sanityFetch<Vibecoding[]>(vibecodingQuery),
+  sanityFetch<Faq[]>(faqsQuery),
+  sanityFetch<Testimonial[]>(testimonialsQuery),
+]);
+const work = allWorks[0];
+const service = services.find((s) => (s.sections?.length ?? 0) > 0) ?? services[0];
+const serviceSections = service?.sections ?? [];
 
 // Placeholder images: real work images, fetched live from Sanity.
 const works = await sanityFetch<{ name?: string; images?: SanityImage[] }[]>(workImagesQuery);
@@ -35,6 +58,15 @@ const entries = [
   { id: "video", name: "Video", props: "src, poster, label" },
   { id: "marquee-text", name: "Marquee", props: 'variant="text", items[]' },
   { id: "marquee-logos", name: "Marquee", props: 'variant="logos", items[]' },
+  { id: "hero-work", name: "HeroWork", props: "name, year, role, url, about, headingLevel=h1" },
+  { id: "works-list", name: "WorksCollection", props: 'works[], variant="list", limit={4}' },
+  { id: "works-grid", name: "WorksCollection", props: 'works[], variant="grid", heading="Other work", exclude={slug}, limit={6}' },
+  { id: "services-grid", name: "ServicesGrid", props: "services[], heading, exclude={slug}" },
+  { id: "sections-slider", name: "SectionsSlider", props: 'sections[], heading, ratio="4/3"' },
+  { id: "card-grid", name: "CardGrid", props: 'sections[], heading="My approach"' },
+  { id: "projects-grid", name: "ProjectsGrid", props: "items[], heading, filter=true" },
+  { id: "faq", name: "FAQAccordion", props: "items[], heading" },
+  { id: "testimonials", name: "TestimonialsSlider", props: "items[], heading, label" },
   { id: "cta", name: "CTA", props: 'title, text, image, buttonLabel, buttonHref, ratio="4/3" (fit defaults to cover)' },
 ];
 const label = (id: string) => entries.find((e) => e.id === id)!;
@@ -98,6 +130,37 @@ const label = (id: string) => entries.find((e) => e.id === id)!;
 
     <p class="catalog_label"><code>{label("marquee-logos").name}</code> <span>{label("marquee-logos").props}</span></p>
     <Marquee variant="logos" items={firstOfEach} label="[TODO: Logos label]" />
+
+    {work && (
+      <>
+        <p class="catalog_label"><code>{label("hero-work").name}</code> <span>{label("hero-work").props}</span></p>
+        <HeroWork headingLevel="h2" name={work.name ?? ""} year={work.year} role={work.role} url={work.url} about={work.about} />
+      </>
+    )}
+
+    <p class="catalog_label"><code>{label("works-list").name}</code> <span>{label("works-list").props}</span></p>
+    <WorksCollection works={allWorks} variant="list" limit={4} />
+
+    <p class="catalog_label"><code>{label("works-grid").name}</code> <span>{label("works-grid").props}</span></p>
+    <WorksCollection works={allWorks} variant="grid" heading="Other work" exclude={work?.slug} limit={6} />
+
+    <p class="catalog_label"><code>{label("services-grid").name}</code> <span>{label("services-grid").props}</span></p>
+    <ServicesGrid services={services} heading="Other services" exclude={service?.slug} />
+
+    <p class="catalog_label"><code>{label("sections-slider").name}</code> <span>{label("sections-slider").props}</span></p>
+    <SectionsSlider sections={serviceSections} heading={service?.heroTitle ?? "Service sections"} />
+
+    <p class="catalog_label"><code>{label("card-grid").name}</code> <span>{label("card-grid").props}</span></p>
+    <CardGrid sections={serviceSections} heading="My approach" />
+
+    <p class="catalog_label"><code>{label("projects-grid").name}</code> <span>{label("projects-grid").props}</span></p>
+    <ProjectsGrid items={vibe.slice(0, 6)} heading="Vibe coding" />
+
+    <p class="catalog_label"><code>{label("faq").name}</code> <span>{label("faq").props}</span></p>
+    <FAQAccordion items={faqs} heading="Frequently asked questions" />
+
+    <p class="catalog_label"><code>{label("testimonials").name}</code> <span>{label("testimonials").props}</span></p>
+    <TestimonialsSlider items={testimonials} heading="What people say" />
 
     <p class="catalog_label"><code>{label("cta").name}</code> <span>{label("cta").props}</span></p>
     <CTA

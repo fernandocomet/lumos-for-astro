@@ -1,0 +1,33 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import type { Section as SectionData } from "@/lib/queries.ts";
+import { childLevel, type HeadingLevel } from "./types.ts";
+
+interface Props {
+  sections: SectionData[];
+  /** Optional heading, e.g. "My approach". */
+  heading?: string | null;
+  headingLevel?: HeadingLevel;
+}
+
+const { sections, heading, headingLevel = "h2" } = Astro.props;
+const items = sections.filter((s) => s.title || s.content);
+const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
+---
+
+{items.length > 0 && (
+  <Section class="card-grid-section">
+    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+    <ul class="card-grid" role="list">
+      {items.map((s) => (
+        <li class="section-card card-grid_item">
+          {s.tag && <span class="section-tag">{s.tag}</span>}
+          {s.title && <Heading tag={itemLevel} variant="h4">{s.title}</Heading>}
+          {s.content && <Paragraph>{s.content}</Paragraph>}
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}

@@ -1,0 +1,74 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Slider from "@/components/interactive/Slider.astro";
+import Heading from "@/components/typography/Heading.astro";
+import SanityImage from "@/components/media/SanityImage.astro";
+import ExternalLink from "@/components/utility/ExternalLink.astro";
+import type { Testimonial } from "@/lib/queries.ts";
+import type { HeadingLevel } from "./types.ts";
+
+interface Props {
+  items: Testimonial[];
+  heading?: string | null;
+  label?: string;
+  headingLevel?: HeadingLevel;
+}
+
+const { items, heading, label = heading ?? "Testimonials", headingLevel = "h2" } = Astro.props;
+const quotes = items.filter((t) => t.quote && t.name);
+---
+
+{quotes.length > 0 && (
+  <Section class="testimonials">
+    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+    <Slider label={label} xsmall={1.05} medium={1.6} large={2.2}>
+      {quotes.map((t) => (
+        <figure class="testimonial section-card">
+          <blockquote class="testimonial_quote"><p>{t.quote}</p></blockquote>
+          <figcaption class="testimonial_caption">
+            {t.photo?.asset && <SanityImage image={t.photo} sizes="48px" class="testimonial_photo" />}
+            <span class="testimonial_who">
+              <span class="testimonial_name">{t.name}</span>
+              {(t.role || t.company) && (
+                <span class="testimonial_meta">
+                  {t.role}
+                  {t.role && t.company && ", "}
+                  {t.company && (t.url ? <ExternalLink href={t.url}>{t.company}</ExternalLink> : t.company)}
+                </span>
+              )}
+            </span>
+          </figcaption>
+        </figure>
+      ))}
+    </Slider>
+  </Section>
+)}
+
+<style is:global>
+  @layer components {
+    .testimonials .slider_list { align-items: stretch; }
+    .testimonial {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-6);
+      margin: 0;
+      padding: var(--space-6);
+    }
+    .testimonial_quote { margin: 0; font-size: var(--text-large, 1.125rem); line-height: 1.5; }
+    .testimonial_quote p::before { content: "\201C"; }
+    .testimonial_quote p::after { content: "\201D"; }
+    .testimonial_caption { display: flex; align-items: center; gap: var(--space-3); }
+    .testimonial_photo {
+      flex: none;
+      width: 3rem;
+      height: 3rem;
+      border-radius: var(--radius-round);
+      object-fit: cover;
+      background-color: var(--background-3);
+    }
+    .testimonial_who { display: grid; }
+    .testimonial_name { font-weight: 600; }
+    .testimonial_meta { color: var(--text-2); font-size: var(--text-small); }
+  }
+</style>

@@ -36,6 +36,10 @@ export interface MediaDisplay {
 
 export type HeadingLevel = "h1" | "h2" | "h3";
 
+/** Item heading level one step below the section heading. */
+export const childLevel = (level: HeadingLevel): "h2" | "h3" | "h4" =>
+  level === "h1" ? "h2" : level === "h2" ? "h3" : "h4";
+
 export interface SectionButton {
   label: string;
   href: string;

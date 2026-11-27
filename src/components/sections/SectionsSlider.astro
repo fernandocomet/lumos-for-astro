@@ -1,0 +1,53 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Slider from "@/components/interactive/Slider.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import SectionMedia from "./SectionMedia.astro";
+import type { Section as SectionData } from "@/lib/queries.ts";
+import { childLevel, type HeadingLevel, type MediaDisplay } from "./types.ts";
+
+interface Props extends MediaDisplay {
+  sections: SectionData[];
+  heading?: string | null;
+  /** Accessible name for the slider. */
+  label?: string;
+  headingLevel?: HeadingLevel;
+}
+
+const { sections, heading, label = heading ?? "Service sections", headingLevel = "h2", ratio = "4/3", fit, imageBackground = false } = Astro.props;
+const items = sections.filter((s) => s.title || s.content || s.image?.asset);
+const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
+---
+
+{items.length > 0 && (
+  <Section class="sections-slider">
+    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+    <Slider label={label} xsmall={1.1} medium={2.2} large={3}>
+      {items.map((s) => (
+        <article class="sections-slider_slide">
+          {s.image?.asset && (
+            <SectionMedia
+              image={{ kind: "sanity", image: s.image }}
+              ratio={ratio}
+              fit={fit}
+              background={imageBackground}
+              sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 90vw"
+            />
+          )}
+          {s.tag && <span class="section-tag">{s.tag}</span>}
+          {s.title && <Heading tag={itemLevel} variant="h4">{s.title}</Heading>}
+          {s.content && <Paragraph>{s.content}</Paragraph>}
+        </article>
+      ))}
+    </Slider>
+  </Section>
+)}
+
+<style is:global>
+  @layer components {
+    .sections-slider .slider_list { align-items: start; }
+    .sections-slider_slide { display: grid; gap: var(--space-3); align-content: start; }
+    .sections-slider_slide > .section-tag { justify-self: start; margin-top: var(--space-2); }
+  }
+</style>

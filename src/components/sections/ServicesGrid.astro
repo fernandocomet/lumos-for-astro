@@ -1,0 +1,34 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import type { ServiceLink } from "@/lib/queries.ts";
+import { childLevel, type HeadingLevel } from "./types.ts";
+
+interface Props {
+  services: ServiceLink[];
+  heading?: string | null;
+  /** Slug to leave out, e.g. the current service. */
+  exclude?: string | null;
+  headingLevel?: HeadingLevel;
+}
+
+const { services, heading, exclude, headingLevel = "h2" } = Astro.props;
+const items = services.filter((s) => s.slug && s.heroTitle && s.slug !== exclude);
+const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
+---
+
+{items.length > 0 && (
+  <Section class="services-grid">
+    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+    <ul class="link-collection is-grid" role="list">
+      {items.map((s) => (
+        <li>
+          <a href={`/services/${s.slug}`} class="link-collection_item section-card">
+            <Heading tag={itemLevel} variant="h4" class="link-collection_title">{s.heroTitle}</Heading>
+            {s.heroTag && <span class="section-tag">{s.heroTag}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}
