@@ -29,26 +29,10 @@ export const mainLinks: NavItem[] = [
   { label: "Vibecoding", href: "/vibecoding" },
 ];
 
-/**
- * Make an exported icon theme-aware and decorative:
- * - drop XML prolog, comments, title/desc (the link label is the only name)
- * - drop ids (several inline copies would duplicate them)
- * - white fills follow the text color; dark cut-out glyphs follow the background
- */
+/** Icons are decorative; the link's aria-label is the only name. */
 const decorative = (svg: string) =>
   svg
-    .replace(/<\?xml[^>]*\?>/, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<title>[\s\S]*?<\/title>/, "")
-    .replace(/<desc>[\s\S]*?<\/desc>/, "")
-    .replace(/\s(id|role)="[^"]*"/g, "")
-    .replace(/\s(width|height)="\d+px"/g, "")
-    .replace(/fill="#FFFFFF"/gi, 'fill="currentColor"')
-    .replace(/fill="#0[0-9]0[0-9]0[0-9]"/gi, 'style="fill: var(--background)"')
-    .replace(
-      "<svg ",
-      '<svg aria-hidden="true" focusable="false" width="20" height="20" ',
-    )
+    .replace("<svg ", '<svg aria-hidden="true" focusable="false" width="20" height="20" ')
     .trim();
 
 export const socialLinks: SocialItem[] = [
