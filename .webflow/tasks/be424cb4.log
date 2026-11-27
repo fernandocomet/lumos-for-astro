@@ -1,0 +1,27 @@
+
+> lumos-for-astro@1.0.5 dev
+> astro dev
+
+13:52:15 [vite] connected.
+13:52:15 [types] Generated 0ms
+13:52:15 [vite] connected.
+ astro  v7.4.13 ready in 233 ms
+┃ Local    http://localhost:4321/
+┃ Network  use --host to expose
+13:52:15 watching for file changes...
+13:52:15 [200] / 18ms
+13:52:16 [200] / 8ms
+13:52:17 [200] / 2ms
+13:52:17 [200] /_image 92ms
+13:52:25 [WARN] [router] Blocked cross-origin request to / (Sec-Fetch-Site: cross-site, Sec-Fetch-Mode: no-cors). Cross-origin subresource requests are not allowed on the dev server for security reasons.
+13:53:09 [200] / 30ms
+15:02:04 [200] /example-components 32ms
+15:27:48 [200] /example-components 815ms
+15:27:48 [200] / 7ms
+16:48:18 [200] /example-components 315ms
+17:41:27 [200] /example-components 383ms
+23:41:05 [200] /example-components 248ms
+23:41:08 [200] /example-components 731ms
+11:06:38 [200] /example-components 905ms
+11:44:52 [200] / 115ms
+12:12:23 [200] / 58ms

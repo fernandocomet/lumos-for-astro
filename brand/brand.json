@@ -1,0 +1,66 @@
+{
+  "brandId": "local_679406fdb87644969ac102eceba945ce",
+  "files": [
+    {
+      "bytes": 743,
+      "path": "README.md",
+      "sha256": "bbd5d457c8c2a11255f5aa742b31121f0591e0cb3e0b799459f0f32f3a03fc59"
+    },
+    {
+      "bytes": 11362,
+      "path": "changelog.md",
+      "sha256": "ef03d3863e429eb098e813e859d5c6b4f2685550d6b8b9944f01169c8decd9dd"
+    },
+    {
+      "bytes": 1623,
+      "path": "rules.md",
+      "sha256": "465ee0c1c428ad0190c8d173d59fd80df8a9e256e1448acbe5f3c9b642767b75"
+    },
+    {
+      "bytes": 81,
+      "path": "strategy/audience.md",
+      "sha256": "6c1f1bd178762d8a68deec1945bf2dcd24c6cd017fe9638d23d93f98c4d9091b"
+    },
+    {
+      "bytes": 571,
+      "path": "strategy/positioning.md",
+      "sha256": "98abf602f927c52065b5561d9b236c832879170f423238ac5c7c54b1a3c224dc"
+    },
+    {
+      "bytes": 1068,
+      "path": "strategy/strategy.md",
+      "sha256": "7eed3bf266ae4b179188bc23b290441c41af45c97261bc0fcbb701f03ca18f2c"
+    },
+    {
+      "bytes": 20,
+      "path": "strategy/values.md",
+      "sha256": "1bfe98495ffd7aeb763b176a47857cf87fa4886f2d8593e66732c3475ce3751e"
+    },
+    {
+      "bytes": 12324,
+      "path": "tokens/tokens.json",
+      "sha256": "20009824a4c0dfdf7bea9c9f9e463f8f2b27194f5486eb1afa2425b2d177d1c0"
+    },
+    {
+      "bytes": 80,
+      "path": "voice/messaging.md",
+      "sha256": "724d488706522a28150a130ba746b160c3663becca31f98752089db68047ddf4"
+    },
+    {
+      "bytes": 698,
+      "path": "voice/vocabulary.md",
+      "sha256": "f189b849d4e6343693d5f1b2f134ff3a868af544820c7b219a1cb26f2220b999"
+    },
+    {
+      "bytes": 909,
+      "path": "voice/voice-and-tone.md",
+      "sha256": "e492430f0dcecd3d44d06478718b83757f4b9024ce7c49058c06b6f35c618611"
+    }
+  ],
+  "formatVersion": "1.0",
+  "name": "Claude",
+  "origin": {
+    "kind": "project"
+  },
+  "owner": "Fernando Comet"
+}

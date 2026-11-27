@@ -1,0 +1,42 @@
+:root {
+  /* color.primary */
+  --color-primary: #da7757;
+  /* color.secondary */
+  --color-secondary: #8a381c;
+  /* color.neutral */
+  --color-neutral: #827d75;
+  /* color.background */
+  --color-background: #ffffff;
+  /* spacing.1 */
+  --spacing-1: 0.25rem;
+  /* spacing.2 */
+  --spacing-2: 0.5rem;
+  /* spacing.3 */
+  --spacing-3: 0.75rem;
+  /* spacing.4 */
+  --spacing-4: 1rem;
+  /* spacing.6 */
+  --spacing-6: 1.5rem;
+  /* spacing.8 */
+  --spacing-8: 2rem;
+  /* spacing.12 */
+  --spacing-12: 3rem;
+  /* spacing.16 */
+  --spacing-16: 4rem;
+  /* size.icon */
+  --size-icon: 20px;
+  /* size.control */
+  --size-control: 40px;
+  /* size.target-min */
+  --size-target-min: 44px;
+  /* radius.sm */
+  --radius-sm: 6px;
+  /* radius.md */
+  --radius-md: 8px;
+  /* radius.lg */
+  --radius-lg: 10px;
+  /* radius.xl */
+  --radius-xl: 14px;
+  /* radius.full */
+  --radius-full: 9999px;
+}
