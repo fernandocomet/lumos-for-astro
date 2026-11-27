@@ -1,8 +1,8 @@
 ---
-import Icon from "@/components/media/Icon.astro";
+import Logo from "@/components/global/Logo.astro";
+import { mainLinks } from "@/data/navigation.ts";
 import NavLink from "@/components/global/NavLink.astro";
-import logo from "@/assets/logo/logo.svg";
-import { SITE_NAME } from "@/consts.ts";
+import ThemeToggle from "@/components/global/ThemeToggle.astro";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -17,9 +17,8 @@ const { render = true, navOverlap = false } = Astro.props;
 {render && (
   <header class:list={["nav_wrap", navOverlap && "nav-overlap"]}>
     <div class="nav_inner">
-      <a class="nav_logo" href="/" aria-label={SITE_NAME}>
-        <Icon src={logo} variant="full-width" />
-      </a>
+      <Logo class="nav_logo" />
+      <ThemeToggle />
       <button
         class="nav_toggle"
         type="button"
@@ -32,8 +31,9 @@ const { render = true, navOverlap = false } = Astro.props;
       <nav class="nav_menu" id="nav-menu" aria-label="Main">
         <div class="nav_menu_inner">
           <ul class="nav_links">
-            <NavLink href="/">Home</NavLink>
-            <NavLink href="/example-components">Example Components</NavLink>
+            {mainLinks.map((link) => (
+              <NavLink href={link.href}>{link.label}</NavLink>
+            ))}
           </ul>
         </div>
       </nav>
@@ -76,9 +76,31 @@ const { render = true, navOverlap = false } = Astro.props;
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && nav.classList.contains("open")) {
+      if (!nav.classList.contains("open")) return;
+      if (event.key === "Escape") {
         setOpen(false);
         toggle.focus();
+        return;
+      }
+      // Keep focus on the menu button and the menu links while open.
+      if (event.key === "Tab") {
+        const items = [
+          toggle,
+          ...nav.querySelectorAll<HTMLElement>(".nav_menu a"),
+        ];
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (!active || !items.includes(active)) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey && active === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && active === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     });
 
@@ -133,7 +155,6 @@ const { render = true, navOverlap = false } = Astro.props;
     .nav_logo {
       display: flex;
       align-items: center;
-      width: 6.5rem;
       transition: opacity var(--hover-duration) var(--hover-ease);
       @media (hover: hover) {
         &:hover {
@@ -246,6 +267,7 @@ const { render = true, navOverlap = false } = Astro.props;
       transition: color var(--hover-duration) var(--hover-ease);
       &[aria-current="page"] {
         color: var(--text);
+        text-decoration: underline;
       }
       @media (hover: hover) {
         &:hover {
@@ -286,9 +308,6 @@ const { render = true, navOverlap = false } = Astro.props;
 
       .nav_link {
         padding-block: 0;
-        &[aria-current="page"] {
-          text-decoration: underline;
-        }
       }
     }
   }

@@ -115,15 +115,16 @@ const media =
     ? `--_media-opacity: ${mediaOpacity}`
     : undefined;
 
+const column1 = await slotContent(Astro.slots);
+const column2 = await slotContent(Astro.slots, "column2");
+
+// Force the dark theme only when a visual sits behind the text.
 const variantClasses =
   variant === "stack"
     ? []
     : variant === "card"
-      ? ["card-layout", "theme-dark"]
+      ? ["card-layout", column2 && "theme-dark"]
       : [variant];
-
-const column1 = await slotContent(Astro.slots);
-const column2 = await slotContent(Astro.slots, "column2");
 ---
 
 {render && (column1 || column2) && (
@@ -317,6 +318,7 @@ const column2 = await slotContent(Astro.slots, "column2");
         overflow: clip;
         min-height: 26rem;
         justify-content: center;
+        background-color: var(--background-2);
         & > :first-child {
           padding: var(--space-6);
         }
@@ -327,7 +329,7 @@ const column2 = await slotContent(Astro.slots, "column2");
           z-index: 1;
           --_alignment: center;
         }
-        & > :last-child {
+        & > :last-child:not(:only-child) {
           position: absolute;
           inset: 0;
           border-radius: 0;

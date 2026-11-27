@@ -1,6 +1,6 @@
 ---
-import Icon from "@/components/media/Icon.astro";
-import logo from "@/assets/logo/logo.svg";
+import Logo from "@/components/global/Logo.astro";
+import { mainLinks, socialLinks } from "@/data/navigation.ts";
 import { SITE_NAME } from "@/consts.ts";
 
 interface Props {
@@ -9,29 +9,47 @@ interface Props {
 }
 
 const { render = true } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/+$/, "");
 ---
 
 {render && (
   <footer class="footer_wrap">
     <div class="footer_inner">
       <div class="footer_top">
-        <a class="footer_logo" href="/" aria-label={SITE_NAME}>
-          <Icon src={logo} variant="full-width" />
-        </a>
+        <Logo class="footer_logo" />
         <nav aria-label="Footer">
           <ul class="footer_links">
-            <li>
-              <a class="footer_link" href="/">
-                Home
-              </a>
-            </li>
-            <li>
-              <a class="footer_link" href="/example-components">
-                Example Components
-              </a>
-            </li>
+            {mainLinks.map((link) => (
+              <li>
+                <a
+                  class="footer_link"
+                  href={link.href}
+                  aria-current={path === link.href ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
+      </div>
+      <div class="footer_social">
+        <ul class="footer_social_list" aria-label="Social media">
+          {socialLinks.map((item) => (
+            <li>
+              <a
+                class="footer_social_link"
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${item.label} (opens in a new tab)`}
+              >
+                <Fragment set:html={item.svg} />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
       <div class="footer_bottom">
         <p class="footer_copyright text-style-small">
@@ -80,9 +98,6 @@ const { render = true } = Astro.props;
     }
 
     .footer_logo {
-      display: block;
-      width: 7.5rem;
-      max-width: 100%;
       transition: opacity var(--hover-duration) var(--hover-ease);
       @media (hover: hover) {
         &:hover {
@@ -103,6 +118,56 @@ const { render = true } = Astro.props;
     .footer_link {
       color: var(--text-2);
       text-decoration: none;
+      transition: color var(--hover-duration) var(--hover-ease);
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text);
+        }
+      }
+    }
+
+    .footer_link[aria-current="page"] {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 0.4em;
+      text-decoration-thickness: var(--border-width);
+    }
+
+    /* Icons sit right, under the links. 20px icon + 12px padding = 44px
+       tap target; negative margins cancel padding so the visible gap is 8px
+       and the outer icons line up with the links' edges. */
+    .footer_social {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .footer_social_list {
+      display: flex;
+      flex-wrap: wrap;
+      /* 12px padding on each side = 24px between glyphs; pull each
+         item in by 8px total so the visible gap is 8px. */
+      margin: -0.75rem;
+    }
+
+    .footer_social_list > li + li {
+      margin-inline-start: -1rem;
+    }
+
+    @media (max-width: 767px) {
+      .footer_top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .footer_social {
+        justify-content: flex-start;
+      }
+    }
+
+    .footer_social_link {
+      display: inline-flex;
+      padding: 0.75rem;
+      color: var(--text-2);
+      border-radius: var(--radius-small);
       transition: color var(--hover-duration) var(--hover-ease);
       @media (hover: hover) {
         &:hover {
