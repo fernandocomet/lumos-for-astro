@@ -1,0 +1,21 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Heading from "@/components/typography/Heading.astro";
+import { sanityFetch, withSlug } from "@/lib/sanity.ts";
+import { workListQuery, type WorkLink } from "@/lib/queries.ts";
+
+const works = withSlug(await sanityFetch<WorkLink[]>(workListQuery), "work", (w) => w.name);
+---
+
+<Layout title="Work">
+  <Section>
+    <ContentWrapper>
+      <Heading tag="h1">Work</Heading>
+      <ul>
+        {works.map((w) => <li><a href={`/work/${w.slug}`}>{w.name ?? w.slug}</a></li>)}
+      </ul>
+    </ContentWrapper>
+  </Section>
+</Layout>

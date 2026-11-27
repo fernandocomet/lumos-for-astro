@@ -18,6 +18,8 @@
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3.7.6",
+    "@sanity/client": "^8.17.0",
+    "@sanity/image-url": "^2.2.0",
     "astro": "^7.4.13",
     "typescript": "^6.0.3"
   },

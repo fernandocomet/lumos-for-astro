@@ -1,0 +1,61 @@
+---
+import { urlFor } from "@/lib/sanity.ts";
+import type { SanityImage } from "@/lib/queries.ts";
+
+interface Props {
+  image?: SanityImage | null;
+  /** Above the fold: load eagerly with high priority. */
+  priority?: boolean;
+  sizes?: string;
+  class?: string;
+}
+
+const { image, priority = false, sizes = "100vw", class: className } = Astro.props;
+const asset = image?.asset;
+const dims = asset?.metadata?.dimensions;
+
+let src = "";
+let srcset = "";
+let width: number | undefined;
+let height: number | undefined;
+let objectPosition: string | undefined;
+
+if (asset && image) {
+  // Apply the editor's crop to the intrinsic size.
+  const c = image.crop;
+  const cropW = c ? 1 - c.left - c.right : 1;
+  const cropH = c ? 1 - c.top - c.bottom : 1;
+  if (dims) {
+    width = Math.round(dims.width * cropW);
+    height = Math.round(dims.height * cropH);
+  }
+  const max = width ?? 1600;
+  const widths = [480, 800, 1200, 1600].filter((w) => w <= max);
+  if (!widths.length) widths.push(max);
+  const build = (w: number) => urlFor(image).width(w).fit("max").auto("format").url();
+  src = build(widths[widths.length - 1]);
+  srcset = widths.map((w) => `${build(w)} ${w}w`).join(", ");
+  // Hotspot: keep the focal point in view whenever CSS crops the image.
+  if (image.hotspot) {
+    objectPosition = `${Math.round(image.hotspot.x * 100)}% ${Math.round(image.hotspot.y * 100)}%`;
+  }
+}
+---
+
+{
+  asset && (
+    <img
+      src={src}
+      srcset={srcset}
+      sizes={sizes}
+      width={width}
+      height={height}
+      alt={image?.alt ?? ""}
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : undefined}
+      decoding="async"
+      style={objectPosition ? `object-position: ${objectPosition}` : undefined}
+      class={className}
+    />
+  )
+}

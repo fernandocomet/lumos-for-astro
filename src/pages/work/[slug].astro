@@ -1,0 +1,86 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import SanityImage from "@/components/media/SanityImage.astro";
+import ExternalLink from "@/components/utility/ExternalLink.astro";
+import { sanityFetch, withSlug } from "@/lib/sanity.ts";
+import { worksQuery, type Work, type ContentBlock } from "@/lib/queries.ts";
+
+export async function getStaticPaths() {
+  const works = withSlug(await sanityFetch<Work[]>(worksQuery), "work", (w) => w.name);
+  return works.map((work) => ({
+    params: { slug: work.slug },
+    props: {
+      work,
+      others: works.filter((w) => w._id !== work._id).map(({ name, slug }) => ({ name, slug })),
+    },
+  }));
+}
+
+type Props = { work: Work & { slug: string }; others: { name?: string | null; slug: string }[] };
+const { work, others } = Astro.props;
+
+const blocks: [string, ContentBlock | null | undefined][] = [
+  ["Challenge", work.challenge],
+  ["Contribution", work.contribution],
+  ["Situation", work.situation],
+  ["Task", work.task],
+  ["Action", work.action],
+  ["Result", work.result],
+];
+---
+
+<Layout title={work.name ?? undefined} description={work.about ?? undefined} type="article">
+  <Section>
+    <ContentWrapper>
+      <Heading tag="h1">{work.name}</Heading>
+      {(work.year || work.role) && (
+        <dl>
+          {work.year && <><dt>Year</dt><dd>{work.year}</dd></>}
+          {work.role && <><dt>Role</dt><dd>{work.role}</dd></>}
+        </dl>
+      )}
+      {work.url && <p><ExternalLink href={work.url}>Visit the site</ExternalLink></p>}
+      {work.about && <Paragraph>{work.about}</Paragraph>}
+    </ContentWrapper>
+  </Section>
+
+  {
+    blocks.map(([title, b]) =>
+      b && (b.text || b.image?.asset) ? (
+        <Section>
+          <ContentWrapper>
+            <SanityImage image={b.image} />
+            <Heading tag="h2">{title}</Heading>
+            {b.text && <Paragraph>{b.text}</Paragraph>}
+          </ContentWrapper>
+        </Section>
+      ) : null,
+    )
+  }
+
+  {work.reflection && (
+    <Section>
+      <ContentWrapper>
+        <Heading tag="h2">Reflection</Heading>
+        <Paragraph>{work.reflection}</Paragraph>
+      </ContentWrapper>
+    </Section>
+  )}
+
+  {others.length > 0 && (
+    <Section>
+      <ContentWrapper>
+        <nav aria-labelledby="other-work">
+          <Heading tag="h2" id="other-work">Other work</Heading>
+          <ul>
+            {others.map((o) => <li><a href={`/work/${o.slug}`}>{o.name ?? o.slug}</a></li>)}
+          </ul>
+        </nav>
+      </ContentWrapper>
+    </Section>
+  )}
+</Layout>

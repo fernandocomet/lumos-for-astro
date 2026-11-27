@@ -1,0 +1,71 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import ExternalLink from "@/components/utility/ExternalLink.astro";
+import { sanityFetch } from "@/lib/sanity.ts";
+import { vibecodingQuery, type Vibecoding } from "@/lib/queries.ts";
+
+const entries = await sanityFetch<Vibecoding[]>(vibecodingQuery);
+const tags = ["Project", "Writing", "Skill"] as const;
+const formatDate = (d: string) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", {
+    year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+  });
+---
+
+<Layout title="Vibe coding">
+  <Section>
+    <ContentWrapper>
+      <Heading tag="h1">Vibe coding</Heading>
+
+      <fieldset data-vibe-filter hidden>
+        <legend>Filter by tag</legend>
+        <label><input type="radio" name="vibe-tag" value="all" checked /> All</label>
+        {tags.map((t) => <label><input type="radio" name="vibe-tag" value={t} /> {t}</label>)}
+      </fieldset>
+      <p aria-live="polite" class="sr-only" data-vibe-status></p>
+
+      <ul data-vibe-list>
+        {
+          entries.map((e) => (
+            <li data-tag={e.tag ?? ""}>
+              <article>
+                <Heading tag="h2">{e.title}</Heading>
+                {e.tag && <p>{e.tag}</p>}
+                {e.tools && e.tools.length > 0 && (
+                  <ul aria-label="Tools">{e.tools.map((tool) => <li>{tool}</li>)}</ul>
+                )}
+                {e.date && <time datetime={e.date}>{formatDate(e.date)}</time>}
+                {e.description && <Paragraph>{e.description}</Paragraph>}
+                {e.link && <p><ExternalLink href={e.link}>View {e.title ?? "entry"}</ExternalLink></p>}
+              </article>
+            </li>
+          ))
+        }
+      </ul>
+    </ContentWrapper>
+  </Section>
+</Layout>
+
+<script>
+  const filter = document.querySelector<HTMLFieldSetElement>("[data-vibe-filter]");
+  const status = document.querySelector<HTMLElement>("[data-vibe-status]");
+  const items = document.querySelectorAll<HTMLLIElement>("[data-vibe-list] > li");
+  if (filter && status) {
+    // Without JS the filter stays hidden and every entry shows.
+    filter.hidden = false;
+    filter.addEventListener("change", (event) => {
+      const value = (event.target as HTMLInputElement).value;
+      let shown = 0;
+      items.forEach((item) => {
+        const match = value === "all" || item.dataset.tag === value;
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      status.textContent = `Showing ${shown} ${shown === 1 ? "entry" : "entries"}`;
+    });
+  }
+</script>

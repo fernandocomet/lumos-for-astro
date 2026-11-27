@@ -1,0 +1,32 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Heading from "@/components/typography/Heading.astro";
+import { sanityFetch, withSlug } from "@/lib/sanity.ts";
+import { serviceListQuery, type ServiceLink } from "@/lib/queries.ts";
+
+const services = withSlug(
+  await sanityFetch<ServiceLink[]>(serviceListQuery),
+  "service",
+  (s) => s.heroTitle,
+);
+---
+
+<Layout title="Services">
+  <Section>
+    <ContentWrapper>
+      <Heading tag="h1">Services</Heading>
+      <ul>
+        {
+          services.map((s) => (
+            <li>
+              <a href={`/services/${s.slug}`}>{s.heroTitle ?? s.slug}</a>
+              {s.heroTag && <span> {s.heroTag}</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </ContentWrapper>
+  </Section>
+</Layout>
