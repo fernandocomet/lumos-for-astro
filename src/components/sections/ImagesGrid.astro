@@ -1,0 +1,46 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Grid from "@/components/wrapper/Grid.astro";
+import SectionMedia from "./SectionMedia.astro";
+import type { MediaDisplay, MediaImage } from "./types.ts";
+
+interface Props extends MediaDisplay {
+  images: MediaImage[];
+  /** Accessible name for the group of images. */
+  label?: string;
+  /** Columns on the widest screens (2 on mobile, 3 on tablet). */
+  maxColumns?: 2 | 3 | 4;
+}
+
+const { images, label, maxColumns = 4, ratio, fit, imageBackground = false } = Astro.props;
+---
+
+{images.length > 0 && (
+  <Section class="images-grid">
+    <Grid
+      xsmall={2}
+      medium={Math.min(3, maxColumns)}
+      large={maxColumns}
+      role={label ? "group" : undefined}
+      aria-label={label}
+    >
+      {images.map((image) => (
+        <SectionMedia
+          class="images-grid_item"
+          image={image}
+          ratio={ratio}
+          fit={fit}
+          background={imageBackground}
+          sizes={`(min-width: 64rem) ${Math.round(100 / maxColumns)}vw, (min-width: 48rem) 33vw, 50vw`}
+        />
+      ))}
+    </Grid>
+  </Section>
+)}
+
+<style is:global>
+  @layer components {
+    /* Natural ratios differ, so don't stretch items to the row height. */
+    .images-grid_item { align-self: start; }
+  }
+</style>

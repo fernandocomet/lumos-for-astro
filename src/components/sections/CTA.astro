@@ -1,0 +1,72 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import ExternalLink from "@/components/utility/ExternalLink.astro";
+import SectionMedia from "./SectionMedia.astro";
+import type { HeadingLevel, MediaDisplay, MediaImage } from "./types.ts";
+
+interface Props extends MediaDisplay {
+  title: string;
+  text?: string | null;
+  image?: MediaImage | null;
+  /** The one primary button on the view. */
+  buttonLabel?: string;
+  buttonHref?: string;
+  headingLevel?: HeadingLevel;
+}
+
+const {
+  title,
+  text,
+  image,
+  buttonLabel = "Let's talk on LinkedIn",
+  buttonHref = "https://www.linkedin.com/in/fernandocomet/",
+  headingLevel = "h2",
+  ratio,
+  fit,
+  imageBackground = false,
+} = Astro.props;
+---
+
+<Section class="cta-section">
+  <div class:list={["cta section-card", !image && "is-text-only"]}>
+    <div class="cta_content">
+      <Heading tag={headingLevel} variant="h2">{title}</Heading>
+      {text && <Paragraph maxWidth={50}>{text}</Paragraph>}
+      <div class="cta_action">
+        {/* ExternalLink adds target, rel and the new-tab hint; styled as the primary button. */}
+        <ExternalLink href={buttonHref} class="button_wrap">
+          <span class="button_text text-style-trim">{buttonLabel}</span>
+        </ExternalLink>
+      </div>
+    </div>
+    {image && (
+      <SectionMedia
+        class="cta_media"
+        image={image}
+        ratio={ratio}
+        fit={fit}
+        background={imageBackground}
+        sizes="(min-width: 48rem) 40vw, 100vw"
+      />
+    )}
+  </div>
+</Section>
+
+<style is:global>
+  @layer components {
+    .cta {
+      display: grid;
+      gap: var(--space-6);
+      padding: var(--space-6);
+      align-items: center;
+      @media (width >= 48rem) {
+        grid-template-columns: 3fr 2fr;
+        padding: var(--space-8);
+        &.is-text-only { grid-template-columns: 1fr; }
+      }
+    }
+    .cta_action { margin-top: var(--space-4); }
+  }
+</style>

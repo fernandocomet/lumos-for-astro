@@ -1,0 +1,86 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import Eyebrow from "@/components/typography/Eyebrow.astro";
+import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
+import SectionButton from "./SectionButton.astro";
+import SectionMedia from "./SectionMedia.astro";
+import type { HeadingLevel, MediaDisplay, MediaImage, SectionButton as Btn } from "./types.ts";
+
+interface Props extends MediaDisplay {
+  image?: MediaImage | null;
+  title?: string | null;
+  text?: string | null;
+  tag?: string | null;
+  button?: Btn | null;
+  /** Image on the left on desktop. Reading order stays text first. */
+  reverse?: boolean;
+  headingLevel?: HeadingLevel;
+  /** Vertical alignment of the two columns. */
+  align?: "start" | "center";
+  /** Load the image eagerly when this section is first on the page. */
+  imagePriority?: boolean;
+  class?: string;
+  id?: string;
+}
+
+const {
+  image, title, text, tag, button,
+  reverse = false, headingLevel = "h2", align = "center",
+  ratio, fit, imageBackground = false, imagePriority = false, class: className, id,
+} = Astro.props;
+
+const hasText = title || text || tag || button || Astro.slots.has("default");
+---
+
+{(image || hasText) && (
+  <Section class:list={["media-text", className]} id={id}>
+    <div
+      class:list={["media-text_layout", reverse && "is-reverse", align === "start" && "is-start", !image && "is-text-only"]}
+    >
+      {hasText && (
+        <div class="media-text_content">
+          {tag && <Eyebrow variant="tag">{tag}</Eyebrow>}
+          {title && <Heading tag={headingLevel} variant={headingLevel === "h3" ? "h3" : "h2"}>{title}</Heading>}
+          {text && <Paragraph maxWidth={60}>{text}</Paragraph>}
+          <slot />
+          {button && <ButtonWrapper><SectionButton button={button} /></ButtonWrapper>}
+        </div>
+      )}
+      {image && (
+        <SectionMedia
+          class="media-text_media"
+          image={image}
+          ratio={ratio}
+          fit={fit}
+          background={imageBackground}
+          priority={imagePriority}
+          sizes="(min-width: 64rem) 50vw, 100vw"
+        />
+      )}
+    </div>
+  </Section>
+)}
+
+<style is:global>
+  @layer components {
+    .media-text_layout {
+      display: grid;
+      gap: var(--space-6);
+      align-items: center;
+      &.is-start { align-items: start; }
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--section-space-small);
+        &.is-reverse > .media-text_media { order: -1; }
+        &.is-text-only { grid-template-columns: minmax(0, 1fr); }
+      }
+    }
+    .media-text_content {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+</style>

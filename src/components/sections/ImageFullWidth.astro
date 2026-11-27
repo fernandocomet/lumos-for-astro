@@ -1,0 +1,41 @@
+---
+import SectionMedia from "./SectionMedia.astro";
+import type { MediaDisplay, MediaImage } from "./types.ts";
+
+interface Props extends MediaDisplay {
+  image?: MediaImage | null;
+  caption?: string | null;
+  priority?: boolean;
+}
+
+const { image, caption, priority = false, ratio, fit, imageBackground = false } = Astro.props;
+---
+
+{image && (
+  <figure class="image-full">
+    <SectionMedia
+      class="image-full_media"
+      image={image}
+      ratio={ratio}
+      fit={fit}
+      background={imageBackground}
+      priority={priority}
+      sizes="100vw"
+    />
+    {caption && <figcaption class="image-full_caption">{caption}</figcaption>}
+  </figure>
+)}
+
+<style is:global>
+  @layer components {
+    .image-full {
+      margin: 0;
+      padding-inline: var(--site-margin);
+    }
+    .image-full_caption {
+      padding-top: var(--space-3);
+      font-size: var(--text-small, inherit);
+      color: var(--text-2, inherit);
+    }
+  }
+</style>

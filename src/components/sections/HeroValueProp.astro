@@ -1,0 +1,31 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import Eyebrow from "@/components/typography/Eyebrow.astro";
+import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
+import SectionButton from "./SectionButton.astro";
+import type { HeadingLevel, SectionButton as Btn } from "./types.ts";
+
+interface Props {
+  tag?: string | null;
+  title: string;
+  subtitle?: string | null;
+  text?: string | null;
+  button?: Btn | null;
+  headingLevel?: HeadingLevel;
+}
+
+const { tag, title, subtitle, text, button, headingLevel = "h1" } = Astro.props;
+---
+
+<Section paddingTop="large" paddingBottom="large" class="hero-value">
+  <ContentWrapper>
+    {tag && <Eyebrow variant="tag">{tag}</Eyebrow>}
+    <Heading tag={headingLevel} variant="display" maxWidth={20}>{title}</Heading>
+    {subtitle && <Paragraph variant="large" maxWidth={40}>{subtitle}</Paragraph>}
+    {text && <Paragraph maxWidth={60}>{text}</Paragraph>}
+    {button && <ButtonWrapper><SectionButton button={button} /></ButtonWrapper>}
+  </ContentWrapper>
+</Section>

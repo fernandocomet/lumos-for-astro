@@ -95,6 +95,12 @@ export const servicesQuery = `*[_type == "service"] | order(heroTitle asc) {
   sections[] { _key, title, content, tag, image ${image} }
 }`;
 
+/** Work images for placeholder use on the /components catalog. */
+export const workImagesQuery = `*[_type == "work"] | order(year desc, name asc) {
+  name,
+  "images": [challenge.image, contribution.image, situation.image, task.image, action.image, result.image][defined(asset)] ${image}
+}`;
+
 export const vibecodingQuery = `*[_type == "vibecoding"] | order(date desc) {
   _id, title, tag, tools, description, link, date
 }`;

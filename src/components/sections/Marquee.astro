@@ -1,0 +1,50 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import LumosMarquee from "@/components/interactive/Marquee.astro";
+import SectionMedia from "./SectionMedia.astro";
+import type { MediaDisplay, MediaImage } from "./types.ts";
+
+type Props =
+  | { variant?: "text"; items: string[]; label?: string; direction?: "forwards" | "backwards" }
+  | ({ variant: "logos"; items: MediaImage[]; label?: string; direction?: "forwards" | "backwards" } & MediaDisplay);
+
+const { variant = "text", items, label, direction = "forwards" } = Astro.props;
+const { ratio, fit, imageBackground = false } = Astro.props as MediaDisplay;
+const name = label ?? (variant === "logos" ? "Logos" : "Highlights");
+---
+
+{items.length > 0 && (
+  <Section class:list={["marquee-section", `is-${variant}`]}>
+    <LumosMarquee label={name} direction={direction}>
+      {variant === "logos"
+        ? (items as MediaImage[]).map((logo) => (
+            <SectionMedia class="marquee-section_logo" image={logo} ratio={ratio} fit={fit} background={imageBackground} sizes="16rem" />
+          ))
+        : (items as string[]).map((text) => <span class="marquee-section_text">{text}</span>)}
+    </LumosMarquee>
+  </Section>
+)}
+
+<style is:global>
+  @layer components {
+    /* Hover pauses too; focus is already handled by Lumos. */
+    .marquee-section .marquee_viewport:hover .marquee_track {
+      animation-play-state: paused;
+    }
+    .marquee-section_text {
+      font-family: var(--font-inter-tight, inherit);
+      font-size: var(--text-h3, inherit);
+      white-space: nowrap;
+    }
+    /* Same height for every logo; width follows each logo's own ratio. */
+    .marquee-section_logo {
+      flex: none;
+      height: var(--space-8);
+      &.is-natural > :is(img, .image) {
+        width: auto;
+        height: 100%;
+      }
+      &.is-ratio { width: auto; }
+    }
+  }
+</style>

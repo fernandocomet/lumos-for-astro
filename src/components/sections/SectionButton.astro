@@ -1,0 +1,24 @@
+---
+import Button from "@/components/Button.astro";
+import type { SectionButton } from "./types.ts";
+
+interface Props {
+  button?: SectionButton | null;
+}
+
+const { button } = Astro.props;
+---
+
+{
+  button && (
+    <Button
+      href={button.href}
+      emphasis={button.emphasis ?? "secondary"}
+      target={button.external ? "_blank" : undefined}
+      rel={button.external ? "noopener noreferrer" : undefined}
+    >
+      {button.label}
+      {button.external && <span class="sr-only"> (opens in a new tab)</span>}
+    </Button>
+  )
+}

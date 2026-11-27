@@ -1,0 +1,123 @@
+---
+// Internal review catalog. Not linked from nav or footer; noindex via
+// NOINDEX_ROUTES in src/consts.ts, which also drops it from the sitemap.
+import Layout from "@/layouts/BaseLayout.astro";
+import HeroValueProp from "@/components/sections/HeroValueProp.astro";
+import HeroMedia from "@/components/sections/HeroMedia.astro";
+import MediaText from "@/components/sections/MediaText.astro";
+import ImageSlider from "@/components/sections/ImageSlider.astro";
+import ImageFullWidth from "@/components/sections/ImageFullWidth.astro";
+import ImagesGrid from "@/components/sections/ImagesGrid.astro";
+import Video from "@/components/sections/Video.astro";
+import Marquee from "@/components/sections/Marquee.astro";
+import CTA from "@/components/sections/CTA.astro";
+import type { MediaImage } from "@/components/sections/types.ts";
+import { sanityFetch } from "@/lib/sanity.ts";
+import { workImagesQuery, type SanityImage } from "@/lib/queries.ts";
+
+// Placeholder images: real work images, fetched live from Sanity.
+const works = await sanityFetch<{ name?: string; images?: SanityImage[] }[]>(workImagesQuery);
+const pool: MediaImage[] = works.flatMap((w) => (w.images ?? []).map((image) => ({ kind: "sanity" as const, image })));
+const pick = (i: number) => pool[i % Math.max(pool.length, 1)];
+const firstOfEach: MediaImage[] = works
+  .map((w) => w.images?.[0])
+  .filter((img): img is SanityImage => Boolean(img))
+  .map((image) => ({ kind: "sanity" as const, image }));
+
+const entries = [
+  { id: "hero-value-prop", name: "HeroValueProp", props: "tag, title, subtitle, text, button, headingLevel=h1" },
+  { id: "hero-media", name: "HeroMedia", props: "title, text, image, headingLevel=h1" },
+  { id: "media-text", name: "MediaText", props: "image, title, text, tag, button, reverse=false" },
+  { id: "media-text-reverse", name: "MediaText", props: 'reverse=true, headingLevel=h3, ratio="1/1", fit="contain"' },
+  { id: "image-slider", name: "ImageSlider", props: "images[], label" },
+  { id: "image-full-width", name: "ImageFullWidth", props: "image, caption" },
+  { id: "images-grid", name: "ImagesGrid", props: "images[], label, maxColumns=4" },
+  { id: "video", name: "Video", props: "src, poster, label" },
+  { id: "marquee-text", name: "Marquee", props: 'variant="text", items[]' },
+  { id: "marquee-logos", name: "Marquee", props: 'variant="logos", items[]' },
+  { id: "cta", name: "CTA", props: 'title, text, image, buttonLabel, buttonHref, ratio="4/3" (fit defaults to cover)' },
+];
+const label = (id: string) => entries.find((e) => e.id === id)!;
+---
+
+<Layout title="Components" description="Internal section component catalog." noindex>
+  <div class="catalog">
+    <h1 class="sr-only">Section component catalog</h1>
+    <p class="catalog_label"><code>{label("hero-value-prop").name}</code> <span>{label("hero-value-prop").props}</span></p>
+    <HeroValueProp
+      headingLevel="h2"
+      tag="[TODO: tag]"
+      title="[TODO: Value proposition headline in first person]"
+      subtitle="[TODO: One-line subtitle that says what I do and for whom]"
+      text="[TODO: Short paragraph expanding on the value I bring.]"
+      button={{ label: "[TODO: Button]", href: "#" }}
+    />
+
+    <p class="catalog_label"><code>{label("hero-media").name}</code> <span>{label("hero-media").props}</span></p>
+    <HeroMedia
+      headingLevel="h2"
+      title="[TODO: Hero headline]"
+      text="[TODO: Supporting paragraph for the hero with image.]"
+      image={pick(0)}
+    />
+
+    <p class="catalog_label"><code>{label("media-text").name}</code> <span>{label("media-text").props}</span></p>
+    <MediaText
+      image={pick(1)}
+      tag="[TODO: tag]"
+      title="[TODO: Section heading]"
+      text="[TODO: Paragraph describing this part of my work.]"
+      button={{ label: "[TODO: Learn more]", href: "#" }}
+    />
+
+    <p class="catalog_label"><code>{label("media-text-reverse").name}</code> <span>{label("media-text-reverse").props}</span></p>
+    <MediaText
+      reverse
+      headingLevel="h3"
+      ratio="1/1"
+      fit="contain"
+      image={pick(2)}
+      title="[TODO: Section heading, image on the left]"
+      text="[TODO: Paragraph. Reading order stays text first.]"
+    />
+
+    <p class="catalog_label"><code>{label("image-slider").name}</code> <span>{label("image-slider").props}</span></p>
+    <ImageSlider images={pool.slice(3, 9)} label="[TODO: Gallery name]" />
+
+    <p class="catalog_label"><code>{label("image-full-width").name}</code> <span>{label("image-full-width").props}</span></p>
+    <ImageFullWidth image={pick(9)} caption="[TODO: Optional caption]" />
+
+    <p class="catalog_label"><code>{label("images-grid").name}</code> <span>{label("images-grid").props}</span></p>
+    <ImagesGrid images={pool.slice(10, 18)} label="[TODO: Grid name]" />
+
+    <p class="catalog_label"><code>{label("video").name}</code> <span>{label("video").props}</span></p>
+    <Video />
+
+    <p class="catalog_label"><code>{label("marquee-text").name}</code> <span>{label("marquee-text").props}</span></p>
+    <Marquee variant="text" items={["[TODO: Webflow]", "[TODO: Astro]", "[TODO: Design systems]", "[TODO: Accessibility]", "[TODO: Performance]"]} />
+
+    <p class="catalog_label"><code>{label("marquee-logos").name}</code> <span>{label("marquee-logos").props}</span></p>
+    <Marquee variant="logos" items={firstOfEach} label="[TODO: Logos label]" />
+
+    <p class="catalog_label"><code>{label("cta").name}</code> <span>{label("cta").props}</span></p>
+    <CTA
+      title="[TODO: Call to action heading]"
+      text="[TODO: One line inviting people to get in touch.]"
+      image={pick(4)}
+      ratio="4/3"
+    />
+  </div>
+</Layout>
+
+<style>
+  .catalog_label {
+    margin: var(--space-8) var(--site-margin) 0;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-small);
+    font-size: var(--text-small, 0.875rem);
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--site-margin));
+    code { font-weight: 600; margin-right: var(--space-2); }
+  }
+</style>

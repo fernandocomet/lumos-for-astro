@@ -1,0 +1,44 @@
+/* Shared by every section component. Brand: 16px radius on images and
+   cards, depth from surface and border, no shadows or gradients. */
+@layer components {
+  /* Images: transparent, uncropped, natural ratio by default. */
+  .section-media {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--radius-main);
+
+    & > :is(img, .image, video) {
+      display: block;
+      width: 100%;
+      border-radius: inherit;
+      /* Lumos .image adds a loading tint; keep transparent areas see-through. */
+      background: none;
+    }
+
+    /* Lumos .image sets object-fit: cover; override so nothing can crop. */
+    &.is-natural > :is(img, .image, video) {
+      height: auto;
+      object-fit: contain;
+    }
+
+    &.is-ratio {
+      aspect-ratio: var(--_ratio);
+      & > :is(img, .image, video) { height: 100%; }
+    }
+    &.is-cover > :is(img, .image, video) { object-fit: cover; }
+    /* No radius on the image itself, so a letterboxed image isn't clipped. */
+    &.is-contain > :is(img, .image, video) {
+      object-fit: contain;
+      border-radius: 0;
+    }
+
+    /* Opt-in only. */
+    &.has-background { background-color: var(--background-2); }
+  }
+
+  .section-card {
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-main);
+    background-color: var(--background-2);
+  }
+}

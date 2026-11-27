@@ -1,0 +1,33 @@
+---
+import MediaText from "./MediaText.astro";
+import type { HeadingLevel, MediaDisplay, MediaImage } from "./types.ts";
+
+interface Props extends MediaDisplay {
+  title: string;
+  text?: string | null;
+  image?: MediaImage | null;
+  headingLevel?: HeadingLevel;
+}
+
+const { title, text, image, headingLevel = "h1", ratio, fit, imageBackground } = Astro.props;
+---
+
+<MediaText
+  class="hero-media"
+  title={title}
+  text={text}
+  image={image}
+  headingLevel={headingLevel}
+  imagePriority
+  ratio={ratio}
+  fit={fit}
+  imageBackground={imageBackground}
+/>
+
+<style is:global>
+  @layer components {
+    .hero-media .media-text_content > :is(h1, h2, h3) {
+      font-size: var(--text-display, inherit);
+    }
+  }
+</style>

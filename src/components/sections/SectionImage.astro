@@ -1,0 +1,32 @@
+---
+import Img from "@/components/media/Img.astro";
+import SanityImage from "@/components/media/SanityImage.astro";
+import type { MediaImage } from "./types.ts";
+import "./sections.css";
+
+interface Props {
+  image?: MediaImage | null;
+  /** Above the fold: load eagerly with high priority. */
+  priority?: boolean;
+  sizes?: string;
+  class?: string;
+}
+
+const { image, priority = false, sizes = "100vw", class: className } = Astro.props;
+---
+
+{
+  image?.kind === "sanity" ? (
+    <SanityImage image={image.image} priority={priority} sizes={sizes} class={["image", className].filter(Boolean).join(" ")} />
+  ) : image?.kind === "local" ? (
+    <Img
+      src={image.src}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
+      class={className}
+    />
+  ) : null
+}

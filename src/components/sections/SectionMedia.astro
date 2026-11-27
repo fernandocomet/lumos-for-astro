@@ -1,0 +1,49 @@
+---
+/**
+ * The one way section components show an image.
+ * Defaults: natural aspect ratio, no crop, transparent background, 16px radius.
+ * Crop only happens when `ratio` is set; then `fit` decides cover or contain.
+ */
+import SectionImage from "./SectionImage.astro";
+import type { MediaFit, MediaImage, MediaRatio } from "./types.ts";
+
+interface Props {
+  image?: MediaImage | null;
+  /** Fixed aspect ratio. Omit to keep the image's own ratio. */
+  ratio?: MediaRatio;
+  /** Only used with `ratio`. "cover" crops to fill, "contain" shows the whole image. */
+  fit?: MediaFit;
+  /** Opt-in surface colour behind the image. Off by default. */
+  background?: boolean;
+  priority?: boolean;
+  sizes?: string;
+  class?: string;
+}
+
+const {
+  image,
+  ratio,
+  fit = "cover",
+  background = false,
+  priority = false,
+  sizes,
+  class: className,
+} = Astro.props;
+
+const fixed = ratio && ratio !== "natural";
+const style = fixed ? `--_ratio: ${ratio.replace("/", " / ")}` : undefined;
+---
+
+{image && (
+  <div
+    class:list={[
+      "section-media",
+      fixed ? `is-ratio is-${fit}` : "is-natural",
+      background && "has-background",
+      className,
+    ]}
+    style={style}
+  >
+    <SectionImage image={image} priority={priority} sizes={sizes} />
+  </div>
+)}

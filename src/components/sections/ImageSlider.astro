@@ -1,0 +1,39 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Slider from "@/components/interactive/Slider.astro";
+import SectionMedia from "./SectionMedia.astro";
+import type { MediaDisplay, MediaImage } from "./types.ts";
+
+interface Props extends MediaDisplay {
+  images: MediaImage[];
+  /** Accessible name for the slider. */
+  label?: string;
+}
+
+const { images, label = "Image gallery", ratio, fit, imageBackground = false } = Astro.props;
+---
+
+{images.length > 0 && (
+  <Section class="image-slider">
+    <Slider label={label} xsmall={1.1} medium={2.2} large={2.5}>
+      {images.map((image) => (
+        <div class="image-slider_slide">
+          <SectionMedia
+            image={image}
+            ratio={ratio}
+            fit={fit}
+            background={imageBackground}
+            sizes="(min-width: 48rem) 45vw, 90vw"
+          />
+        </div>
+      ))}
+    </Slider>
+  </Section>
+)}
+
+<style is:global>
+  @layer components {
+    /* Natural ratios differ, so align slides to the top. */
+    .image-slider .slider_list { align-items: start; }
+  }
+</style>

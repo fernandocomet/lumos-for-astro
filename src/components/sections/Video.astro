@@ -1,0 +1,158 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+
+interface Props {
+  /** Self-hosted mp4 in public/. */
+  src?: string;
+  /** Poster frame shown before play and with reduced motion. */
+  poster?: string;
+  width?: number;
+  height?: number;
+  /** Accessible name for the play/pause button. */
+  label?: string;
+}
+
+const {
+  src = "/videos/comet-2-720.mp4",
+  poster = "/videos/comet-2-720-poster.jpg",
+  width = 720,
+  height = 720,
+  label = "background video",
+} = Astro.props;
+---
+
+<Section class="video-section">
+  {/* data-scroll-scale: hook for the scroll-driven scale animation later. */}
+  <div class="video-deco" data-video-deco data-scroll-scale>
+    <video
+      class="video-deco_media"
+      src={src}
+      poster={poster}
+      width={width}
+      height={height}
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      aria-hidden="true"
+      tabindex="-1"
+      disablepictureinpicture
+    ></video>
+    <button
+      type="button"
+      class="video-deco_toggle"
+      aria-label={`Play ${label}`}
+      data-label={label}
+      aria-pressed="false"
+      data-video-toggle
+    >
+      <svg class="video-deco_icon-play" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+      <svg class="video-deco_icon-pause" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor" /></svg>
+    </button>
+  </div>
+</Section>
+
+<script>
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const wrap of document.querySelectorAll<HTMLElement>("[data-video-deco]")) {
+    const video = wrap.querySelector("video");
+    const toggle = wrap.querySelector<HTMLButtonElement>("[data-video-toggle]");
+    if (!video || !toggle) continue;
+    const name = toggle.dataset.label ?? "video";
+
+    // userPaused: the person pressed pause, so scrolling never restarts it.
+    // userPlayed: the person pressed play, which overrides reduced motion.
+    let userPaused = false;
+    let userPlayed = false;
+    let onScreen = false;
+
+    const sync = () => {
+      const playing = !video.paused;
+      toggle.setAttribute("aria-pressed", String(playing));
+      toggle.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${name}`);
+      wrap.dataset.state = playing ? "playing" : "paused";
+    };
+
+    const wantsPlay = () => onScreen && !userPaused && (!reduced.matches || userPlayed);
+
+    const update = () => {
+      if (wantsPlay()) video.play().catch(() => {});
+      else video.pause();
+    };
+
+    video.addEventListener("play", sync);
+    video.addEventListener("pause", sync);
+
+    toggle.addEventListener("click", () => {
+      if (video.paused) {
+        userPaused = false;
+        userPlayed = true;
+        video.play().catch(() => {});
+      } else {
+        userPaused = true;
+        video.pause();
+      }
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        update();
+      },
+      { threshold: 0.25 },
+    ).observe(wrap);
+
+    reduced.addEventListener("change", update);
+    sync();
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .video-deco {
+      position: relative;
+      width: 100%;
+      max-width: 45rem; /* 720px */
+      margin-inline: auto;
+      border-radius: var(--radius-main);
+      overflow: hidden;
+      /* Safari: without its own layer the video ignores the parent radius. */
+      isolation: isolate;
+      transform: translateZ(0);
+    }
+    .video-deco_media {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: inherit;
+    }
+    .video-deco_toggle {
+      position: absolute;
+      right: var(--space-3);
+      bottom: var(--space-3);
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-round);
+      background-color: var(--background);
+      color: var(--text);
+      opacity: 0.7;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      &:hover, &:focus-visible { opacity: 1; }
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+    }
+    .video-deco_icon-pause { display: none; }
+    .video-deco[data-state="playing"] {
+      .video-deco_icon-play { display: none; }
+      .video-deco_icon-pause { display: block; }
+    }
+  }
+</style>
