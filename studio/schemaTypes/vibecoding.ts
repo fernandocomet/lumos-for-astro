@@ -15,7 +15,7 @@ export const vibecoding = defineType({
       name: 'tag',
       title: 'Tag',
       type: 'string',
-      options: {list: ['Project', 'Writing', 'Skill']},
+      options: {list: ['Project', 'Writing']},
       validation: (rule) => rule.required(),
     }),
     defineField({

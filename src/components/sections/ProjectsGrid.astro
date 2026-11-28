@@ -11,15 +11,23 @@ interface Props {
   heading?: string | null;
   /** Show the tag filter. Defaults to true. */
   filter?: boolean;
+  /** Starting view. A choice saved in localStorage overrides it. Defaults to "grid". */
+  view?: "grid" | "list";
   headingLevel?: HeadingLevel;
 }
 
-const { items, heading, filter = true, headingLevel = "h2" } = Astro.props;
+const { items, heading, filter = true, view = "grid", headingLevel = "h2" } = Astro.props;
 const entries = items.filter((e) => e.title);
-const tags = (["Project", "Writing", "Skill"] as const).filter((t) => entries.some((e) => e.tag === t));
+const tags = (["Project", "Writing"] as const).filter((t) => entries.some((e) => e.tag === t));
+const showFilter = filter && tags.length > 1;
 const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
 // Unique per instance, so two grids on one page don't share radios.
 const id = `projects-${Math.random().toString(36).slice(2, 8)}`;
+const count = (n: number) => `Showing ${n} ${n === 1 ? "entry" : "entries"}`;
+const shortDate = (d: string) =>
+  new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
+    year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
+  });
 const formatDate = (d: string) =>
   new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
@@ -27,87 +35,267 @@ const formatDate = (d: string) =>
 ---
 
 {entries.length > 0 && (
-  <Section class="projects-grid" data-projects>
+  <Section class="projects-grid" data-projects data-view={view}>
     {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
 
-    {filter && tags.length > 1 && (
-      <>
-        {/* Hidden until the script runs, so without JS every entry stays visible. */}
+    <div class="projects-grid_toolbar">
+      {showFilter && (
+        /* Hidden until the script runs, so without JS every entry stays visible. */
         <fieldset class="projects-grid_filter" data-projects-filter hidden>
           <legend>Filter by tag</legend>
           <label class="projects-grid_option"><input type="radio" name={id} value="all" checked /> All</label>
           {tags.map((t) => <label class="projects-grid_option"><input type="radio" name={id} value={t} /> {t}</label>)}
         </fieldset>
-        <p class="sr-only" aria-live="polite" data-projects-status></p>
-      </>
-    )}
+      )}
+      <div class="projects-grid_controls">
+        <p class="projects-grid_count" aria-live="polite" data-projects-status>{count(entries.length)}</p>
+        {/* Hidden until the script runs: without JS the grid is shown. */}
+        <div class="projects-grid_views" role="group" aria-label="View" data-projects-views hidden>
+          <button type="button" class="projects-grid_view" data-view-option="grid" aria-pressed="true">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg>
+            Grid
+          </button>
+          <button type="button" class="projects-grid_view" data-view-option="list" aria-pressed="false">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 2h14v2H1zm0 5h14v2H1zm0 5h14v2H1z"/></svg>
+            List
+          </button>
+        </div>
+      </div>
+    </div>
 
-    <ul class="card-grid" role="list" data-projects-list>
+    <ul class="card-grid projects-grid_list" role="list" data-projects-list>
       {entries.map((e) => (
         <li class="section-card card-grid_item" data-tag={e.tag ?? ""}>
           <article class="projects-grid_card">
-            {e.tag && <span class="section-tag">{e.tag}</span>}
-            <Heading tag={itemLevel} variant="h4">{e.title}</Heading>
-            {e.date && <time class="link-collection_meta" datetime={e.date}>{formatDate(e.date)}</time>}
-            {e.tools && e.tools.length > 0 && (
-              <ul class="projects-grid_tools" aria-label="Tools" role="list">
-                {e.tools.map((tool) => <li>{tool}</li>)}
-              </ul>
-            )}
-            {e.description && <Paragraph>{e.description}</Paragraph>}
+            <div class="projects-grid_meta">
+              {e.tag && <span class="section-tag">{e.tag}</span>}
+              {e.date && <time class="link-collection_meta" datetime={e.date}>{formatDate(e.date)}</time>}
+            </div>
+            <div class="projects-grid_body">
+              <Heading tag={itemLevel} variant="h4" class="projects-grid_title">{e.title}</Heading>
+              {e.tools && e.tools.length > 0 && (
+                <ul class="projects-grid_tools" aria-label="Tools" role="list">
+                  {e.tools.map((tool) => <li>{tool}</li>)}
+                </ul>
+              )}
+              {e.description && <Paragraph class="projects-grid_desc">{e.description}</Paragraph>}
+            </div>
             {e.link && <p class="projects-grid_link"><ExternalLink href={e.link}>View {e.title}</ExternalLink></p>}
           </article>
         </li>
       ))}
     </ul>
+
+    <div class="projects-table_wrap">
+      <table class="projects-table" data-projects-table>
+        <caption class="sr-only">{heading ?? "Entries"}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col" class="projects-table_opt">Category</th>
+            <th scope="col">Title</th>
+            <th scope="col" class="projects-table_opt">Tool</th>
+            <th scope="col" class="projects-table_link">Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((e) => (
+            <tr data-tag={e.tag ?? ""}>
+              <td class="projects-table_muted">{e.date && <time datetime={e.date}><span class="projects-table_long">{formatDate(e.date)}</span><span class="projects-table_short">{shortDate(e.date)}</span></time>}</td>
+              <td class="projects-table_opt">{e.tag}</td>
+              <td class="projects-table_title">{e.title}</td>
+              <td class="projects-table_opt projects-table_muted">{e.tools?.join(", ")}</td>
+              <td class="projects-table_link">
+                {e.link && (
+                  <a href={e.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${e.title} (opens in a new tab)`}>
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg>
+                  </a>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {/* Apply the saved view before paint, so there's no grid-to-list flash. */}
+    <script is:inline>
+      (function () {
+        var root = document.currentScript && document.currentScript.closest("[data-projects]");
+        if (!root) return;
+        try {
+          var saved = localStorage.getItem("projects-view");
+          if (saved === "grid" || saved === "list") root.setAttribute("data-view", saved);
+        } catch (e) {}
+      })();
+    </script>
   </Section>
 )}
 
 <script>
+  const KEY = "projects-view";
+  const save = (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* storage blocked */ } };
+
   for (const root of document.querySelectorAll<HTMLElement>("[data-projects]")) {
     const filter = root.querySelector<HTMLFieldSetElement>("[data-projects-filter]");
+    const views = root.querySelector<HTMLElement>("[data-projects-views]");
     const status = root.querySelector<HTMLElement>("[data-projects-status]");
     const items = root.querySelectorAll<HTMLLIElement>("[data-projects-list] > li");
-    if (!filter || !status) continue;
-    filter.hidden = false;
-    filter.addEventListener("change", (event) => {
-      const value = (event.target as HTMLInputElement).value;
-      let shown = 0;
-      items.forEach((item) => {
-        const match = value === "all" || item.dataset.tag === value;
-        item.hidden = !match;
-        if (match) shown++;
+    const rows = root.querySelectorAll<HTMLTableRowElement>("[data-projects-table] tbody tr");
+    const buttons = root.querySelectorAll<HTMLButtonElement>("[data-view-option]");
+    const visible = () => [...items].filter((i) => !i.hidden).length;
+    const announce = () => {
+      const n = visible();
+      if (status) status.textContent = `Showing ${n} ${n === 1 ? "entry" : "entries"}`;
+    };
+
+    const setView = (v: string, persist: boolean) => {
+      const next = v === "list" ? "list" : "grid";
+      root.dataset.view = next;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewOption === next)));
+      if (persist) save(next);
+    };
+
+    if (views) {
+      views.hidden = false;
+      setView(root.dataset.view ?? "grid", false);
+      buttons.forEach((b) => b.addEventListener("click", () => {
+        if (b.getAttribute("aria-pressed") === "true") return;
+        setView(b.dataset.viewOption ?? "grid", true);
+        announce();
+      }));
+    }
+
+    if (filter) {
+      filter.hidden = false;
+      filter.addEventListener("change", (event) => {
+        const value = (event.target as HTMLInputElement).value;
+        [...items, ...rows].forEach((item) => { item.hidden = !(value === "all" || item.dataset.tag === value); });
+        announce();
       });
-      status.textContent = `Showing ${shown} ${shown === 1 ? "entry" : "entries"}`;
-    });
+    }
   }
 </script>
 
 <style is:global>
   @layer components {
+    .projects-grid_toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4) var(--space-6);
+      align-self: stretch;
+      width: 100%;
+      margin-bottom: var(--space-6);
+    }
     .projects-grid_filter {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2);
-      margin: 0 0 var(--space-6);
+      margin: 0;
       padding: 0;
       border: 0;
       &[hidden] { display: none; }
       legend { margin-bottom: var(--space-3); font-weight: 600; }
     }
-    .projects-grid_option {
+    .projects-grid_option, .projects-grid_view {
       display: inline-flex;
       align-items: center;
       gap: var(--space-2);
       padding: var(--space-2) var(--space-4);
       border: var(--border-width) solid var(--border);
       border-radius: var(--radius-round);
+      background: none;
+      color: inherit;
+      font: inherit;
       cursor: pointer;
+    }
+    .projects-grid_option {
       &:has(:checked) { background-color: var(--text); color: var(--background); border-color: var(--text); }
       &:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
       input { accent-color: currentColor; margin: 0; }
     }
-    .projects-grid_card { display: grid; gap: var(--space-3); align-content: start; justify-items: start; }
+    .projects-grid_controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3) var(--space-4);
+      margin-left: auto;
+    }
+    .projects-grid_count { margin: 0; color: var(--text-2); font-size: var(--text-small); }
+    .projects-grid_views {
+      display: inline-flex;
+      gap: var(--space-1);
+      &[hidden] { display: none; }
+    }
+    .projects-grid_view {
+      &[aria-pressed="true"] { background-color: var(--text); color: var(--background); border-color: var(--text); }
+      &:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    }
+
+    /* Grid view: 1 / 2 / 3 columns. Wrappers dissolve so fields read tag, title, tools, date, description, link. */
+    .projects-grid_list { grid-template-columns: 1fr; }
+    @media (min-width: 48rem) { .projects-grid_list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 64rem) { .projects-grid_list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .projects-grid_card { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; width: 100%; }
+    .projects-grid_meta, .projects-grid_body { display: contents; }
+    .projects-grid_card .section-tag { order: 0; }
+    .projects-grid_title { order: 1; margin: 0; }
+    .projects-grid_tools { order: 2; }
+    .projects-grid_card time { order: 3; }
+    .projects-grid_desc { order: 4; margin: 0; }
+    .projects-grid_link { order: 5; margin: 0; }
+
+    /* View switch: grid shows cards, list shows the table. */
+    .projects-table_wrap { display: none; width: 100%; }
+    [data-view="list"] {
+      .projects-grid_list { display: none; }
+      .projects-table_wrap { display: block; }
+    }
+
+    /* List view: compact table, one line per entry. */
+    .projects-table {
+      width: 100%;
+      border-collapse: collapse;
+      th, td {
+        padding: var(--space-4) var(--space-3);
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
+      th:first-child, td:first-child { padding-left: 0; }
+      th:last-child, td:last-child { padding-right: 0; }
+      th {
+        color: var(--text-2);
+        font-size: var(--text-small);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      tr[hidden] { display: none; }
+    }
+    .projects-table_muted { color: var(--text-2); }
+    .projects-table_short { display: none; }
+    .projects-table td.projects-table_title { width: 100%; white-space: normal; font-weight: 500; }
+    .projects-table .projects-table_link { text-align: right; }
+    .projects-table_link a {
+      display: inline-flex;
+      padding: var(--space-2);
+      margin: calc(var(--space-2) * -1);
+      color: inherit;
+      border-radius: var(--radius-small);
+      &:hover { opacity: 0.7; }
+      &:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    }
+    @media (max-width: 47.99rem) {
+      .projects-table .projects-table_opt { display: none; }
+      .projects-table_long { display: none; }
+      .projects-table_short { display: inline; }
+    }
+
     .projects-grid_tools {
       display: flex; flex-wrap: wrap; gap: var(--space-1); padding: 0; margin: 0;
       li {
@@ -118,7 +306,6 @@ const formatDate = (d: string) =>
         line-height: 1.5;
       }
     }
-    .projects-grid_link { margin: 0; }
     .card-grid_item[hidden] { display: none; }
   }
 </style>

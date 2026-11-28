@@ -62,7 +62,7 @@ export interface Service extends ServiceLink {
   sections?: Section[] | null;
 }
 
-export type VibecodingTag = "Project" | "Writing" | "Skill";
+export type VibecodingTag = "Project" | "Writing";
 
 export interface Vibecoding {
   _id: string;
