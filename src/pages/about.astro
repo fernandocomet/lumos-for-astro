@@ -1,0 +1,67 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import HeroMedia from "@/components/sections/HeroMedia.astro";
+import ImageFullWidth from "@/components/sections/ImageFullWidth.astro";
+import MediaText from "@/components/sections/MediaText.astro";
+import type { MediaImage } from "@/components/sections/types.ts";
+
+import ace from "@/assets/images/about/ace.webp";
+import redValley from "@/assets/images/about/red-valley.webp";
+import taxi from "@/assets/images/about/taxi.webp";
+import nomad from "@/assets/images/about/nomad.webp";
+import runner from "@/assets/images/about/runner.webp";
+
+const local = (src: ImageMetadata, alt: string): MediaImage => ({ kind: "local", src, alt });
+
+const heroImage = local(ace, "Fernando smiling in a selfie beside the A C E subway entrance at 34th Street–Penn Station, with Manhattan skyscrapers behind him");
+const wideImage = local(redValley, "Fernando from behind, raising a trekking pole on a ridge above the red and ochre mountains of Peru's Red Valley under a blue sky");
+const pathImage = local(taxi, "Fernando laughing at the wheel of a vintage yellow taxi painted with the Webflow logo");
+const nomadImage = local(nomad, "Fernando giving a thumbs up next to a llama at Machu Picchu, with Huayna Picchu rising into the clouds behind");
+const adventureImage = local(runner, "Moody low-light portrait of Fernando in a running vest and race bib from the Seville Marathon 2025, shading his eyes with one hand");
+---
+
+<Layout
+  title="About | Fernando Comet"
+  description="[TODO: A one-sentence summary of who I am, where I've been and how I work.]"
+>
+  <HeroMedia
+    headingLevel="h1"
+    tag="[TODO: About me in a few words]"
+    title="[TODO: A headline that sums up who I am]"
+    lead="[TODO: One or two sentences introducing myself and what drives me.]"
+    image={heroImage}
+  />
+
+  <ImageFullWidth image={wideImage} />
+
+  <!-- Text only: follows the full-width image as a breather. -->
+  <MediaText
+    title="About me"
+    text="[TODO: My background, what I do today and the kind of clients and projects I love.]"
+  />
+
+  <!-- Image sections alternate: right, left, right. -->
+  <MediaText
+    title="My Digital Path"
+    text="[TODO: How I got into the web, from my first sites to Webflow and front-end development.]"
+    image={pathImage}
+  />
+
+  <MediaText
+    title="Digital Nomad"
+    text="[TODO: How I work while travelling, the places I've lived and what remote life taught me.]"
+    image={nomadImage}
+    reverse
+  />
+
+  <MediaText
+    title="Adventure"
+    text="[TODO: The marathons, treks and challenges I chase, and how they shape the way I work.]"
+    image={adventureImage}
+  />
+
+  <MediaText
+    title="Writer"
+    text="[TODO: What I write about, where it's published and why writing matters to me.]"
+  />
+</Layout>

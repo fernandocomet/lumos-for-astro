@@ -1,0 +1,68 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import HeroValueProp from "@/components/sections/HeroValueProp.astro";
+import MediaText from "@/components/sections/MediaText.astro";
+import FAQAccordion from "@/components/sections/FAQAccordion.astro";
+import Marquee from "@/components/sections/Marquee.astro";
+import TestimonialsSlider from "@/components/sections/TestimonialsSlider.astro";
+import type { MediaImage } from "@/components/sections/types.ts";
+import { sanityFetch } from "@/lib/sanity.ts";
+import { faqsQuery, testimonialsQuery, type Faq, type Testimonial } from "@/lib/queries.ts";
+
+import runnerCrop from "@/assets/images/faq/runner-crop.jpg";
+
+const faqs = await sanityFetch<Faq[]>(faqsQuery);
+const testimonials = await sanityFetch<Testimonial[]>(testimonialsQuery);
+
+const aboutImage: MediaImage = {
+  kind: "local",
+  src: runnerCrop,
+  alt: "Fernando running a coastal half marathon in a red shirt, visor and hydration vest, holding a water bottle, with the sea behind him",
+};
+---
+
+<Layout
+  title="FAQ | Fernando Comet"
+  description="[TODO: A one-sentence summary of the questions I answer here about working with me.]"
+>
+  <HeroValueProp
+    headingLevel="h1"
+    tag="[TODO: FAQ in a few words]"
+    title="[TODO: A headline inviting visitors to find their answers]"
+    subtitle="[TODO: What you'll learn here about how I work, pricing and timelines.]"
+  />
+
+  <MediaText
+    title="About FAQ"
+    text="[TODO: Why I put these answers together and how to reach me if yours isn't here.]"
+    image={aboutImage}
+  />
+
+  <FAQAccordion items={faqs} heading="Frequently asked questions" />
+
+  <Marquee
+    variant="text"
+    size="display"
+    label="How I work"
+    items={[
+      "[TODO: Clear communication]",
+      "[TODO: On-time delivery]",
+      "[TODO: Fast, accessible sites]",
+      "[TODO: Long-term support]",
+    ]}
+  />
+
+  <!-- Text only, so reverse has no visible effect; kept to match the planned order. -->
+  <MediaText
+    title="About FAQ 2"
+    text="[TODO: More about my process, from the first call to launch and beyond.]"
+    reverse
+  />
+
+  <MediaText
+    title="What I am"
+    text="[TODO: Who I am as a developer and collaborator, in a few honest sentences.]"
+  />
+
+  <TestimonialsSlider items={testimonials} heading="What clients say" />
+</Layout>
