@@ -34,6 +34,11 @@ const path = Astro.url.pathname.replace(/\/+$/, "");
           </ul>
         </nav>
       </div>
+      <div class="footer_bottom">
+        <p class="footer_copyright text-style-small">
+          &copy; <span id="year">{new Date().getFullYear()}</span>&#160;
+          {SITE_NAME}
+        </p>
       <div class="footer_social">
         <ul class="footer_social_list" aria-label="Social media">
           {socialLinks.map((item) => (
@@ -51,11 +56,6 @@ const path = Astro.url.pathname.replace(/\/+$/, "");
           ))}
         </ul>
       </div>
-      <div class="footer_bottom">
-        <p class="footer_copyright text-style-small">
-          &copy; <span id="year">{new Date().getFullYear()}</span>&#160;
-          {SITE_NAME}
-        </p>
       </div>
     </div>
   </footer>
@@ -161,6 +161,14 @@ const path = Astro.url.pathname.replace(/\/+$/, "");
       .footer_social {
         justify-content: flex-start;
       }
+      .footer_inner .footer_bottom {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      /* Icons first on mobile. */
+      .footer_bottom .footer_social {
+        order: -1;
+      }
     }
 
     .footer_social_link {
@@ -177,11 +185,14 @@ const path = Astro.url.pathname.replace(/\/+$/, "");
     }
 
     .footer_bottom {
-      padding-top: var(--space-4);
-      border-top: var(--border-width) solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4) var(--space-6);
     }
 
     .footer_copyright {
+      margin: 0;
       color: var(--text-2);
     }
   }

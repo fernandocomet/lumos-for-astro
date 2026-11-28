@@ -48,6 +48,7 @@ export interface ServiceLink {
   heroTitle?: string | null;
   heroTag?: string | null;
   slug?: string | null;
+  heroImage?: SanityImage | null;
 }
 
 export interface Service extends ServiceLink {
@@ -86,7 +87,7 @@ export const worksQuery = `*[_type == "work"] | order(year desc, name asc) {
 }`;
 
 export const serviceListQuery = `*[_type == "service"] | order(heroTitle asc) {
-  heroTitle, heroTag, "slug": slug.current
+  heroTitle, heroTag, "slug": slug.current, heroImage ${image}
 }`;
 
 export const servicesQuery = `*[_type == "service"] | order(heroTitle asc) {

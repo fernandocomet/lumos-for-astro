@@ -1,33 +1,42 @@
 ---
 import MediaText from "./MediaText.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
 import type { HeadingLevel, MediaDisplay, MediaImage } from "./types.ts";
 
 interface Props extends MediaDisplay {
   title: string;
+  /** Eyebrow tag above the title. */
+  tag?: string | null;
+  /** Secondary heading, one level below the title. */
+  subtitle?: string | null;
+  /** Lead sentence in a larger text style. */
+  lead?: string | null;
   text?: string | null;
   image?: MediaImage | null;
   headingLevel?: HeadingLevel;
 }
 
-const { title, text, image, headingLevel = "h1", ratio, fit, imageBackground } = Astro.props;
+const {
+  title, tag, subtitle, lead, text, image,
+  headingLevel = "h1", ratio, fit, imageBackground,
+} = Astro.props;
+const subLevel = headingLevel === "h1" ? "h2" : "h3";
 ---
 
 <MediaText
   class="hero-media"
+  tag={tag}
   title={title}
-  text={text}
   image={image}
   headingLevel={headingLevel}
+  titleVariant="display"
   imagePriority
   ratio={ratio}
   fit={fit}
   imageBackground={imageBackground}
-/>
-
-<style is:global>
-  @layer components {
-    .hero-media .media-text_content > :is(h1, h2, h3) {
-      font-size: var(--text-display, inherit);
-    }
-  }
-</style>
+>
+  {subtitle && <Heading tag={subLevel} variant="h3" class="hero-media_subtitle">{subtitle}</Heading>}
+  {lead && <Paragraph variant="large" maxWidth={60}>{lead}</Paragraph>}
+  {text && <Paragraph maxWidth={60}>{text}</Paragraph>}
+</MediaText>

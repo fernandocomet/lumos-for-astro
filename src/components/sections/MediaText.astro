@@ -17,6 +17,8 @@ interface Props extends MediaDisplay {
   /** Image on the left on desktop. Reading order stays text first. */
   reverse?: boolean;
   headingLevel?: HeadingLevel;
+  /** Visual style of the title. Defaults to h2 (h3 for h3 headings). */
+  titleVariant?: "display" | "h2" | "h3";
   /** Vertical alignment of the two columns. */
   align?: "start" | "center";
   /** Load the image eagerly when this section is first on the page. */
@@ -27,7 +29,7 @@ interface Props extends MediaDisplay {
 
 const {
   image, title, text, tag, button,
-  reverse = false, headingLevel = "h2", align = "center",
+  reverse = false, headingLevel = "h2", titleVariant, align = "center",
   ratio, fit, imageBackground = false, imagePriority = false, class: className, id,
 } = Astro.props;
 
@@ -42,7 +44,7 @@ const hasText = title || text || tag || button || Astro.slots.has("default");
       {hasText && (
         <div class="media-text_content">
           {tag && <Eyebrow variant="tag">{tag}</Eyebrow>}
-          {title && <Heading tag={headingLevel} variant={headingLevel === "h3" ? "h3" : "h2"}>{title}</Heading>}
+          {title && <Heading tag={headingLevel} variant={titleVariant ?? (headingLevel === "h3" ? "h3" : "h2")}>{title}</Heading>}
           {text && <Paragraph maxWidth={60}>{text}</Paragraph>}
           <slot />
           {button && <ButtonWrapper><SectionButton button={button} /></ButtonWrapper>}

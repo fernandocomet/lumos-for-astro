@@ -1,12 +1,11 @@
 ---
 import Layout from "@/layouts/BaseLayout.astro";
-import Section from "@/components/wrapper/Section.astro";
-import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
-import Heading from "@/components/typography/Heading.astro";
-import Paragraph from "@/components/typography/Paragraph.astro";
-import SanityImage from "@/components/media/SanityImage.astro";
+import HeroMedia from "@/components/sections/HeroMedia.astro";
+import MediaText from "@/components/sections/MediaText.astro";
+import ServicesGrid from "@/components/sections/ServicesGrid.astro";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
 import { servicesQuery, type Service } from "@/lib/queries.ts";
+import { trimDescription } from "@/utils/seo.ts";
 
 export async function getStaticPaths() {
   const services = withSlug(
@@ -14,83 +13,41 @@ export async function getStaticPaths() {
     "service",
     (s) => s.heroTitle,
   );
-  return services.map((service) => ({
-    params: { slug: service.slug },
-    props: {
-      service,
-      others: services
-        .filter((s) => s._id !== service._id)
-        .map(({ heroTitle, slug }) => ({ heroTitle, slug })),
-    },
-  }));
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service, services } }));
 }
 
-type Props = {
-  service: Service & { slug: string };
-  others: { heroTitle?: string | null; slug: string }[];
-};
-const { service, others } = Astro.props;
+type Props = { service: Service & { slug: string }; services: (Service & { slug: string })[] };
+const { service, services } = Astro.props;
+
 const sections = (service.sections ?? []).filter(
-  (s) => s.title || s.content || s.tag || s.image?.asset,
+  (s) => s.title?.trim() || s.content?.trim() || s.tag?.trim() || s.image?.asset,
 );
+const title = service.heroTitle ?? service.slug;
 ---
 
-<Layout title={service.heroTitle ?? undefined} description={service.heroContent ?? undefined}>
-  <Section>
-    <ContentWrapper>
-      {service.heroTag && <p>{service.heroTag}</p>}
-      <Heading tag="h1">{service.heroTitle}</Heading>
-      {service.heroH2 && <Heading tag="h2">{service.heroH2}</Heading>}
-      {service.heroH3 && <Heading tag="h3">{service.heroH3}</Heading>}
-      {service.heroContent && <Paragraph>{service.heroContent}</Paragraph>}
-      <SanityImage image={service.heroImage} priority />
-    </ContentWrapper>
-  </Section>
+<Layout title={`${title} | Service`} description={trimDescription(service.heroContent)}>
+  <HeroMedia
+    tag={service.heroTag}
+    title={title}
+    subtitle={service.heroH2}
+    lead={service.heroH3}
+    text={service.heroContent}
+    image={service.heroImage?.asset ? { kind: "sanity", image: service.heroImage } : null}
+  />
 
-  {sections.length > 0 && (
-    <Section aria-label="Highlights">
-      <ContentWrapper>
-        <ul>
-          {sections.map((s) => (
-            <li>
-              <SanityImage image={s.image} sizes="(min-width: 768px) 50vw, 100vw" />
-              {s.title && <Heading tag="h3">{s.title}</Heading>}
-              {s.content && <Paragraph>{s.content}</Paragraph>}
-              {s.tag && <p>{s.tag}</p>}
-            </li>
-          ))}
-        </ul>
-      </ContentWrapper>
-    </Section>
-  )}
+  {sections.length > 0 && <MediaText title="My approach" />}
 
-  {sections.length > 0 && (
-    <Section>
-      <ContentWrapper>
-        <Heading tag="h2">My approach</Heading>
-        <ol>
-          {sections.map((s) => (
-            <li>
-              {s.title && <Heading tag="h3">{s.title}</Heading>}
-              {s.content && <Paragraph>{s.content}</Paragraph>}
-              {s.tag && <p>{s.tag}</p>}
-            </li>
-          ))}
-        </ol>
-      </ContentWrapper>
-    </Section>
-  )}
+  {
+    sections.map((s, i) => (
+      <MediaText
+        tag={s.tag}
+        title={s.title}
+        text={s.content}
+        image={s.image?.asset ? { kind: "sanity", image: s.image } : null}
+        reverse={i % 2 === 1}
+      />
+    ))
+  }
 
-  {others.length > 0 && (
-    <Section>
-      <ContentWrapper>
-        <nav aria-labelledby="other-services">
-          <Heading tag="h2" id="other-services">Other services</Heading>
-          <ul>
-            {others.map((o) => <li><a href={`/services/${o.slug}`}>{o.heroTitle ?? o.slug}</a></li>)}
-          </ul>
-        </nav>
-      </ContentWrapper>
-    </Section>
-  )}
+  <ServicesGrid services={services} exclude={service.slug} heading="Other services" />
 </Layout>
