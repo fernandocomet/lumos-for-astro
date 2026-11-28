@@ -6,7 +6,8 @@ import Paragraph from "@/components/typography/Paragraph.astro";
 import Eyebrow from "@/components/typography/Eyebrow.astro";
 import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
 import SectionButton from "./SectionButton.astro";
-import type { HeadingLevel, SectionButton as Btn } from "./types.ts";
+import SectionMedia from "./SectionMedia.astro";
+import type { HeadingLevel, MediaImage, SectionButton as Btn } from "./types.ts";
 
 interface Props {
   tag?: string | null;
@@ -14,18 +15,49 @@ interface Props {
   subtitle?: string | null;
   text?: string | null;
   button?: Btn | null;
+  /** Optional image to the right of the text (stacked below it on mobile). Loaded eagerly: it sits above the fold. */
+  image?: MediaImage | null;
   headingLevel?: HeadingLevel;
 }
 
-const { tag, title, subtitle, text, button, headingLevel = "h1" } = Astro.props;
+const { tag, title, subtitle, text, button, image, headingLevel = "h1" } = Astro.props;
 ---
 
 <Section paddingTop="large" paddingBottom="large" class="hero-value">
-  <ContentWrapper>
-    {tag && <Eyebrow variant="tag">{tag}</Eyebrow>}
-    <Heading tag={headingLevel} variant="display" maxWidth={20}>{title}</Heading>
-    {subtitle && <Paragraph variant="large" maxWidth={40}>{subtitle}</Paragraph>}
-    {text && <Paragraph maxWidth={60}>{text}</Paragraph>}
-    {button && <ButtonWrapper><SectionButton button={button} /></ButtonWrapper>}
-  </ContentWrapper>
+  <div class:list={["hero-value_layout", image && "has-image"]}>
+    <ContentWrapper>
+      {tag && <Eyebrow variant="tag">{tag}</Eyebrow>}
+      <Heading tag={headingLevel} variant="display" maxWidth={20}>{title}</Heading>
+      {subtitle && <Paragraph variant="large" maxWidth={40}>{subtitle}</Paragraph>}
+      {text && <Paragraph maxWidth={60}>{text}</Paragraph>}
+      {button && <ButtonWrapper><SectionButton button={button} /></ButtonWrapper>}
+    </ContentWrapper>
+    {image && (
+      <SectionMedia
+        class="hero-value_media"
+        image={image}
+        priority
+        sizes="(min-width: 48rem) 45vw, 100vw"
+      />
+    )}
+  </div>
 </Section>
+
+<style is:global>
+  @layer components {
+    .hero-value_layout {
+      width: 100%;
+      &.has-image {
+        display: grid;
+        gap: var(--space-8);
+        align-items: center;
+        @media (width >= 48rem) {
+          grid-template-columns: 1fr 1fr;
+        }
+        @media (width >= 64rem) {
+          grid-template-columns: 3fr 2fr;
+        }
+      }
+    }
+  }
+</style>

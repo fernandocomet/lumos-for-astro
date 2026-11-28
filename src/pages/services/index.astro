@@ -1,7 +1,6 @@
 ---
 import Layout from "@/layouts/BaseLayout.astro";
 import HeroValueProp from "@/components/sections/HeroValueProp.astro";
-import ImageSlider from "@/components/sections/ImageSlider.astro";
 import MediaText from "@/components/sections/MediaText.astro";
 import ImageFullWidth from "@/components/sections/ImageFullWidth.astro";
 import ServicesGrid from "@/components/sections/ServicesGrid.astro";
@@ -31,25 +30,24 @@ const pool: MediaImage[] = imageSets
     subtitle="[TODO: One sentence on the value I bring.]"
   />
 
-  {/* TODO: replace placeholder images */}
-  <ImageSlider images={pool.slice(0, 6)} label="Selected project images" />
+  <ServicesGrid services={services} variant="slider" label="Services" />
 
   {/* TODO: replace placeholder image */}
   <MediaText
     title="[TODO: About my services]"
     text="[TODO: How I work with clients and what they can expect.]"
-    image={pool[6] ?? pool[0]}
+    image={pool[0]}
   />
 
   {/* TODO: replace placeholder image */}
-  <ImageFullWidth image={pool[7] ?? pool[1]} />
+  <ImageFullWidth image={pool[1]} />
 
   {/* TODO: replace placeholder image */}
   <MediaText
     reverse
     title="[TODO: More about my services]"
     text="[TODO: Why clients choose to work with me.]"
-    image={pool[8] ?? pool[2]}
+    image={pool[2]}
   />
 
   <ServicesGrid services={services} heading="All services" />

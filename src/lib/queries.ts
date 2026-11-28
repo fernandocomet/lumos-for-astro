@@ -42,6 +42,8 @@ export interface Work extends WorkLink {
   action?: ContentBlock | null;
   result?: ContentBlock | null;
   reflection?: string | null;
+  /** First (challenge) image, for list hover reveals. */
+  image?: SanityImage | null;
 }
 
 export interface ServiceLink {
@@ -83,7 +85,7 @@ export const worksQuery = `*[_type == "work"] | order(year desc, name asc) {
   _id, name, "slug": slug.current, url, year, role, about,
   challenge ${block}, contribution ${block}, situation ${block},
   task ${block}, action ${block}, result ${block},
-  reflection
+  reflection, "image": challenge.image ${image}
 }`;
 
 export const serviceListQuery = `*[_type == "service"] | order(heroTitle asc) {

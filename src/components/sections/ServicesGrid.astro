@@ -1,6 +1,7 @@
 ---
 import Section from "@/components/wrapper/Section.astro";
 import Heading from "@/components/typography/Heading.astro";
+import Slider from "@/components/interactive/Slider.astro";
 import SectionMedia from "./SectionMedia.astro";
 import type { ServiceLink } from "@/lib/queries.ts";
 import { childLevel, type HeadingLevel } from "./types.ts";
@@ -13,9 +14,13 @@ interface Props {
   /** Show each service's hero image as the card background. */
   showImage?: boolean;
   headingLevel?: HeadingLevel;
+  /** "grid" (default) or a Lumos "slider" with the same cards. */
+  variant?: "grid" | "slider";
+  /** Accessible name for the slider variant. */
+  label?: string;
 }
 
-const { services, heading, exclude, showImage = true, headingLevel = "h2" } = Astro.props;
+const { services, heading, exclude, showImage = true, headingLevel = "h2", variant = "grid", label = "Services" } = Astro.props;
 const items = services.filter((s) => s.slug && s.heroTitle && s.slug !== exclude);
 const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
 ---
@@ -23,6 +28,29 @@ const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
 {items.length > 0 && (
   <Section class="services-grid">
     {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+    {variant === "slider" ? (
+      <Slider label={label} xsmall={1.1} medium={2} large={3}>
+        {items.map((s) => (
+          <div class="services-grid_slide">
+            <a href={`/services/${s.slug}`} class="services-grid_card">
+              {showImage && s.heroImage?.asset && (
+                <SectionMedia
+                  class="services-grid_media"
+                  image={{ kind: "sanity", image: s.heroImage }}
+                  ratio="4/3"
+                  fit="cover"
+                  sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 90vw"
+                />
+              )}
+              <span class="services-grid_chips">
+                {s.heroTag && <span class="services-grid_chip is-tag">{s.heroTag}</span>}
+                <Heading tag={itemLevel} variant="h5" class="services-grid_chip is-title">{s.heroTitle}</Heading>
+              </span>
+            </a>
+          </div>
+        ))}
+      </Slider>
+    ) : (
     <ul class="services-grid_list" role="list">
       {items.map((s) => (
         <li>
@@ -44,10 +72,18 @@ const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
         </li>
       ))}
     </ul>
+    )}
   </Section>
 )}
 
 <style>
+  /* Many services means many dots: wrap them, and keep only arrows on small screens. */
+  .services-grid { overflow-x: clip; }
+  .services-grid :global(.slider_steps) { flex-wrap: wrap; min-width: 0; }
+  .services-grid :global(.slider_controls) { flex-wrap: wrap; max-width: 100%; }
+  @media (width < 48rem) {
+    .services-grid :global(.slider_steps) { display: none; }
+  }
   .services-grid_list {
     display: grid;
     width: 100%;

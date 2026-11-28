@@ -68,5 +68,24 @@ const {
       }
     }
     .cta_action { margin-top: var(--space-4); }
+    /* Without an image: one centered column at a readable width. */
+    .cta.is-text-only {
+      /* The Section container aligns children to the start; span its full width instead. */
+      align-self: stretch;
+      width: 100%;
+      justify-items: center;
+      text-align: center;
+      padding-block: var(--space-8);
+      & .cta_content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 40rem;
+        margin-inline: auto;
+      }
+      & .cta_action { display: flex; justify-content: center; }
+      & :is(h2, h3, p) { margin-inline: auto; }
+    }
   }
 </style>

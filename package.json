@@ -21,6 +21,7 @@
     "@sanity/client": "^8.17.0",
     "@sanity/image-url": "^2.2.0",
     "astro": "^7.4.13",
+    "gsap": "^3.15.1",
     "typescript": "^6.0.3"
   },
   "devDependencies": {

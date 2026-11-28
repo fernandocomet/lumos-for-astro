@@ -5,16 +5,17 @@ import SectionMedia from "./SectionMedia.astro";
 import type { MediaDisplay, MediaImage } from "./types.ts";
 
 type Props =
-  | { variant?: "text"; items: string[]; label?: string; direction?: "forwards" | "backwards" }
+  | { variant?: "text"; items: string[]; label?: string; direction?: "forwards" | "backwards"; /** Text size. "display" is h1 size or larger. */ size?: "default" | "display" }
   | ({ variant: "logos"; items: MediaImage[]; label?: string; direction?: "forwards" | "backwards" } & MediaDisplay);
 
 const { variant = "text", items, label, direction = "forwards" } = Astro.props;
+const size = variant === "text" ? ((Astro.props as { size?: "default" | "display" }).size ?? "default") : "default";
 const { ratio, fit, imageBackground = false } = Astro.props as MediaDisplay;
 const name = label ?? (variant === "logos" ? "Logos" : "Highlights");
 ---
 
 {items.length > 0 && (
-  <Section class:list={["marquee-section", `is-${variant}`]}>
+  <Section class:list={["marquee-section", `is-${variant}`, size === "display" && "is-display"]}>
     <LumosMarquee label={name} direction={direction}>
       {variant === "logos"
         ? (items as MediaImage[]).map((logo) => (
@@ -35,6 +36,12 @@ const name = label ?? (variant === "logos" ? "Logos" : "Highlights");
       font-family: var(--font-inter-tight, inherit);
       font-size: var(--text-h3, inherit);
       white-space: nowrap;
+    }
+    .marquee-section.is-display .marquee-section_text {
+      font-size: var(--display);
+      font-weight: var(--h1-font-weight);
+      line-height: var(--line-height-small, 1.1);
+      letter-spacing: var(--h1-letter-spacing);
     }
     /* Same height for every logo; width follows each logo's own ratio. */
     .marquee-section_logo {

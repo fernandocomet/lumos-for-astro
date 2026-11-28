@@ -1,29 +1,107 @@
 ---
 import Layout from "@/layouts/BaseLayout.astro";
-import Section from "@/components/wrapper/Section.astro";
-import Heading from "@/components/typography/Heading.astro";
-import Icon from "@/components/media/Icon.astro";
-import logo_icon from "@/assets/logo/logo-icon.svg";
-import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import HeroValueProp from "@/components/sections/HeroValueProp.astro";
+import ServicesGrid from "@/components/sections/ServicesGrid.astro";
+import MediaText from "@/components/sections/MediaText.astro";
+import Video from "@/components/sections/Video.astro";
+import WorksCollection from "@/components/sections/WorksCollection.astro";
+import Marquee from "@/components/sections/Marquee.astro";
+import CTA from "@/components/sections/CTA.astro";
+import type { MediaImage } from "@/components/sections/types.ts";
+import { sanityFetch, withSlug } from "@/lib/sanity.ts";
+import { worksQuery, serviceListQuery, type Work, type ServiceLink } from "@/lib/queries.ts";
+
+import aboutMe from "@/assets/images/home/about-me.webp";
+import performance from "@/assets/images/home/performance.webp";
+import cms from "@/assets/images/home/cms.webp";
+import accessibilitySeo from "@/assets/images/home/accessibility-seo.png";
+import uxAnimation from "@/assets/images/home/ux-animation.webp";
+import aiBuilder from "@/assets/images/home/ai-builder.webp";
+import darkProfile from "@/assets/images/home/dark-profile.webp";
+
+const works = withSlug(await sanityFetch<Work[]>(worksQuery), "work", (w) => w.name);
+const services = withSlug(await sanityFetch<ServiceLink[]>(serviceListQuery), "service", (s) => s.heroTitle);
+
+const local = (src: ImageMetadata, alt: string): MediaImage => ({ kind: "local", src, alt });
+
+const heroImage = local(darkProfile, "Stylized portrait of Fernando with spiky magenta hair and glowing blue goggles, wearing sci-fi armor against a dark background");
+
+const about = local(aboutMe, "Fernando in a black wetsuit, arms crossed, looking out over a calm blue bay on a sunny day");
+
+const expertise = [
+  {
+    title: "Performance & Speed",
+    text: "[TODO: How I build sites that load fast and score high on Core Web Vitals.]",
+    image: local(performance, "Looking down a dark blue spiral staircase that winds tightly toward its center"),
+  },
+  {
+    title: "Scalable Architecture & CMS",
+    text: "[TODO: How I structure components and CMS content so sites grow without breaking.]",
+    image: local(cms, "Black-and-white view of a curving building facade covered in rows of identical metal discs"),
+  },
+  {
+    title: "Compliance & Reach: Accessibility & SEO",
+    text: "[TODO: How I make sites usable for everyone and easy for search engines to find.]",
+    image: local(accessibilitySeo, "Grid of white line icons of diverse people, including a wheelchair user, a person with a cane and guide dog, and a parent with a baby"),
+  },
+  {
+    title: "Advanced UX & Animation",
+    text: "[TODO: How I use interaction and motion to guide visitors without getting in the way.]",
+    image: local(uxAnimation, "Person with a backpack standing still on a platform as a subway train rushes past in a motion blur"),
+  },
+  {
+    title: "AI Builder Expertise",
+    text: "[TODO: How I use AI builders and tools to ship faster without losing quality.]",
+    image: local(aiBuilder, "Top-down view of feet in sneakers beside a large white arrow painted on a blue circle on the floor"),
+  },
+];
 ---
 
-<Layout>
-  <Section
-    paddingBottom="even"
-    containerClass="flex-grow"
-    paddingTop="even"
-    class="flex-grow"
-    style="min-height: calc(100svh - var(--nav-height));"
-  >
-    <ContentWrapper
-      class="flex-grow"
-      variant="card"
-      mediaOpacity={100}
-    >
-      <Icon src={logo_icon} variant="large" />
-      <Heading variant="display" tag="h1" class="margin-block-8">
-        Style Guide
-      </Heading>
-    </ContentWrapper>
-  </Section>
+<Layout
+  title="Fernando Comet | Webflow & Front-end Developer"
+  description="[TODO: A one-sentence summary of who I am, what I build and who I build it for.]"
+>
+  <HeroValueProp
+    headingLevel="h1"
+    tag="[TODO: My role in a few words]"
+    title="[TODO: My value proposition headline]"
+    subtitle="[TODO: Who I help and the result they get from working with me.]"
+    image={heroImage}
+  />
+
+  <ServicesGrid services={services} variant="slider" label="Services" />
+
+  <MediaText
+    title="About me"
+    text="[TODO: A short intro about my background, how I work and what I care about.]"
+    image={about}
+  />
+
+  <Video />
+
+  {expertise.map((s, i) => (
+    <MediaText title={s.title} text={s.text} image={s.image} reverse={i % 2 === 0} />
+  ))}
+
+  <WorksCollection works={works} variant="list" heading="Selected work" limit={6} />
+
+  <Marquee
+    variant="text"
+    size="display"
+    label="What I do"
+    items={[
+      "[TODO: Webflow builds]",
+      "[TODO: Fast Astro sites]",
+      "[TODO: Accessible by default]",
+      "[TODO: SEO-ready structure]",
+      "[TODO: Scalable CMS]",
+      "[TODO: Thoughtful animation]",
+      "[TODO: AI-assisted workflows]",
+    ]}
+  />
+
+  <CTA
+    title="Let's talk on LinkedIn"
+    text="[TODO: A short invitation to reach out about a project or collaboration.]"
+  />
 </Layout>
