@@ -1,0 +1,110 @@
+---
+import Heading from "@/components/typography/Heading.astro";
+import SectionMedia from "./SectionMedia.astro";
+import type { MediaImage } from "./types.ts";
+
+interface Props {
+  href: string;
+  title: string;
+  /** Small label chip above the title, e.g. a tag or role. */
+  tag?: string | null;
+  /** Covers the whole card. Without one the card shows a plain surface. */
+  image?: MediaImage | null;
+  headingLevel?: "h2" | "h3" | "h4";
+  sizes?: string;
+}
+
+const { href, title, tag, image, headingLevel = "h3", sizes = "(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 90vw" } = Astro.props;
+const hasImage = image && (image.kind === "local" ? !!image.src : !!image.image?.asset);
+---
+
+<a href={href} class="media-card">
+  {hasImage && <SectionMedia class="media-card_media" image={image!} ratio="4/3" fit="cover" sizes={sizes} />}
+  <span class="media-card_chips">
+    {tag && <span class="media-card_chip is-tag">{tag}</span>}
+    <Heading tag={headingLevel} variant="h5" class="media-card_chip is-title">{title}</Heading>
+  </span>
+</a>
+
+<style>
+  .media-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-main);
+    background-color: var(--background-2);
+    color: inherit;
+    text-decoration: none;
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--text);
+      outline-offset: var(--focus-offset);
+    }
+  }
+  .media-card :global(.media-card_media) {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+    transition: transform 0.4s ease;
+  }
+  .media-card :global(.media-card_media img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (hover: hover) {
+    .media-card:hover :global(.media-card_media) { transform: scale(1.04); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .media-card :global(.media-card_media) { transition: none; transform: none !important; }
+  }
+  .media-card_chips {
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  .media-card_chips :global(.media-card_chip) {
+    margin: 0;
+    max-width: 100%;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-small);
+    background-color: var(--background);
+    color: var(--text);
+  }
+  .media-card_chip.is-tag { font-size: var(--text-small); line-height: 1.4; }
+  .media-card_chips :global(.is-title) {
+    padding-block: var(--space-1);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+</style>
+
+<style is:global>
+  @layer components {
+    /* Grid and slider wrappers for MediaCard collections (ServicesGrid, WorksCollection). */
+    /* Many items means many dots: wrap them, and keep only arrows on small screens. */
+    .card-collection { overflow-x: clip; }
+    .card-collection .slider_steps { flex-wrap: wrap; min-width: 0; }
+    .card-collection .slider_controls { flex-wrap: wrap; max-width: 100%; }
+    @media (width < 48rem) {
+      .card-collection .slider_steps { display: none; }
+    }
+    .card-collection_list {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      gap: var(--space-5);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+</style>

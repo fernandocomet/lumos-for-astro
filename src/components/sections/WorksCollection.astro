@@ -2,12 +2,17 @@
 import Section from "@/components/wrapper/Section.astro";
 import Heading from "@/components/typography/Heading.astro";
 import SanityImage from "@/components/media/SanityImage.astro";
+import Slider from "@/components/interactive/Slider.astro";
+import MediaCard from "./MediaCard.astro";
 import type { Work } from "@/lib/queries.ts";
 import { childLevel, type HeadingLevel } from "./types.ts";
 
 interface Props {
   works: Pick<Work, "name" | "slug" | "year" | "role" | "image">[];
-  variant?: "list" | "grid";
+  /** "list" (display titles), "grid" (text), "cards" (image cards) or "slider" (image cards in a Lumos slider). */
+  variant?: "list" | "grid" | "cards" | "slider";
+  /** Accessible name for the slider variant. */
+  label?: string;
   /** Optional section heading, e.g. "Other work". */
   heading?: string | null;
   /** Slug to leave out, e.g. the current work. */
@@ -17,15 +22,45 @@ interface Props {
   headingLevel?: HeadingLevel;
 }
 
-const { works, variant = "list", heading, exclude, limit, headingLevel = "h2" } = Astro.props;
+const { works, variant = "list", heading, exclude, limit, headingLevel = "h2", label = "Work" } = Astro.props;
 const items = works
   .filter((w) => w.slug && w.name && w.slug !== exclude)
   .slice(0, limit ?? undefined);
 const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
 const isList = variant === "list";
+const isCards = variant === "cards" || variant === "slider";
+const cards = items.map((w) => ({
+  href: `/work/${w.slug}`,
+  title: w.name!,
+  tag: w.role,
+  image: w.image?.asset ? ({ kind: "sanity", image: w.image } as const) : null,
+}));
 ---
 
-{items.length > 0 && (
+{items.length > 0 && isCards && (
+  <Section class="works-collection card-collection">
+    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+    {variant === "slider" ? (
+      <Slider label={label} xsmall={1.1} medium={2} large={3}>
+        {cards.map((c) => (
+          <div class="card-collection_slide">
+            <MediaCard {...c} headingLevel={itemLevel} />
+          </div>
+        ))}
+      </Slider>
+    ) : (
+      <ul class="card-collection_list" role="list">
+        {cards.map((c) => (
+          <li>
+            <MediaCard {...c} headingLevel={itemLevel} sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw" />
+          </li>
+        ))}
+      </ul>
+    )}
+  </Section>
+)}
+
+{items.length > 0 && !isCards && (
   <Section class:list={["works-collection", isList && "is-list-variant"]}>
     {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
     <ul class:list={["link-collection", `is-${variant}`]} role="list">

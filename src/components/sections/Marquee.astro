@@ -4,9 +4,12 @@ import LumosMarquee from "@/components/interactive/Marquee.astro";
 import SectionMedia from "./SectionMedia.astro";
 import type { MediaDisplay, MediaImage } from "./types.ts";
 
+/** A logo. Single-colour white logos turn black in light mode; set chip for multi-colour ones to sit them on a dark chip instead. */
+export type LogoImage = MediaImage & { chip?: boolean };
+
 type Props =
   | { variant?: "text"; items: string[]; label?: string; direction?: "forwards" | "backwards"; /** Text size. "display" is h1 size or larger. */ size?: "default" | "display" }
-  | ({ variant: "logos"; items: MediaImage[]; label?: string; direction?: "forwards" | "backwards" } & MediaDisplay);
+  | ({ variant: "logos"; items: LogoImage[]; label?: string; direction?: "forwards" | "backwards" } & MediaDisplay);
 
 const { variant = "text", items, label, direction = "forwards" } = Astro.props;
 const size = variant === "text" ? ((Astro.props as { size?: "default" | "display" }).size ?? "default") : "default";
@@ -18,8 +21,8 @@ const name = label ?? (variant === "logos" ? "Logos" : "Highlights");
   <Section class:list={["marquee-section", `is-${variant}`, size === "display" && "is-display"]}>
     <LumosMarquee label={name} direction={direction}>
       {variant === "logos"
-        ? (items as MediaImage[]).map((logo) => (
-            <SectionMedia class="marquee-section_logo" image={logo} ratio={ratio} fit={fit} background={imageBackground} sizes="16rem" />
+        ? (items as LogoImage[]).map((logo) => (
+            <SectionMedia class:list={["marquee-section_logo", logo.chip && "is-chip"]} image={logo} ratio={ratio} fit={fit} background={imageBackground} sizes="16rem" />
           ))
         : (items as string[]).map((text) => <span class="marquee-section_text">{text}</span>)}
     </LumosMarquee>
@@ -52,6 +55,18 @@ const name = label ?? (variant === "logos" ? "Logos" : "Highlights");
         height: 100%;
       }
       &.is-ratio { width: auto; }
+    }
+    /* White single-colour logos: black in light mode, white in dark mode. */
+    .theme-light .marquee-section_logo:not(.is-chip) > :is(img, .image),
+    .theme-dark .theme-invert .marquee-section_logo:not(.is-chip) > :is(img, .image) {
+      filter: brightness(0);
+    }
+    /* Multi-colour logos sit on a dark chip in both themes. */
+    .marquee-section_logo.is-chip {
+      box-sizing: border-box;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-small);
+      background-color: #111;
     }
   }
 </style>

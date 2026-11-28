@@ -4,9 +4,16 @@ import HeroMedia from "@/components/sections/HeroMedia.astro";
 import Marquee from "@/components/sections/Marquee.astro";
 import MediaText from "@/components/sections/MediaText.astro";
 import WorksCollection from "@/components/sections/WorksCollection.astro";
+import ServicesGrid from "@/components/sections/ServicesGrid.astro";
+import type { LogoImage } from "@/components/sections/Marquee.astro";
+import anytimefitness from "@/assets/images/work/anytimefitness.svg";
+import apollo from "@/assets/images/work/apollo.png";
+import codon65 from "@/assets/images/work/codon65.svg";
+import orangetheory from "@/assets/images/work/orangetheory.svg";
+import outliant from "@/assets/images/work/outliant.svg";
 import type { MediaImage } from "@/components/sections/types.ts";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
-import { worksQuery, workImagesQuery, type Work, type SanityImage } from "@/lib/queries.ts";
+import { worksQuery, workImagesQuery, serviceListQuery, type Work, type SanityImage, type ServiceLink } from "@/lib/queries.ts";
 
 const works = withSlug(await sanityFetch<Work[]>(worksQuery), "work", (w) => w.name);
 const imageSets = await sanityFetch<{ name?: string | null; images?: SanityImage[] | null }[]>(workImagesQuery);
@@ -14,6 +21,17 @@ const pool: MediaImage[] = imageSets
   .flatMap((s) => s.images ?? [])
   .filter((i) => i.asset)
   .map((image) => ({ kind: "sanity", image }));
+const services = withSlug(await sanityFetch<ServiceLink[]>(serviceListQuery), "service", (s) => s.heroTitle);
+
+// White logos turn black in light mode. Apollo has a grey box baked in, so it sits on a dark chip.
+// TODO: swap apollo.png for a transparent export, then drop chip.
+const logos: LogoImage[] = [
+  { kind: "local", src: anytimefitness, alt: "Anytime Fitness" },
+  { kind: "local", src: apollo, alt: "Apollo", chip: true },
+  { kind: "local", src: codon65, alt: "Codon65" },
+  { kind: "local", src: orangetheory, alt: "Orangetheory" },
+  { kind: "local", src: outliant, alt: "Outliant" },
+];
 ---
 
 <Layout
@@ -27,8 +45,7 @@ const pool: MediaImage[] = imageSets
     image={pool[0]}
   />
 
-  {/* TODO: replace placeholder images with client logos */}
-  <Marquee variant="logos" label="Clients I've worked with" items={pool.slice(1, 9)} />
+  <Marquee variant="logos" label="Clients I've worked with" items={logos} />
 
   {/* TODO: replace placeholder image */}
   <MediaText
@@ -37,7 +54,7 @@ const pool: MediaImage[] = imageSets
     image={pool[9] ?? pool[1]}
   />
 
-  <WorksCollection works={works} variant="grid" />
+  <WorksCollection works={works} variant="cards" />
 
   {/* TODO: replace placeholder image */}
   <MediaText
@@ -46,4 +63,6 @@ const pool: MediaImage[] = imageSets
     text="[TODO: What working with me looks like from start to finish.]"
     image={pool[10] ?? pool[2]}
   />
+
+  <ServicesGrid services={services} variant="slider" label="Services" heading="[TODO: Services I offer]" />
 </Layout>

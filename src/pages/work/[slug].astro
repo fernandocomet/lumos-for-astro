@@ -45,5 +45,5 @@ const name = work.name ?? work.slug;
 
   {work.reflection?.trim() && <MediaText title="Reflection" text={work.reflection} />}
 
-  <WorksCollection works={works} variant="grid" exclude={work.slug} heading="Other work" />
+  <WorksCollection works={works} variant="cards" exclude={work.slug} heading="Other work" />
 </Layout>

@@ -4,15 +4,17 @@ import HeroValueProp from "@/components/sections/HeroValueProp.astro";
 import MediaText from "@/components/sections/MediaText.astro";
 import ImageFullWidth from "@/components/sections/ImageFullWidth.astro";
 import ServicesGrid from "@/components/sections/ServicesGrid.astro";
+import WorksCollection from "@/components/sections/WorksCollection.astro";
 import type { MediaImage } from "@/components/sections/types.ts";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
-import { serviceListQuery, workImagesQuery, type ServiceLink, type SanityImage } from "@/lib/queries.ts";
+import { serviceListQuery, workImagesQuery, worksQuery, type ServiceLink, type SanityImage, type Work } from "@/lib/queries.ts";
 
 const services = withSlug(
   await sanityFetch<ServiceLink[]>(serviceListQuery),
   "service",
   (s) => s.heroTitle,
 );
+const works = withSlug(await sanityFetch<Work[]>(worksQuery), "work", (w) => w.name);
 const imageSets = await sanityFetch<{ images?: SanityImage[] | null }[]>(workImagesQuery);
 const pool: MediaImage[] = imageSets
   .flatMap((s) => s.images ?? [])
@@ -51,4 +53,6 @@ const pool: MediaImage[] = imageSets
   />
 
   <ServicesGrid services={services} heading="All services" />
+
+  <WorksCollection works={works} variant="slider" label="Work" heading="[TODO: Recent work]" />
 </Layout>

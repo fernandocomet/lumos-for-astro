@@ -14,6 +14,13 @@ import CTA from "@/components/sections/CTA.astro";
 import HeroWork from "@/components/sections/HeroWork.astro";
 import WorksCollection from "@/components/sections/WorksCollection.astro";
 import ServicesGrid from "@/components/sections/ServicesGrid.astro";
+import MediaCard from "@/components/sections/MediaCard.astro";
+import type { LogoImage } from "@/components/sections/Marquee.astro";
+import anytimefitness from "@/assets/images/work/anytimefitness.svg";
+import apollo from "@/assets/images/work/apollo.png";
+import codon65 from "@/assets/images/work/codon65.svg";
+import orangetheory from "@/assets/images/work/orangetheory.svg";
+import outliant from "@/assets/images/work/outliant.svg";
 import SectionsSlider from "@/components/sections/SectionsSlider.astro";
 import CardGrid from "@/components/sections/CardGrid.astro";
 import ProjectsGrid from "@/components/sections/ProjectsGrid.astro";
@@ -47,6 +54,14 @@ const firstOfEach: MediaImage[] = works
   .filter((img): img is SanityImage => Boolean(img))
   .map((image) => ({ kind: "sanity" as const, image }));
 
+const logos: LogoImage[] = [
+  { kind: "local", src: anytimefitness, alt: "Anytime Fitness" },
+  { kind: "local", src: apollo, alt: "Apollo", chip: true },
+  { kind: "local", src: codon65, alt: "Codon65" },
+  { kind: "local", src: orangetheory, alt: "Orangetheory" },
+  { kind: "local", src: outliant, alt: "Outliant" },
+];
+
 const entries = [
   { id: "hero-value-prop", name: "HeroValueProp", props: "tag, title, subtitle, text, button, headingLevel=h1" },
   { id: "hero-media", name: "HeroMedia", props: "title, text, image, headingLevel=h1" },
@@ -57,10 +72,14 @@ const entries = [
   { id: "images-grid", name: "ImagesGrid", props: "images[], label, maxColumns=4" },
   { id: "video", name: "Video", props: "src, poster, label" },
   { id: "marquee-text", name: "Marquee", props: 'variant="text", items[]' },
-  { id: "marquee-logos", name: "Marquee", props: 'variant="logos", items[]' },
+  { id: "marquee-logos", name: "Marquee", props: 'variant="logos", items[] (white logos go black in light mode; chip=true puts one on a dark chip)' },
   { id: "hero-work", name: "HeroWork", props: "name, year, role, url, about, headingLevel=h1" },
   { id: "works-list", name: "WorksCollection", props: 'works[], variant="list", limit={4}' },
   { id: "works-grid", name: "WorksCollection", props: 'works[], variant="grid", heading="Other work", exclude={slug}, limit={6}' },
+  { id: "works-cards", name: "WorksCollection", props: 'works[], variant="cards", heading="Other work", exclude={slug} (MediaCard: image, role tag, name)' },
+  { id: "works-slider", name: "WorksCollection", props: 'works[], variant="slider", label, heading' },
+  { id: "media-card", name: "MediaCard", props: "href, title, tag, image, headingLevel=h3, sizes" },
+  { id: "services-slider", name: "ServicesGrid", props: 'services[], variant="slider", label, heading' },
   { id: "services-grid", name: "ServicesGrid", props: "services[], heading, exclude={slug}, showImage (default true)" },
   { id: "sections-slider", name: "SectionsSlider", props: 'sections[], heading, ratio="4/3"' },
   { id: "card-grid", name: "CardGrid", props: 'sections[], heading="My approach"' },
@@ -129,7 +148,7 @@ const label = (id: string) => entries.find((e) => e.id === id)!;
     <Marquee variant="text" items={["[TODO: Webflow]", "[TODO: Astro]", "[TODO: Design systems]", "[TODO: Accessibility]", "[TODO: Performance]"]} />
 
     <p class="catalog_label"><code>{label("marquee-logos").name}</code> <span>{label("marquee-logos").props}</span></p>
-    <Marquee variant="logos" items={firstOfEach} label="[TODO: Logos label]" />
+    <Marquee variant="logos" items={logos} label="Clients I've worked with" />
 
     {work && (
       <>
@@ -143,6 +162,20 @@ const label = (id: string) => entries.find((e) => e.id === id)!;
 
     <p class="catalog_label"><code>{label("works-grid").name}</code> <span>{label("works-grid").props}</span></p>
     <WorksCollection works={allWorks} variant="grid" heading="Other work" exclude={work?.slug} limit={6} />
+
+    <p class="catalog_label"><code>{label("works-cards").name}</code> <span>{label("works-cards").props}</span></p>
+    <WorksCollection works={allWorks} variant="cards" heading="Other work" exclude={work?.slug} limit={6} />
+
+    <p class="catalog_label"><code>{label("works-slider").name}</code> <span>{label("works-slider").props}</span></p>
+    <WorksCollection works={allWorks} variant="slider" label="Work" heading="[TODO: Recent work]" />
+
+    <p class="catalog_label"><code>{label("media-card").name}</code> <span>{label("media-card").props}</span></p>
+    <div style="max-width: 24rem;">
+      <MediaCard href="#" tag="[TODO: tag]" title="[TODO: Card title]" image={pick(4)} />
+    </div>
+
+    <p class="catalog_label"><code>{label("services-slider").name}</code> <span>{label("services-slider").props}</span></p>
+    <ServicesGrid services={services} variant="slider" label="Services" heading="[TODO: Services I offer]" />
 
     <p class="catalog_label"><code>{label("services-grid").name}</code> <span>{label("services-grid").props}</span></p>
     <ServicesGrid services={services} heading="Other services" exclude={service?.slug} />
