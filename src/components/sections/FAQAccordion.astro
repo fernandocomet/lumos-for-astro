@@ -65,7 +65,12 @@ const parse = (text: string): Block[] => {
 
 <style is:global>
   @layer components {
-    .faq_list { border-top: var(--border-width) solid var(--border); }
+    /* Fill the container's full content width (the container aligns items to start). */
+    .faq_list {
+      align-self: stretch;
+      width: 100%;
+      border-top: var(--border-width) solid var(--border);
+    }
     .faq_item { border-bottom: var(--border-width) solid var(--border); }
     .faq_summary {
       display: flex;
