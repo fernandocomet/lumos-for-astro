@@ -472,15 +472,25 @@ select:has(option[value=""]:checked) {
   color: var(--selection-text);
 }
 
+/* Reduced motion: system setting or the "Reduce motion" switch (src/scripts/motion.ts).
+   The media query covers no-JS visits; .motion-reduced is the single source of truth with JS. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
+  :root:not(.motion-ok) *,
+  :root:not(.motion-ok) ::before,
+  :root:not(.motion-ok) ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+.motion-reduced *,
+.motion-reduced ::before,
+.motion-reduced ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* Text styles */

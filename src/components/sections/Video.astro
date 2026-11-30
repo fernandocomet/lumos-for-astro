@@ -41,9 +41,9 @@ const {
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { motionAllowed, onMotionChange, whenMotion } from "@/scripts/motion.ts";
 
   gsap.registerPlugin(ScrollTrigger);
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
   // Play only while on screen; never autoplay with reduced motion.
   for (const wrap of document.querySelectorAll<HTMLElement>("[data-video-deco]")) {
@@ -51,8 +51,12 @@ const {
     if (!video) continue;
     let onScreen = false;
     const update = () => {
-      if (onScreen && !reduced.matches) video.play().catch(() => {});
-      else video.pause();
+      if (onScreen && motionAllowed()) video.play().catch(() => {});
+      else {
+        video.pause();
+        // Reduced motion: back to the poster frame.
+        if (!motionAllowed() && video.currentTime > 0) video.load();
+      }
     };
     new IntersectionObserver(
       ([entry]) => {
@@ -61,12 +65,11 @@ const {
       },
       { threshold: 0.25 },
     ).observe(wrap);
-    reduced.addEventListener("change", update);
+    onMotionChange(update);
   }
 
-  // Scroll-scrubbed scale; gsap.matchMedia reverts it under reduced motion.
-  const mm = gsap.matchMedia();
-  mm.add("(prefers-reduced-motion: no-preference)", () => {
+  // Scroll-scrubbed scale; reverted to full size the moment motion is reduced (motion.ts).
+  whenMotion(() => {
     for (const el of document.querySelectorAll<HTMLElement>("[data-scroll-scale]")) {
       gsap.fromTo(
         el,

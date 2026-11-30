@@ -55,9 +55,7 @@ const hasImage = image && (image.kind === "local" ? !!image.src : !!image.image?
   @media (hover: hover) {
     .media-card:hover :global(.media-card_media) { transform: scale(1.04); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .media-card :global(.media-card_media) { transition: none; transform: none !important; }
-  }
+  :global(.motion-reduced) .media-card :global(.media-card_media) { transition: none; transform: none !important; }
   .media-card_chips {
     position: absolute;
     left: var(--space-3);

@@ -108,6 +108,7 @@ const slides = await slotContent(Astro.slots);
 )}
 
 <script>
+  import { motionAllowed } from "@/scripts/motion.ts";
   const THRESHOLD = 4;
 
   for (const slider of document.querySelectorAll<HTMLElement>(".slider_wrap")) {
@@ -127,8 +128,7 @@ const slides = await slotContent(Astro.slots);
       slide.setAttribute("aria-label", `${i + 1} of ${slides.length}`);
     });
 
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const behavior = () => (reduced.matches ? "auto" : "smooth");
+    const behavior = () => (motionAllowed() ? "smooth" : "auto");
 
     const stride = () => {
       const first = slides[0].getBoundingClientRect();

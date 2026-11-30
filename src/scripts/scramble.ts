@@ -14,11 +14,12 @@
  *   data-scramble-fade              An element inside a group that fades in instead of scrambling.
  *
  * Screen readers always get the real text (the visible scrambling copy is aria-hidden).
- * With prefers-reduced-motion: reduce, nothing is set up and text shows as is.
+ * With reduced motion (system or the "Reduce motion" switch, see motion.ts), nothing is set up and text shows as is.
  * Call initScramble() / cleanupScramble(); both are wired to Astro ClientRouter events below.
  */
 import { gsap } from "gsap";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+import { whenMotion, isResuming, isOnOrAboveScreen } from "./motion.ts";
 
 gsap.registerPlugin(ScrambleTextPlugin);
 
@@ -27,7 +28,7 @@ const STAGGER = 0.06;
 
 type Target = { el: HTMLElement; visual: HTMLElement; text: string; long: boolean };
 
-let mm: gsap.MatchMedia | null = null;
+let dispose: (() => void) | null = null;
 
 /** Split an element into an sr-only real copy and an aria-hidden visual copy. Returns null for non-text elements. */
 function prepare(outer: HTMLElement): Target | null {
@@ -64,7 +65,8 @@ function restore(outer: HTMLElement) {
   const el = textNode(outer);
   if (!el.dataset.scrambleReady) return;
   const visual = el.querySelector<HTMLElement>(":scope > [data-scramble-visual]");
-  if (visual) el.textContent = visual.dataset.scrambleText ?? visual.textContent;
+  if (visual) { gsap.killTweensOf(visual); el.textContent = visual.dataset.scrambleText ?? visual.textContent; }
+  gsap.set(el, { clearProps: "height,overflow" });
   delete el.dataset.scrambleReady;
 }
 
@@ -122,7 +124,8 @@ function loadDone() {
 function setup(root: ParentNode) {
   const cleanups: (() => void)[] = [];
   let cancelled = false;
-  delete document.documentElement.dataset.scrambleLoadDone;
+  const resuming = isResuming(); // motion switched back on mid-visit: don't replay what was already shown
+  if (!resuming) delete document.documentElement.dataset.scrambleLoadDone;
 
   // On load. Wait for web fonts so every lock is measured at the final size.
   const loadTargets = [...root.querySelectorAll<HTMLElement>('[data-scramble="load"]')].map((el) => {
@@ -131,6 +134,7 @@ function setup(root: ParentNode) {
   });
   document.fonts.ready.then(() => {
     if (cancelled) return;
+    if (resuming) return loadDone();
     const tweens = loadTargets
       .map(({ el, t }) => t && scramble(t, parseFloat(el.dataset.scrambleDelay ?? "0") || 0))
       .filter((tw): tw is gsap.core.Tween => !!tw);
@@ -158,7 +162,7 @@ function setup(root: ParentNode) {
       g.removeEventListener("mouseenter", replay);
       g.removeEventListener("focusin", replay);
       items.forEach(restore);
-      if (fades.length) gsap.set(fades, { clearProps: "opacity" });
+      if (fades.length) { gsap.killTweensOf(fades); gsap.set(fades, { clearProps: "opacity" }); }
       delete g.dataset.scrambleDone;
     });
   }
@@ -191,7 +195,17 @@ function setup(root: ParentNode) {
     }
     if (queue.length && !frame) frame = requestAnimationFrame(flush);
   }, { rootMargin: "0px 0px -5% 0px" });
-  document.fonts.ready.then(() => { if (!cancelled) groups.forEach((g) => io.observe(g)); });
+  document.fonts.ready.then(() => {
+    if (cancelled) return;
+    for (const g of groups) {
+      if (resuming && isOnOrAboveScreen(g)) {
+        g.dataset.scrambleDone = "true"; // already seen: show as is; hover replay still works
+        const p = parts.get(g);
+        if (p?.fades.length) gsap.set(p.fades, { opacity: 1 });
+        g.dispatchEvent(new CustomEvent("scramble:group-done", { bubbles: true }));
+      } else io.observe(g);
+    }
+  });
   cleanups.push(() => { io.disconnect(); cancelAnimationFrame(frame); });
 
   // "scramble:refresh" (dispatched by e.g. a filter or view switch): every visible group
@@ -226,14 +240,13 @@ function setup(root: ParentNode) {
 
 export function initScramble(root: ParentNode = document) {
   cleanupScramble();
-  mm = gsap.matchMedia();
-  // Only animate when motion is allowed; matchMedia reverts everything if the preference changes.
-  mm.add("(prefers-reduced-motion: no-preference)", () => setup(root));
+  // Only animate while motion is allowed (motion.ts); reducing it reverts to the real text.
+  dispose = whenMotion(() => setup(root));
 }
 
 export function cleanupScramble() {
-  mm?.revert();
-  mm = null;
+  dispose?.();
+  dispose = null;
 }
 
 // Works now (plain page loads) and with Astro's ClientRouter later.

@@ -194,9 +194,12 @@ const locals = `--_count: ${count}; --_speed: ${speed}s`;
 
     /* Reduced motion: the strip holds still. */
     @media (prefers-reduced-motion: reduce) {
-      .marquee_track {
+      :root:not(.motion-ok) .marquee_track {
         animation-name: none;
       }
+    }
+    .motion-reduced .marquee_track {
+      animation-name: none;
     }
   }
 </style>

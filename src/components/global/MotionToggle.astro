@@ -1,0 +1,85 @@
+<button
+  class="motion_toggle"
+  type="button"
+  role="switch"
+  aria-checked="false"
+  aria-label="Reduce motion"
+  aria-describedby="motion-toggle-tip"
+>
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Motion lines + dot; a slash appears when reduce motion is on. -->
+    <circle cx="15" cy="12" r="4" />
+    <path d="M3 8h5M2 12h5M3 16h5" />
+    <path class="motion_toggle_slash" d="M4 20 20 4" />
+  </svg>
+  <span class="motion_toggle_tip" id="motion-toggle-tip" role="tooltip">Reduce motion: off</span>
+</button>
+
+<script>
+  import { isReduceMotionOn, onMotionChange, setReduceMotion } from "@/scripts/motion.ts";
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".motion_toggle");
+  const sync = () => {
+    const on = isReduceMotionOn();
+    buttons.forEach((b) => {
+      b.setAttribute("aria-checked", String(on));
+      const tip = b.querySelector(".motion_toggle_tip");
+      if (tip) tip.textContent = `Reduce motion: ${on ? "on" : "off"}`;
+    });
+  };
+  sync();
+  onMotionChange(sync);
+  buttons.forEach((b) => b.addEventListener("click", () => setReduceMotion(!isReduceMotionOn())));
+</script>
+
+<style is:global>
+  @layer components {
+    .motion_toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      color: inherit;
+      border-radius: var(--radius-small);
+      transition: opacity var(--hover-duration) var(--hover-ease);
+      @media (hover: hover) {
+        &:hover { opacity: 0.6; }
+      }
+      &:focus-visible {
+        outline: 2px solid var(--text);
+        outline-offset: 2px;
+      }
+      /* Grouped tightly with the theme toggle: cancel most of the nav's --space-6 gap. */
+      margin-inline-start: calc(var(--space-1) - var(--space-6));
+      /* Desktop: after the theme toggle (order 1) at the far right. */
+      @media (width >= 48rem) { order: 2; }
+    }
+    .motion_toggle_slash { opacity: 0; }
+    .motion_toggle[aria-checked="true"] .motion_toggle_slash { opacity: 1; }
+
+    .motion_toggle_tip {
+      position: absolute;
+      top: calc(100% + var(--space-2));
+      right: 0;
+      z-index: 10;
+      padding: var(--space-2) var(--space-3);
+      white-space: nowrap;
+      font-size: var(--text-small);
+      line-height: 1.2;
+      color: var(--background);
+      background: var(--text);
+      border-radius: var(--radius-small);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--hover-duration) var(--hover-ease), visibility 0s linear var(--hover-duration);
+    }
+    .motion_toggle:is(:hover, :focus-visible) .motion_toggle_tip {
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+  }
+</style>

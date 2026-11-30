@@ -109,8 +109,6 @@ const parse = (text: string): Block[] => {
       ul { padding-left: 1.25em; list-style: disc; }
       li + li { margin-top: var(--space-1); }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .faq_icon::before, .faq_icon::after { transition: none; }
-    }
+    .motion-reduced .faq_icon::before, .motion-reduced .faq_icon::after { transition: none; }
   }
 </style>

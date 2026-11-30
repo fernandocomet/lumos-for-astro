@@ -15,9 +15,10 @@
  * Call initReveal() / cleanupReveal(); both are wired to Astro ClientRouter events below.
  */
 import { gsap } from "gsap";
+import { whenMotion, isResuming, isOnOrAboveScreen } from "./motion.ts";
 
 const STAGGER = 0.08;
-let mm: gsap.MatchMedia | null = null;
+let dispose: (() => void) | null = null;
 
 /** Distance that puts the element's top at its clipping container's bottom (fully below, hidden). */
 function riseDistance(el: HTMLElement) {
@@ -66,6 +67,8 @@ function animate(el: HTMLElement, delay: number) {
 }
 
 function setup(root: ParentNode) {
+  // Motion switched back on mid-visit: what's already on or above the screen stays shown.
+  if (isResuming()) root.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => { if (isOnOrAboveScreen(el)) el.dataset.revealDone = "true"; });
   const els = [...root.querySelectorAll<HTMLElement>("[data-reveal]")].filter((el) => !el.dataset.revealDone);
   // Take over from the CSS start state (and cancel its fallback animation).
   els.forEach((el) => { gsap.set(el, from(el)); el.dataset.revealArmed = "true"; });
@@ -152,13 +155,12 @@ function setup(root: ParentNode) {
 
 export function initReveal(root: ParentNode = document) {
   cleanupReveal();
-  mm = gsap.matchMedia();
-  mm.add("(prefers-reduced-motion: no-preference)", () => setup(root));
+  dispose = whenMotion(() => setup(root));
 }
 
 export function cleanupReveal() {
-  mm?.revert();
-  mm = null;
+  dispose?.();
+  dispose = null;
 }
 
 let swapped = false;

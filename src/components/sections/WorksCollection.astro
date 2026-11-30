@@ -149,9 +149,9 @@ const cards = items.map((w) => ({
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .works-reveal,
-      .link-collection_item:is(:hover, :focus-visible) .works-reveal {
+    :root.motion-reduced {
+      & .works-reveal,
+      & .link-collection_item:is(:hover, :focus-visible) .works-reveal {
         transition: none;
         transform: translateY(-50%);
       }
