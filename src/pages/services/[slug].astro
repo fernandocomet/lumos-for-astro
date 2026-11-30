@@ -39,9 +39,11 @@ const description = trimDescription(service.heroContent);
     lead={service.heroH3}
     text={service.heroContent}
     image={service.heroImage?.asset ? { kind: "sanity", image: service.heroImage } : null}
+    scramble
+    revealImage
   />
 
-  {sections.length > 0 && <MediaText title="My approach" />}
+  {sections.length > 0 && <MediaText title="My approach" animate />}
 
   {
     sections.map((s, i) => (
@@ -51,9 +53,10 @@ const description = trimDescription(service.heroContent);
         text={s.content}
         image={s.image?.asset ? { kind: "sanity", image: s.image } : null}
         reverse={i % 2 === 1}
+        animate
       />
     ))
   }
 
-  <ServicesGrid services={services} exclude={service.slug} heading="Other services" />
+  <ServicesGrid services={services} exclude={service.slug} heading="Other services" reveal />
 </Layout>

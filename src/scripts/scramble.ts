@@ -11,6 +11,7 @@
  *   data-scramble-group="once"      Same, without the hover / focus replay.
  *   data-scramble-item              A short, plain-text element inside a group.
  *   data-scramble-item="long"       A paragraph inside a group: faster, shorter scramble.
+ *   data-scramble-long              Same fast mode for a data-scramble="load" paragraph.
  *   data-scramble-fade              An element inside a group that fades in instead of scrambling.
  *
  * Screen readers always get the real text (the visible scrambling copy is aria-hidden).
@@ -35,7 +36,7 @@ function prepare(outer: HTMLElement): Target | null {
   const el = textNode(outer);
   if (el.dataset.scrambleReady) {
     const visual = el.querySelector<HTMLElement>(":scope > [data-scramble-visual]");
-    return visual ? { el, visual, text: visual.dataset.scrambleText ?? "", long: outer.dataset.scrambleItem === "long" } : null;
+    return visual ? { el, visual, text: visual.dataset.scrambleText ?? "", long: outer.dataset.scrambleItem === "long" || outer.hasAttribute("data-scramble-long") } : null;
   }
   if (el.children.length > 0) return null; // only plain text
   const text = (el.textContent ?? "").trim();
@@ -50,7 +51,7 @@ function prepare(outer: HTMLElement): Target | null {
   visual.textContent = text;
   el.replaceChildren(real, visual);
   el.dataset.scrambleReady = "true";
-  return { el, visual, text, long: outer.dataset.scrambleItem === "long" };
+  return { el, visual, text, long: outer.dataset.scrambleItem === "long" || outer.hasAttribute("data-scramble-long") };
 }
 
 /** Wrappers with a single child (e.g. Eyebrow's div > p) scramble the innermost element. */

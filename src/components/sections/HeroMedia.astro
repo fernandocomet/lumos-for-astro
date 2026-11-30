@@ -15,13 +15,26 @@ interface Props extends MediaDisplay {
   text?: string | null;
   image?: MediaImage | null;
   headingLevel?: HeadingLevel;
+  /** Scramble the tag, title, subtitle, lead, then text (fast long mode), in sequence on page load. */
+  scramble?: boolean;
+  /** After the texts scramble, the image rises from the bottom of the hero (clipped by it). Delays LCP. */
+  revealImage?: boolean;
 }
 
 const {
   title, tag, subtitle, lead, text, image,
   headingLevel = "h1", ratio, fit, imageBackground,
+  scramble = false, revealImage = false,
 } = Astro.props;
 const subLevel = headingLevel === "h1" ? "h2" : "h3";
+
+// Sequence delays (seconds), continuing after the tag (0) and title (0.12 when there's a tag).
+let next = tag ? 0.27 : 0.15;
+const step = () => { const d = next.toFixed(2); next += 0.13; return d; };
+const load = (on: boolean) => (scramble && on ? { "data-scramble": "load", "data-scramble-delay": step() } : {});
+const subAttrs = load(!!subtitle);
+const leadAttrs = load(!!lead);
+const textAttrs = { ...load(!!text), ...(scramble && text ? { "data-scramble-long": "" } : {}) };
 ---
 
 <MediaText
@@ -35,8 +48,10 @@ const subLevel = headingLevel === "h1" ? "h2" : "h3";
   ratio={ratio}
   fit={fit}
   imageBackground={imageBackground}
+  scrambleOnLoad={scramble}
+  revealImage={revealImage && !!image}
 >
-  {subtitle && <Heading tag={subLevel} variant="h3" class="hero-media_subtitle">{subtitle}</Heading>}
-  {lead && <Paragraph variant="large" maxWidth={60}>{lead}</Paragraph>}
-  {text && <Paragraph maxWidth={60}>{text}</Paragraph>}
+  {subtitle && <Heading tag={subLevel} variant="h3" class="hero-media_subtitle" {...subAttrs}>{subtitle}</Heading>}
+  {lead && <Paragraph variant="large" maxWidth={60} {...leadAttrs}>{lead}</Paragraph>}
+  {text && <Paragraph maxWidth={60} {...textAttrs}>{text}</Paragraph>}
 </MediaText>

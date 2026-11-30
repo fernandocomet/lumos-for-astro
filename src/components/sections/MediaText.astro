@@ -30,27 +30,33 @@ interface Props extends MediaDisplay {
   id?: string;
   /** On entering the viewport: tag + title scramble, paragraphs scramble (long mode), then the image reveals from below. */
   animate?: boolean;
+  /** Hero use: tag + title scramble on page load (title delay follows the tag). Slot content can continue the sequence with its own data-scramble="load" delays. */
+  scrambleOnLoad?: boolean;
+  /** Hero use: after the on-load scrambles, the image rises from the bottom of the section (clipped). */
+  revealImage?: boolean;
 }
 
 const {
   image, title, text, tag, button,
   reverse = false, headingLevel = "h2", titleVariant, align = "center", centered = false,
   ratio, fit, imageBackground = false, imagePriority = false, class: className, id, animate = false,
+  scrambleOnLoad = false, revealImage = false,
 } = Astro.props;
+const load = scrambleOnLoad ? "load" : undefined;
 
 const paragraphs = (Array.isArray(text) ? text : text ? [text] : []).filter(Boolean);
 const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.has("default");
 ---
 
 {(image || hasText) && (
-  <Section class:list={["media-text", className]} id={id} data-reveal-scope={animate ? "" : undefined}>
+  <Section class:list={["media-text", className]} id={id} data-reveal-scope={animate ? "" : undefined} data-reveal-clip={revealImage ? "" : undefined}>
     <div
       class:list={["media-text_layout", reverse && "is-reverse", (align === "start" || align === "top") && "is-start", !image && "is-text-only", !image && centered && "is-centered"]}
     >
       {hasText && (
         <div class="media-text_content" data-scramble-group={animate ? "once" : undefined}>
-          {tag && <Eyebrow variant="tag" data-scramble-item={animate ? "" : undefined}>{tag}</Eyebrow>}
-          {title && <Heading tag={headingLevel} variant={titleVariant ?? (headingLevel === "h3" ? "h3" : "h2")} data-scramble-item={animate ? "" : undefined}>{title}</Heading>}
+          {tag && <Eyebrow variant="tag" data-scramble-item={animate ? "" : undefined} data-scramble={load}>{tag}</Eyebrow>}
+          {title && <Heading tag={headingLevel} variant={titleVariant ?? (headingLevel === "h3" ? "h3" : "h2")} data-scramble-item={animate ? "" : undefined} data-scramble={load} data-scramble-delay={load && tag ? "0.12" : undefined}>{title}</Heading>}
           {paragraphs.length > 0 && (
             <div class="media-text_paragraphs">
               {paragraphs.map((p) => <Paragraph maxWidth={60} data-scramble-item={animate ? "long" : undefined}>{p}</Paragraph>)}
@@ -62,7 +68,7 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
       )}
       {image && (
         <SectionMedia
-          reveal={animate ? (hasText ? "after-text" : "view") : undefined}
+          reveal={revealImage ? "rise-after-scramble" : animate ? (hasText ? "after-text" : "view") : undefined}
           class="media-text_media"
           image={image}
           ratio={ratio}
@@ -83,6 +89,8 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
 
 <style is:global>
   @layer components {
+    /* Clip the rising hero image so it never overlaps the next section. */
+    .media-text[data-reveal-clip] { overflow: clip; }
     .media-text_layout {
       display: grid;
       gap: var(--space-6);
