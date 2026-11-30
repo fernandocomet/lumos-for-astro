@@ -1,30 +1,43 @@
 ---
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
+import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
 import Heading from "@/components/typography/Heading.astro";
 import Paragraph from "@/components/typography/Paragraph.astro";
-import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
-import Button from "@/components/Button.astro";
-import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Video from "@/components/sections/Video.astro";
 ---
 
 <Layout
   title="Page not found"
   description="The page you're looking for doesn't exist."
-  navOverlap={true}
+  noindex
 >
-  <Section paddingTop="navoverlap" paddingBottom="navoverlap" class="flex-grow">
+  <Section class="flex-grow not-found">
     <ContentWrapper centered={true}>
-      <Heading variant="h3" tag="h1" maxWidth={17}>
-        This page doesn't exist
-      </Heading>
-      <Paragraph variant="large" maxWidth={36}>
-        The page you're looking for may have moved, or the link that brought you
-        here might be out of date.
+      <Video
+        bare
+        size="small"
+        reveal
+        scrollScale={false}
+        src="/videos/comet-720.mp4"
+        poster="/videos/comet-720-poster.jpg"
+      />
+      <Heading tag="h1" variant="h2" data-scramble="load" data-scramble-delay="0.2">You are lost!</Heading>
+      <Paragraph data-reveal="after-scramble">
+        <a href="/">Try surfing to Home page</a>
       </Paragraph>
-      <ButtonWrapper>
-        <Button href="/">Back to home</Button>
-      </ButtonWrapper>
     </ContentWrapper>
   </Section>
 </Layout>
+
+<script>
+  import "@/scripts/scramble.ts";
+  import "@/scripts/reveal.ts";
+</script>
+
+<style is:global>
+  @layer components {
+    /* Center the content in the space between nav and footer. */
+    .not-found { display: flex; flex-direction: column; justify-content: center; }
+  }
+</style>

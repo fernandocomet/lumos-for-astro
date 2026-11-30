@@ -37,7 +37,12 @@ function from(el: HTMLElement) {
 function decoded(el: HTMLElement) {
   const imgs = [...el.querySelectorAll("img")];
   if (el instanceof HTMLImageElement) imgs.push(el);
-  const all = Promise.all(imgs.map((img) => { img.loading = "eager"; return img.decode().catch(() => {}); }));
+  const vids = [...el.querySelectorAll("video")].map((v) => v.readyState >= 2 ? Promise.resolve() : new Promise<void>((r) => {
+    v.addEventListener("loadeddata", () => r(), { once: true });
+    v.addEventListener("error", () => r(), { once: true });
+    if (v.preload === "none" || v.preload === "metadata") { v.preload = "auto"; v.load(); }
+  }));
+  const all = Promise.all([...imgs.map((img) => { img.loading = "eager"; return img.decode().catch(() => {}); }), ...vids]);
   return Promise.race([all, new Promise((r) => setTimeout(r, 4000))]);
 }
 

@@ -8,6 +8,14 @@ interface Props {
   poster?: string;
   width?: number;
   height?: number;
+  /** Scroll-scrubbed scale from ~2/3 to full size (default on). */
+  scrollScale?: boolean;
+  /** Render only the rounded video, without its own Section (to place inside another layout). */
+  bare?: boolean;
+  /** Reveal from below on load once the first frame is ready (reveal.ts). */
+  reveal?: boolean;
+  /** "small": ~400px on desktop, ~240px on mobile. */
+  size?: "default" | "small";
 }
 
 const {
@@ -15,12 +23,23 @@ const {
   poster = "/videos/comet-2-720-poster.jpg",
   width = 720,
   height = 720,
+  scrollScale = true,
+  bare = false,
+  reveal = false,
+  size = "default",
 } = Astro.props;
+const Wrap = bare ? Fragment : Section;
+const wrapProps = bare ? {} : { class: "video-section" };
 ---
 
-<Section class="video-section">
+<Wrap {...wrapProps}>
   {/* data-scroll-scale: scrubbed GSAP scale from ~2/3 to full size. */}
-  <div class="video-deco" data-video-deco data-scroll-scale>
+  <div
+    class:list={["video-deco", size === "small" && "is-small"]}
+    data-video-deco
+    data-scroll-scale={scrollScale ? "" : undefined}
+    data-reveal={reveal ? "load" : undefined}
+  >
     <video
       class="video-deco_media"
       src={src}
@@ -36,12 +55,13 @@ const {
       disablepictureinpicture
     ></video>
   </div>
-</Section>
+</Wrap>
 
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
   import { motionAllowed, onMotionChange, whenMotion } from "@/scripts/motion.ts";
+  import "@/scripts/reveal.ts";
 
   gsap.registerPlugin(ScrollTrigger);
 
@@ -102,6 +122,11 @@ const {
       isolation: isolate;
       transform: translateZ(0);
       transform-origin: center center;
+      &.is-small {
+        max-width: min(15rem, 100%); /* ~240px mobile */
+        border-radius: 1rem;
+        @media (width >= 48rem) { max-width: 25rem; } /* ~400px */
+      }
     }
     .video-deco_media {
       display: block;
