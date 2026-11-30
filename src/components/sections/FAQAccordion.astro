@@ -8,9 +8,11 @@ interface Props {
   items: Faq[];
   heading?: string | null;
   headingLevel?: HeadingLevel;
+  /** Heading scrambles and question rows reveal from below with a stagger as they enter the viewport. */
+  reveal?: boolean;
 }
 
-const { items, heading, headingLevel = "h2" } = Astro.props;
+const { items, heading, headingLevel = "h2", reveal = false } = Astro.props;
 const faqs = items.filter((f) => f.question && f.answer);
 const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
 
@@ -39,11 +41,13 @@ const parse = (text: string): Block[] => {
 ---
 
 {faqs.length > 0 && (
-  <Section class="faq">
-    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+  <Section class="faq" data-reveal-group={reveal ? "" : undefined}>
+    {heading && (reveal ? (
+      <div data-scramble-group="once"><Heading tag={headingLevel} variant="h2" data-scramble-item>{heading}</Heading></div>
+    ) : <Heading tag={headingLevel} variant="h2">{heading}</Heading>)}
     <div class="faq_list">
       {faqs.map((f) => (
-        <details class="faq_item">
+        <details class="faq_item" data-reveal={reveal ? "group" : undefined}>
           <summary class="faq_summary">
             <Heading tag={itemLevel} variant="h5" class="faq_question">{f.question}</Heading>
             <span class="faq_icon" aria-hidden="true"></span>
@@ -62,6 +66,68 @@ const parse = (text: string): Block[] => {
     </div>
   </Section>
 )}
+
+<script>
+  import "@/scripts/reveal.ts";
+  import "@/scripts/scramble.ts";
+  import { motionAllowed } from "@/scripts/motion.ts";
+
+  // Smooth open/close for every FAQ. Native <details>/<summary> keeps semantics and keyboard;
+  // we only intercept the click to animate height + a small fade/slide of the answer.
+  const DURATION = 350;
+  const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const running = new WeakMap<HTMLDetailsElement, Animation[]>();
+
+  function toggle(item: HTMLDetailsElement, summary: HTMLElement, answer: HTMLElement) {
+    const opening = !item.open || item.dataset.closing === "true";
+    const from = item.getBoundingClientRect().height;
+    running.get(item)?.forEach((a) => a.cancel());
+    delete item.dataset.closing;
+    item.open = true; // keep content laid out while animating either way
+    const closed = summary.getBoundingClientRect().height;
+    const open = closed + answer.getBoundingClientRect().height;
+    const to = opening ? open : closed;
+    if (!opening) item.dataset.closing = "true";
+    item.style.overflow = "clip";
+    const opts = { duration: DURATION, easing: EASE };
+    const h = item.animate({ height: [`${from}px`, `${to}px`] }, opts);
+    const c = answer.animate(
+      opening
+        ? { opacity: [0, 1], transform: ["translateY(6px)", "none"] }
+        : { opacity: [1, 0], transform: ["none", "translateY(6px)"] },
+      opts,
+    );
+    running.set(item, [h, c]);
+    h.onfinish = () => {
+      if (!opening) item.open = false;
+      delete item.dataset.closing;
+      item.style.overflow = "";
+      running.delete(item);
+    };
+  }
+
+  function initFaq() {
+    document.querySelectorAll<HTMLDetailsElement>(".faq_item:not([data-faq-ready])").forEach((item) => {
+      item.dataset.faqReady = "";
+      const summary = item.querySelector<HTMLElement>(".faq_summary");
+      const answer = item.querySelector<HTMLElement>(".faq_answer");
+      if (!summary || !answer) return;
+      summary.addEventListener("click", (e) => {
+        if (!motionAllowed() || !item.animate) {
+          running.get(item)?.forEach((a) => a.cancel());
+          delete item.dataset.closing;
+          item.style.overflow = "";
+          return; // native instant toggle
+        }
+        e.preventDefault();
+        toggle(item, summary, answer);
+      });
+    });
+  }
+
+  initFaq();
+  document.addEventListener("astro:page-load", initFaq);
+</script>
 
 <style is:global>
   @layer components {
@@ -99,7 +165,7 @@ const parse = (text: string): Block[] => {
         transition: transform var(--hover-duration, 0.2s) var(--hover-ease, ease);
       }
       &::after { transform: rotate(90deg); }
-      .faq_item[open] &::after { transform: rotate(0deg); }
+      .faq_item[open]:not([data-closing]) &::after { transform: rotate(0deg); }
     }
     .faq_answer {
       padding-bottom: var(--space-5);

@@ -239,6 +239,20 @@ function setup(root: ParentNode) {
   return () => cleanups.forEach((c) => c());
 }
 
+/**
+ * Scramble an aria-hidden element's text into `text` with the same feel as data-scramble items.
+ * For components that drive their own sequence (e.g. RoleList rotation). Callers must check
+ * motionAllowed() first and keep the real text available to screen readers.
+ */
+export function scrambleInto(el: HTMLElement, text: string): gsap.core.Tween {
+  gsap.killTweensOf(el);
+  return gsap.to(el, {
+    duration: Math.min(0.9, 0.3 + text.length * 0.012),
+    ease: "none",
+    scrambleText: { text, chars: CHARS, speed: 0.6, revealDelay: 0.1 },
+  });
+}
+
 export function initScramble(root: ParentNode = document) {
   cleanupScramble();
   // Only animate while motion is allowed (motion.ts); reducing it reverts to the real text.

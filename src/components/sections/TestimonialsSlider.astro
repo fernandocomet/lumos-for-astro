@@ -12,18 +12,22 @@ interface Props {
   heading?: string | null;
   label?: string;
   headingLevel?: HeadingLevel;
+  /** Heading scrambles and slides reveal from below with a stagger as they enter the viewport. */
+  reveal?: boolean;
 }
 
-const { items, heading, label = heading ?? "Testimonials", headingLevel = "h2" } = Astro.props;
+const { items, heading, label = heading ?? "Testimonials", headingLevel = "h2", reveal = false } = Astro.props;
 const quotes = items.filter((t) => t.quote && t.name);
 ---
 
 {quotes.length > 0 && (
-  <Section class="testimonials">
-    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+  <Section class="testimonials" data-reveal-group={reveal ? "" : undefined}>
+    {heading && (reveal ? (
+      <div data-scramble-group="once"><Heading tag={headingLevel} variant="h2" data-scramble-item>{heading}</Heading></div>
+    ) : <Heading tag={headingLevel} variant="h2">{heading}</Heading>)}
     <Slider label={label} xsmall={1.05} medium={1.6} large={2.2}>
       {quotes.map((t) => (
-        <figure class="testimonial section-card">
+        <figure class="testimonial section-card" data-reveal={reveal ? "group" : undefined}>
           <blockquote class="testimonial_quote"><p>{t.quote}</p></blockquote>
           <figcaption class="testimonial_caption">
             {t.photo?.asset && <SanityImage image={t.photo} sizes="48px" class="testimonial_photo" />}
@@ -43,6 +47,11 @@ const quotes = items.filter((t) => t.quote && t.name);
     </Slider>
   </Section>
 )}
+
+<script>
+  import "@/scripts/reveal.ts";
+  import "@/scripts/scramble.ts";
+</script>
 
 <style is:global>
   @layer components {

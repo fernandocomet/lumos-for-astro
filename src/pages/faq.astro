@@ -46,6 +46,7 @@ const roles = [
 >
   <HeroValueProp
     headingLevel="h1"
+    scramble
     tag="FAQ"
     title="Frequently Asked Questions"
     subtitle="Here are the questions I get asked most: how I work, my performance standards, how I handle QA and how projects run from scope to launch."
@@ -55,9 +56,10 @@ const roles = [
     title="Before we start"
     text="I want you to know exactly how I work before we start. If your question isn't covered below, send me a message on LinkedIn and I'll be happy to talk about your project."
     image={aboutImage}
+    animate
   />
 
-  <FAQAccordion items={faqs} heading="Your questions, answered" />
+  <FAQAccordion items={faqs} heading="Your questions, answered" reveal />
 
   <!-- Four stacked marquees, alternating direction: left, right, left, right. -->
   <Marquee variant="text" size="display" label="Promise" direction="forwards" items={["Technology is complex; your business shouldn't be."]} />
@@ -65,7 +67,7 @@ const roles = [
   <Marquee variant="text" size="display" label="Approach" direction="forwards" items={["Bridging design vision and technical reality"]} />
   <Marquee variant="text" size="display" label="Principle" direction="backwards" items={["Design-led, engineering-driven"]} />
 
-  <RoleList title="Currently working as" roles={roles} />
+  <RoleList title="Currently working as" roles={roles} rotate />
 
-  <TestimonialsSlider items={testimonials} heading="What clients say" />
+  <TestimonialsSlider items={testimonials} heading="What clients say" reveal />
 </Layout>
