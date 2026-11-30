@@ -65,22 +65,22 @@ const formatDate = (d: string) =>
 
     <ul class="card-grid projects-grid_list" role="list" data-projects-list>
       {entries.map((e) => (
-        <li class="section-card card-grid_item" data-tag={e.tag ?? ""}>
+        <li class="section-card card-grid_item" data-tag={e.tag ?? ""} data-scramble-group>
           <article class="projects-grid_card">
             <div class="projects-grid_meta">
-              {e.tag && <span class="section-tag">{e.tag}</span>}
-              {e.date && <time class="link-collection_meta" datetime={e.date}>{formatDate(e.date)}</time>}
+              {e.tag && <span class="section-tag" data-scramble-item>{e.tag}</span>}
+              {e.date && <time class="link-collection_meta" datetime={e.date} data-scramble-item>{formatDate(e.date)}</time>}
             </div>
             <div class="projects-grid_body">
-              <Heading tag={itemLevel} variant="h4" class="projects-grid_title">{e.title}</Heading>
+              <Heading tag={itemLevel} variant="h4" class="projects-grid_title" data-scramble-item>{e.title}</Heading>
               {e.tools && e.tools.length > 0 && (
                 <ul class="projects-grid_tools" aria-label="Tools" role="list">
-                  {e.tools.map((tool) => <li>{tool}</li>)}
+                  {e.tools.map((tool) => <li data-scramble-item>{tool}</li>)}
                 </ul>
               )}
-              {e.description && <Paragraph class="projects-grid_desc">{e.description}</Paragraph>}
+              {e.description && <Paragraph class="projects-grid_desc" data-scramble-item="long">{e.description}</Paragraph>}
             </div>
-            {e.link && <p class="projects-grid_link"><ExternalLink href={e.link}>View {e.title}</ExternalLink></p>}
+            {e.link && <p class="projects-grid_link" data-scramble-fade><ExternalLink href={e.link}>View {e.title}</ExternalLink></p>}
           </article>
         </li>
       ))}
@@ -100,11 +100,11 @@ const formatDate = (d: string) =>
         </thead>
         <tbody>
           {entries.map((e) => (
-            <tr data-tag={e.tag ?? ""}>
-              <td class="projects-table_muted">{e.date && <time datetime={e.date}><span class="projects-table_long">{formatDate(e.date)}</span><span class="projects-table_short">{shortDate(e.date)}</span></time>}</td>
-              <td class="projects-table_opt">{e.tag}</td>
-              <td class="projects-table_title">{e.title}</td>
-              <td class="projects-table_opt projects-table_muted">{e.tools?.join(", ")}</td>
+            <tr data-tag={e.tag ?? ""} data-scramble-group>
+              <td class="projects-table_muted">{e.date && <time datetime={e.date}><span class="projects-table_long" data-scramble-item>{formatDate(e.date)}</span><span class="projects-table_short" data-scramble-item>{shortDate(e.date)}</span></time>}</td>
+              <td class="projects-table_opt" data-scramble-item>{e.tag}</td>
+              <td class="projects-table_title" data-scramble-item>{e.title}</td>
+              <td class="projects-table_opt projects-table_muted" data-scramble-item>{e.tools?.join(", ")}</td>
               <td class="projects-table_link">
                 {e.link && (
                   <a href={e.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${e.title} (opens in a new tab)`}>
@@ -133,6 +133,10 @@ const formatDate = (d: string) =>
 )}
 
 <script>
+  // Cards and rows scramble in as they enter the viewport; hidden (filtered or other-view)
+  // items are skipped by the observer and animate when they become visible.
+  import "@/scripts/scramble.ts";
+
   const KEY = "projects-view";
   const save = (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* storage blocked */ } };
 
@@ -163,6 +167,7 @@ const formatDate = (d: string) =>
         if (b.getAttribute("aria-pressed") === "true") return;
         setView(b.dataset.viewOption ?? "grid", true);
         announce();
+        root.dispatchEvent(new CustomEvent("scramble:refresh", { bubbles: true }));
       }));
     }
 
@@ -172,6 +177,8 @@ const formatDate = (d: string) =>
         const value = (event.target as HTMLInputElement).value;
         [...items, ...rows].forEach((item) => { item.hidden = !(value === "all" || item.dataset.tag === value); });
         announce();
+        // Re-scramble everything now visible (in view now, the rest on scroll).
+        root.dispatchEvent(new CustomEvent("scramble:refresh", { bubbles: true }));
       });
     }
   }

@@ -2,10 +2,17 @@
 export const SITE_NAME = "Fernando Comet";
 /** Fallback meta description for pages that don't set their own. */
 export const SITE_DESCRIPTION =
-  "Lumos is a cutting-edge framework for building Astro sites. It's designed with efficiency, scaleability, and accessibility at its core.";
+  "Fernando Comet, freelance Design Engineer. I help agencies and startups ship fast, accessible sites, from Webflow to Astro, with AI in the workflow.";
 /** Canonical origin. Resolves canonical URLs, social images, and the sitemap. */
-export const SITE_URL = "https://preview.lumosframework.com";
+export const SITE_URL = "https://www.fernandocomet.com";
 /** BCP 47 locale tag used to format dates and numbers. */
 export const SITE_LOCALE = "en-US";
+/** Default social image in public/, with its real size and alt text. */
+export const OG_IMAGE = {
+  src: "/opengraph.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Fernando Comet, Design Engineer",
+};
 /** Routes excluded from search and the sitemap. Surrounding slashes are ignored. */
-export const NOINDEX_ROUTES: string[] = ["/404", "/components"];
+export const NOINDEX_ROUTES: string[] = ["/404", "/components", "/example-components"];

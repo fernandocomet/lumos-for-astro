@@ -6,6 +6,7 @@ import ServicesGrid from "@/components/sections/ServicesGrid.astro";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
 import { servicesQuery, type Service } from "@/lib/queries.ts";
 import { trimDescription } from "@/utils/seo.ts";
+import { service as serviceSchema } from "@/utils/schema.ts";
 
 export async function getStaticPaths() {
   const services = withSlug(
@@ -23,9 +24,14 @@ const sections = (service.sections ?? []).filter(
   (s) => s.title?.trim() || s.content?.trim() || s.tag?.trim() || s.image?.asset,
 );
 const title = service.heroTitle ?? service.slug;
+const description = trimDescription(service.heroContent);
 ---
 
-<Layout title={`${title} | Service`} description={trimDescription(service.heroContent)}>
+<Layout
+  title={`${title} | Service`}
+  description={description}
+  extraSchema={[serviceSchema(title, `/services/${service.slug}/`, description)]}
+>
   <HeroMedia
     tag={service.heroTag}
     title={title}

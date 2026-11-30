@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/BaseLayout.astro";
+import { person, website } from "@/utils/schema.ts";
 import HeroValueProp from "@/components/sections/HeroValueProp.astro";
 import ServicesGrid from "@/components/sections/ServicesGrid.astro";
 import MediaText from "@/components/sections/MediaText.astro";
@@ -60,6 +61,7 @@ const expertise = [
 <Layout
   title="Fernando Comet | Design Engineer"
   description="Fernando Comet, freelance Design Engineer. I help agencies and startups ship fast, accessible sites, from Webflow to Astro, with AI in the workflow."
+  extraSchema={[person, website]}
 >
   <HeroValueProp
     headingLevel="h1"

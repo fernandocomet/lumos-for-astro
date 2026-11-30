@@ -30,7 +30,7 @@ const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
 const isList = variant === "list";
 const isCards = variant === "cards" || variant === "slider";
 const cards = items.map((w) => ({
-  href: `/work/${w.slug}`,
+  href: `/work/${w.slug}/`,
   title: w.name!,
   tag: w.role,
   image: w.image?.asset ? ({ kind: "sanity", image: w.image } as const) : null,
@@ -68,7 +68,7 @@ const cards = items.map((w) => ({
         const meta = [w.year, w.role].filter(Boolean).join(" · ");
         return (
           <li>
-            <a href={`/work/${w.slug}`} class="link-collection_item">
+            <a href={`/work/${w.slug}/`} class="link-collection_item">
               {/* Decorative reveal: the title is the link text, so empty alt. */}
               {isList && w.image?.asset && (
                 <span class="works-reveal" aria-hidden="true">

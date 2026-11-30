@@ -22,11 +22,11 @@ export interface SocialItem {
 }
 
 export const mainLinks: NavItem[] = [
-  { label: "Services", href: "/services" },
-  { label: "Work", href: "/work" },
-  { label: "About", href: "/about" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Vibecoding", href: "/vibecoding" },
+  { label: "Services", href: "/services/" },
+  { label: "Work", href: "/work/" },
+  { label: "About", href: "/about/" },
+  { label: "FAQ", href: "/faq/" },
+  { label: "Vibecoding", href: "/vibecoding/" },
 ];
 
 /** Icons are decorative; the link's aria-label is the only name. */

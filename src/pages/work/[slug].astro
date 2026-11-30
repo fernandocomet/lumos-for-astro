@@ -6,6 +6,7 @@ import WorksCollection from "@/components/sections/WorksCollection.astro";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
 import { worksQuery, type Work, type ContentBlock } from "@/lib/queries.ts";
 import { trimDescription } from "@/utils/seo.ts";
+import { creativeWork } from "@/utils/schema.ts";
 
 export async function getStaticPaths() {
   const works = withSlug(await sanityFetch<Work[]>(worksQuery), "work", (w) => w.name);
@@ -27,9 +28,15 @@ const blocks = (
 ).filter(([, b]) => b && (b.text?.trim() || b.image?.asset));
 
 const name = work.name ?? work.slug;
+const description = trimDescription(work.about);
 ---
 
-<Layout title={`${name} | Case study`} description={trimDescription(work.about)} type="article">
+<Layout
+  title={`${name} | Case study`}
+  description={description}
+  type="article"
+  extraSchema={[creativeWork(name, `/work/${work.slug}/`, work.year, description)]}
+>
   <HeroWork name={name} year={work.year} role={work.role} url={work.url} about={work.about} />
 
   {

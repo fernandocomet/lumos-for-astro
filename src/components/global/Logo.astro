@@ -1,15 +1,23 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-type Props = HTMLAttributes<"a">;
+interface Props extends HTMLAttributes<"a"> {
+  /** Scramble the "Fernando Comet" text on page load. The mark doesn't animate. */
+  scramble?: boolean;
+}
 
-const { class: className, ...rest } = Astro.props;
+const { class: className, scramble = false, ...rest } = Astro.props;
 ---
 
 <a class:list={["logo", className]} href="/" aria-label="Fernando Comet, home" {...rest}>
   <svg width="35" height="17" viewBox="0 0 35 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M25.2263 5.82031H21.8044C21.7419 5.3776 21.6143 4.98437 21.4216 4.64062C21.2289 4.29167 20.9815 3.99479 20.6794 3.75C20.3774 3.50521 20.0284 3.31771 19.6326 3.1875C19.2419 3.05729 18.8175 2.99219 18.3591 2.99219C17.531 2.99219 16.8097 3.19792 16.1951 3.60937C15.5805 4.01562 15.1039 4.60938 14.7654 5.39063C14.4268 6.16667 14.2576 7.10937 14.2576 8.21875C14.2576 9.35937 14.4268 10.3177 14.7654 11.0938C15.1091 11.8698 15.5883 12.4557 16.2029 12.8516C16.8175 13.2474 17.5284 13.4453 18.3357 13.4453C18.7888 13.4453 19.2081 13.3854 19.5935 13.2656C19.9841 13.1458 20.3305 12.9714 20.6326 12.7422C20.9347 12.5078 21.1847 12.224 21.3826 11.8906C21.5857 11.5573 21.7263 11.1771 21.8044 10.75L25.2263 10.7656C25.1378 11.5 24.9164 12.2083 24.5623 12.8906C24.2133 13.5677 23.7419 14.1745 23.1482 14.7109C22.5597 15.2422 21.8565 15.6641 21.0388 15.9766C20.2263 16.2839 19.307 16.4375 18.281 16.4375C16.8539 16.4375 15.5779 16.1146 14.4529 15.4688C13.3331 14.8229 12.4477 13.888 11.7966 12.6641C11.1508 11.4401 10.8279 9.95833 10.8279 8.21875C10.8279 6.47396 11.156 4.98958 11.8123 3.76563C12.4685 2.54167 13.3591 1.60937 14.4841 0.96875C15.6091 0.322917 16.8748 0 18.281 0C19.2081 0 20.0675 0.130208 20.8591 0.390625C21.656 0.651042 22.3617 1.03125 22.9763 1.53125C23.5909 2.02604 24.0909 2.63281 24.4763 3.35156C24.8669 4.07031 25.1169 4.89323 25.2263 5.82031Z" fill="currentColor"/><path d="M0 16.2188V0.21875H10.5938V3.00781H3.38281V6.82031H9.89063V9.60938H3.38281V16.2188H0Z" fill="currentColor"/><path d="M31.3932 16.2188L25.6094 0.21875H28.8255L34.6094 16.2188H31.3932Z" fill="currentColor"/></svg>
-  <span class="logo_text" aria-hidden="true">Fernando Comet</span>
+  <span class="logo_text" aria-hidden="true" data-scramble={scramble ? "load" : undefined}>Fernando Comet</span>
 </a>
+
+<script>
+  // Bundled and deduped by Astro; it only acts on [data-scramble] elements.
+  import "@/scripts/scramble.ts";
+</script>
 
 <style>
   .logo {

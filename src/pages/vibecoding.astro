@@ -9,13 +9,15 @@ const entries = await sanityFetch<Vibecoding[]>(vibecodingQuery);
 ---
 
 <Layout
-  title="Vibecoding | Projects and writing"
+  title="Vibecoding"
   description="A running log of my vibe coding experiments and writing: the apps, tools and ideas I build with AI, from first prototype to shipped project."
 >
   <HeroValueProp
     tag="Vibecoding"
     title="Building with AI."
     subtitle="A running log of vibe coding experiments and writing: apps, tools and ideas brought to life."
+    spacing="compact"
+    scramble
   />
 
   <ProjectsGrid items={entries} heading="Experiments and writing" filter />

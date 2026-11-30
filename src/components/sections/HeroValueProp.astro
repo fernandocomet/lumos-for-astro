@@ -20,17 +20,23 @@ interface Props {
   headingLevel?: HeadingLevel;
   /** Center the text. Only applies when there's no image. */
   centered?: boolean;
+  /** "compact" trims the top and bottom padding, for heroes followed straight by content. */
+  spacing?: "default" | "compact";
+  /** Scramble the title, then the subtitle, on page load. */
+  scramble?: boolean;
 }
 
-const { tag, title, subtitle, text, button, image, headingLevel = "h1", centered = false } = Astro.props;
+const { tag, title, subtitle, text, button, image, headingLevel = "h1", centered = false, spacing = "default", scramble = false } = Astro.props;
+const pad = spacing === "compact" ? "medium" : "large";
+const padBottom = spacing === "compact" ? "small" : "large";
 ---
 
-<Section paddingTop="large" paddingBottom="large" class="hero-value">
+<Section paddingTop={pad} paddingBottom={padBottom} class="hero-value">
   <div class:list={["hero-value_layout", image && "has-image", !image && centered && "is-centered"]}>
     <ContentWrapper>
       {tag && <Eyebrow variant="tag">{tag}</Eyebrow>}
-      <Heading tag={headingLevel} variant="display" maxWidth={20}>{title}</Heading>
-      {subtitle && <Paragraph variant="large" maxWidth={40}>{subtitle}</Paragraph>}
+      <Heading tag={headingLevel} variant="display" maxWidth={20} data-scramble={scramble ? "load" : undefined}>{title}</Heading>
+      {subtitle && <Paragraph variant="large" maxWidth={40} data-scramble={scramble ? "load" : undefined} data-scramble-delay={scramble ? "0.15" : undefined}>{subtitle}</Paragraph>}
       {text && <Paragraph maxWidth={60}>{text}</Paragraph>}
       {button && <ButtonWrapper><SectionButton button={button} /></ButtonWrapper>}
     </ContentWrapper>
@@ -44,6 +50,10 @@ const { tag, title, subtitle, text, button, image, headingLevel = "h1", centered
     )}
   </div>
 </Section>
+
+<script>
+  import "@/scripts/scramble.ts";
+</script>
 
 <style is:global>
   @layer components {

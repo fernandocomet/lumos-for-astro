@@ -24,7 +24,7 @@ const { services, heading, exclude, showImage = true, headingLevel = "h2", varia
 const items = services.filter((s) => s.slug && s.heroTitle && s.slug !== exclude);
 const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
 const cards = items.map((s) => ({
-  href: `/services/${s.slug}`,
+  href: `/services/${s.slug}/`,
   title: s.heroTitle!,
   tag: s.heroTag,
   image: showImage && s.heroImage?.asset ? ({ kind: "sanity", image: s.heroImage } as const) : null,

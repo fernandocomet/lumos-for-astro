@@ -4,7 +4,7 @@ export interface SeoProps {
   title?: string;
   /** Page and social description. Defaults to `SITE_DESCRIPTION`. */
   description?: string;
-  /** Social image. Defaults to `/og-image.jpg`. */
+  /** Social image. Defaults to `/opengraph.jpg`. */
   image?: string;
   /** Open Graph type. */
   type?: "website" | "article";
@@ -33,4 +33,6 @@ export interface SeoProps {
    * Skipped on noindex pages.
    */
   schema?: Record<string, unknown> | Record<string, unknown>[] | false;
+  /** Extra JSON-LD items (Person, Service…) output after the page schema. */
+  extraSchema?: Record<string, unknown>[];
 }

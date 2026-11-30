@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/BaseLayout.astro";
+import { person } from "@/utils/schema.ts";
 import HeroMedia from "@/components/sections/HeroMedia.astro";
 import ImageFullWidth from "@/components/sections/ImageFullWidth.astro";
 import MediaText from "@/components/sections/MediaText.astro";
@@ -25,6 +26,8 @@ const writerImage = local(profileExperts, "Circular painterly portrait of Fernan
 <Layout
   title="About | Fernando Comet"
   description="Fernando Comet, freelance Design Engineer based in Madrid. Over a decade from digital advertising to lead engineering, now teaching and writing about AI."
+  schemaType="AboutPage"
+  extraSchema={[person]}
 >
   <HeroMedia
     headingLevel="h1"

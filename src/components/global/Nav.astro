@@ -17,7 +17,7 @@ const { render = true, navOverlap = false } = Astro.props;
 {render && (
   <header class:list={["nav_wrap", navOverlap && "nav-overlap"]}>
     <div class="nav_inner">
-      <Logo class="nav_logo" />
+      <Logo class="nav_logo" scramble />
       <ThemeToggle />
       <button
         class="nav_toggle"
