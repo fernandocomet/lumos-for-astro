@@ -6,9 +6,11 @@ interface Props extends MediaDisplay {
   image?: MediaImage | null;
   caption?: string | null;
   priority?: boolean;
+  /** Reveal from below once, when it enters the viewport and the image is decoded (reveal.ts). */
+  reveal?: boolean;
 }
 
-const { image, caption, priority = false, ratio, fit, imageBackground = false } = Astro.props;
+const { image, caption, priority = false, ratio, fit, imageBackground = false, reveal = false } = Astro.props;
 ---
 
 {image && (
@@ -21,10 +23,13 @@ const { image, caption, priority = false, ratio, fit, imageBackground = false } 
       background={imageBackground}
       priority={priority}
       sizes="100vw"
+      reveal={reveal ? "view" : undefined}
     />
     {caption && <figcaption class="image-full_caption">{caption}</figcaption>}
   </figure>
 )}
+
+{reveal && <script>import "@/scripts/reveal.ts";</script>}
 
 <style is:global>
   @layer components {

@@ -63,7 +63,7 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
             </div>
           )}
           <slot />
-          {button && <ButtonWrapper><SectionButton button={button} /></ButtonWrapper>}
+          {button && <ButtonWrapper data-reveal={animate ? "after-text" : undefined} data-reveal-delay={animate ? "0.15" : undefined}><SectionButton button={button} /></ButtonWrapper>}
         </div>
       )}
       {image && (

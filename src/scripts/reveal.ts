@@ -7,6 +7,7 @@
  *   data-reveal="load"     Reveal on page load. Optional data-reveal-delay="0.1" (seconds).
  *   data-reveal-group  On a container: when it enters the viewport, its [data-reveal="group"]
  *                          descendants reveal in order with a stagger (also off-screen ones, e.g. slides).
+ *   data-reveal="after-text"  Reveal after the scramble group in its [data-reveal-scope] finishes (data-reveal-delay adds a delay).
  *   data-reveal-subtle     Short move from high opacity. Use on LCP images so they're never hidden.
  *
  * No flash: BaseHead adds `motion-ok` to <html> before paint (JS on + motion allowed), and the CSS
@@ -66,6 +67,8 @@ function animate(el: HTMLElement, delay: number) {
   });
 }
 
+const afterDelay = (el: HTMLElement) => parseFloat(el.dataset.revealDelay ?? "0") || 0;
+
 function setup(root: ParentNode) {
   // Motion switched back on mid-visit: what's already on or above the screen stays shown.
   if (isResuming()) root.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => { if (isOnOrAboveScreen(el)) el.dataset.revealDone = "true"; });
@@ -98,13 +101,14 @@ function setup(root: ParentNode) {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       tio.unobserve(e.target);
-      const el = afterText.find((x) => (x.closest("[data-reveal-scope]") ?? x) === e.target);
-      if (el) textTimers.push(window.setTimeout(() => reveal(el), 3000));
+      afterText
+        .filter((x) => (x.closest("[data-reveal-scope]") ?? x) === e.target)
+        .forEach((el) => textTimers.push(window.setTimeout(() => reveal(el, afterDelay(el)), 3000)));
     }
   }, { rootMargin: "0px 0px -5% 0px" });
   for (const el of afterText) {
     const scope = el.closest<HTMLElement>("[data-reveal-scope]") ?? el;
-    const go = () => reveal(el);
+    const go = () => reveal(el, afterDelay(el));
     scope.addEventListener("scramble:group-done", go, { once: true });
     textOffs.push(() => scope.removeEventListener("scramble:group-done", go));
     tio.observe(scope);

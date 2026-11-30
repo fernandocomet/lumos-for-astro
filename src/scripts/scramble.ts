@@ -178,7 +178,9 @@ function setup(root: ParentNode) {
       const p = parts.get(g);
       if (!p) return;
       const d = i * STAGGER;
-      const tweens = p.texts.map((t) => scramble(t, d)).filter((tw): tw is gsap.core.Tween => !!tw);
+      // Paragraphs (long mode) follow each other with a small stagger; the group is done after the last.
+      let n = 0;
+      const tweens = p.texts.map((t) => scramble(t, t.long ? d + 0.12 * n++ : d)).filter((tw): tw is gsap.core.Tween => !!tw);
       // Tell listeners (reveal.ts: images waiting for their text) that this group's text is final.
       const done = () => g.dispatchEvent(new CustomEvent("scramble:group-done", { bubbles: true }));
       if (tweens.length) Promise.all(tweens.map((tw) => tw.then(() => {}))).then(done);

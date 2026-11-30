@@ -35,13 +35,16 @@ const writerImage = local(profileExperts, "Circular painterly portrait of Fernan
     title="The person behind the work"
     lead="I'm a Design Engineer, teacher and writer, working from Madrid, Galicia or wherever the next project takes me."
     image={heroImage}
+    scramble
+    revealImage
   />
 
-  <ImageFullWidth image={wideImage} />
+  <ImageFullWidth image={wideImage} reveal />
 
   <!-- Text only: follows the full-width image as a breather. -->
   <MediaText
     title="About me"
+    animate
     text="I am a freelance Design Engineer with a multi-stack approach to the modern web: Webflow, Framer, Shopify and vibe coding. I don't believe in a one-size-fits-all approach; instead, I select and implement the specific technology that best aligns with the project's goals, ensuring the right balance between design intent and technical execution."
   />
 
@@ -54,6 +57,7 @@ const writerImage = local(profileExperts, "Circular painterly portrait of Fernan
       "Learning and education are a cornerstone of my professional identity. I have shared my knowledge of Webflow and Framer as an instructor at KSchool, Universidad Europea, Neoland and ThePowerMBA. Teaching at these leading bootcamps and universities keeps me up to date with industry standards and allows me to translate complex technical concepts into actionable strategies for both students and clients alike.",
     ]}
     image={pathImage}
+    animate
   />
 
   <MediaText
@@ -66,6 +70,7 @@ const writerImage = local(profileExperts, "Circular painterly portrait of Fernan
       "Next stop: probably Asia.",
     ]}
     image={nomadImage}
+    animate
     reverse
   />
 
@@ -73,6 +78,7 @@ const writerImage = local(profileExperts, "Circular painterly portrait of Fernan
     title="Adventure"
     text="Beyond the screen, I am an explorer at heart. Whether I'm capturing perspectives from above with my drone, practicing photography, or seeking out adventure sports, I thrive on discovery. This same drive translates into my athletic life; I am a dedicated runner, having completed my first marathon in 2025, and I am currently training for Hyrox."
     image={adventureImage}
+    animate
   />
 
   <MediaText
@@ -80,6 +86,7 @@ const writerImage = local(profileExperts, "Circular painterly portrait of Fernan
     text="I consider myself a lifelong learner and a dedicated researcher, always diving deep into the latest technological shifts. My drive for synthesis and clarity has led me to become a writer, where I break down complex concepts into actionable insights. Currently, I channel this through my articles on Medium and my LinkedIn newsletter, both focused on Artificial Intelligence, where I explore how AI is reshaping the future of design and development. For me, staying on top of how AI is changing the work is not just a professional requirement, but a personal mission to empower others through knowledge."
     button={{ label: "Read my writing on Medium", href: "https://medium.com/@fernandocomet", external: true }}
     image={writerImage}
+    animate
     reverse
   />
 </Layout>
