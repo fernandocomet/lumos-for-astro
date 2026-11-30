@@ -18,6 +18,8 @@ interface Props {
   priority?: boolean;
   sizes?: string;
   class?: string;
+  /** Reveal from below (src/scripts/reveal.ts): on load, in view, or a subtle load reveal for LCP images. */
+  reveal?: "load" | "view" | "load-subtle" | "rise-after-scramble" | "after-text";
 }
 
 const {
@@ -28,6 +30,7 @@ const {
   priority = false,
   sizes,
   class: className,
+  reveal,
 } = Astro.props;
 
 const fixed = ratio && ratio !== "natural";
@@ -43,6 +46,9 @@ const style = fixed ? `--_ratio: ${ratio.replace("/", " / ")}` : undefined;
       className,
     ]}
     style={style}
+    data-reveal={reveal === "load-subtle" ? "load" : reveal === "rise-after-scramble" ? "after-scramble" : reveal}
+    data-reveal-rise={reveal === "rise-after-scramble" ? "" : undefined}
+    data-reveal-subtle={reveal === "load-subtle" ? "" : undefined}
   >
     <SectionImage image={image} priority={priority} sizes={sizes} />
   </div>

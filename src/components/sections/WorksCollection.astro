@@ -11,6 +11,8 @@ interface Props {
   works: Pick<Work, "name" | "slug" | "year" | "role" | "image">[];
   /** "list" (display titles), "grid" (text), "cards" (image cards) or "slider" (image cards in a Lumos slider). */
   variant?: "list" | "grid" | "cards" | "slider";
+  /** List variants: title and meta scramble as items enter the viewport, and again on hover / focus. */
+  scramble?: boolean;
   /** Accessible name for the slider variant. */
   label?: string;
   /** Optional section heading, e.g. "Other work". */
@@ -22,7 +24,7 @@ interface Props {
   headingLevel?: HeadingLevel;
 }
 
-const { works, variant = "list", heading, exclude, limit, headingLevel = "h2", label = "Work" } = Astro.props;
+const { works, variant = "list", heading, exclude, limit, headingLevel = "h2", label = "Work", scramble = false } = Astro.props;
 const items = works
   .filter((w) => w.slug && w.name && w.slug !== exclude)
   .slice(0, limit ?? undefined);
@@ -68,15 +70,15 @@ const cards = items.map((w) => ({
         const meta = [w.year, w.role].filter(Boolean).join(" · ");
         return (
           <li>
-            <a href={`/work/${w.slug}/`} class="link-collection_item">
+            <a href={`/work/${w.slug}/`} class="link-collection_item" data-scramble-group={scramble ? "" : undefined}>
               {/* Decorative reveal: the title is the link text, so empty alt. */}
               {isList && w.image?.asset && (
                 <span class="works-reveal" aria-hidden="true">
                   <SanityImage image={{ ...w.image, alt: "" }} sizes="(min-width: 48rem) 24rem, 0px" class="works-reveal_img" />
                 </span>
               )}
-              <Heading tag={itemLevel} variant={isList ? "display" : "h4"} class="link-collection_title">{w.name}</Heading>
-              {meta && <span class="link-collection_meta">{meta}</span>}
+              <Heading tag={itemLevel} variant={isList ? "display" : "h4"} class="link-collection_title" data-scramble-item={scramble ? "" : undefined}>{w.name}</Heading>
+              {meta && <span class="link-collection_meta" data-scramble-item={scramble ? "" : undefined}>{meta}</span>}
             </a>
           </li>
         );
@@ -84,6 +86,10 @@ const cards = items.map((w) => ({
     </ul>
   </Section>
 )}
+
+<script>
+  import "@/scripts/scramble.ts";
+</script>
 
 <style is:global>
   @layer components {
@@ -106,6 +112,10 @@ const cards = items.map((w) => ({
         overflow-wrap: anywhere;
       }
       & .link-collection_meta { position: relative; z-index: 1; }
+      /* Hover feedback is the scramble + image only: no underline, nothing resizes. */
+      & .link-collection_item:hover .link-collection_title { text-decoration: none; }
+      /* Keyboard users keep a clear focus ring (outline doesn't affect layout). */
+      & .link-collection_item:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
     }
 
     /* Hidden by default; only mouse/trackpad devices get the reveal. */

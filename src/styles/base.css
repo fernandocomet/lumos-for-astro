@@ -622,3 +622,12 @@ p,
 [class*="text-style-"]:not(input, textarea, select) {
   text-box: trim-both cap alphabetic;
 }
+/* Scrambled texts: no trim (it clips ascenders/accents) and room for tall glyphs. */
+:is([data-scramble], [data-scramble-item]):is(h1, h2, h3, h4, h5, h6, p, [class], span, div, time, td, li),
+:is([data-scramble], [data-scramble-item]) :is(h1, h2, h3, h4, h5, h6, p, [class], span) {
+  text-box: none;
+}
+:is(h1, h2, h3, .text-style-display, .text-style-h1, .text-style-h2):is([data-scramble], [data-scramble-item]),
+:is([data-scramble], [data-scramble-item]) :is(h1, h2, h3) {
+  line-height: 1.15;
+}

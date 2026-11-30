@@ -14,6 +14,8 @@ interface Props extends MediaDisplay {
   buttonLabel?: string;
   buttonHref?: string;
   headingLevel?: HeadingLevel;
+  /** Title, text, button (and image) reveal from below with a small stagger on entering the viewport. */
+  reveal?: boolean;
 }
 
 const {
@@ -26,15 +28,17 @@ const {
   ratio,
   fit,
   imageBackground = false,
+  reveal = false,
 } = Astro.props;
+const r = reveal ? "view" : undefined;
 ---
 
 <Section class="cta-section">
   <div class:list={["cta section-card", !image && "is-text-only"]}>
     <div class="cta_content">
-      <Heading tag={headingLevel} variant="h2">{title}</Heading>
-      {text && <Paragraph maxWidth={50}>{text}</Paragraph>}
-      <div class="cta_action">
+      <Heading tag={headingLevel} variant="h2" data-reveal={r}>{title}</Heading>
+      {text && <Paragraph maxWidth={50} data-reveal={r}>{text}</Paragraph>}
+      <div class="cta_action" data-reveal={r}>
         {/* ExternalLink adds target, rel and the new-tab hint; styled as the primary button. */}
         <ExternalLink href={buttonHref} class="button_wrap">
           <span class="button_text text-style-trim">{buttonLabel}</span>
@@ -44,6 +48,7 @@ const {
     {image && (
       <SectionMedia
         class="cta_media"
+        reveal={r}
         image={image}
         ratio={ratio}
         fit={fit}
@@ -53,6 +58,10 @@ const {
     )}
   </div>
 </Section>
+
+<script>
+  import "@/scripts/reveal.ts";
+</script>
 
 <style is:global>
   @layer components {

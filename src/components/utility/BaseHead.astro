@@ -68,8 +68,18 @@ const jsonLd = schemaItems.map((item) =>
       ? saved === "dark"
       : window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.classList.add(dark ? "theme-dark" : "theme-light");
+    // Reveal animations (src/scripts/reveal.ts): hide their start state before paint only when JS runs and motion is allowed.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion-ok");
   })();
 </script>
+<style is:inline>
+  .motion-ok [data-reveal]:not([data-reveal-done]) { opacity: 0; transform: translateY(24px); animation: reveal-fallback 0.4s 3s forwards; }
+  .motion-ok [data-reveal][data-reveal-subtle]:not([data-reveal-done]) { opacity: 0.9; transform: translateY(12px); }
+  .motion-ok [data-reveal][data-reveal-rise]:not([data-reveal-done]) { opacity: 1; transform: translateY(100vh); }
+  .motion-ok [data-reveal][data-reveal-armed] { animation: none; }
+  @keyframes reveal-fallback { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .motion-ok [data-reveal]:not([data-reveal-done]) { opacity: 1; transform: none; animation: none; } }
+</style>
 <Font cssVariable="--font-inter-tight" preload />
 <Font cssVariable="--font-figtree" preload />
 <title>{pageTitle}</title>

@@ -13,6 +13,14 @@ interface Props {
 }
 
 const { image, priority = false, sizes = "100vw", class: className } = Astro.props;
+
+// Every image must reserve its space before loading (no layout shift).
+if (import.meta.env.DEV && image) {
+  const sized = image.kind === "sanity"
+    ? !!image.image?.asset?.metadata?.dimensions
+    : image.kind === "local" && (typeof image.src !== "string" || (!!image.width && !!image.height));
+  if (!sized) console.warn(`[SectionImage] image without known dimensions; it will shift layout: ${image.kind === "local" ? image.src : image.image?.asset?._id ?? "sanity"}`);
+}
 ---
 
 {

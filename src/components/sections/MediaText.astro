@@ -20,20 +20,22 @@ interface Props extends MediaDisplay {
   headingLevel?: HeadingLevel;
   /** Visual style of the title. Defaults to h2 (h3 for h3 headings). */
   titleVariant?: "display" | "h2" | "h3";
-  /** Vertical alignment of the two columns. */
-  align?: "start" | "center";
+  /** Vertical alignment of the two columns. "top" is an alias of "start". */
+  align?: "start" | "top" | "center";
   /** Text-only sections: center the content at a readable width. Ignored when an image is set. */
   centered?: boolean;
   /** Load the image eagerly when this section is first on the page. */
   imagePriority?: boolean;
   class?: string;
   id?: string;
+  /** On entering the viewport: tag + title scramble, paragraphs scramble (long mode), then the image reveals from below. */
+  animate?: boolean;
 }
 
 const {
   image, title, text, tag, button,
   reverse = false, headingLevel = "h2", titleVariant, align = "center", centered = false,
-  ratio, fit, imageBackground = false, imagePriority = false, class: className, id,
+  ratio, fit, imageBackground = false, imagePriority = false, class: className, id, animate = false,
 } = Astro.props;
 
 const paragraphs = (Array.isArray(text) ? text : text ? [text] : []).filter(Boolean);
@@ -41,17 +43,17 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
 ---
 
 {(image || hasText) && (
-  <Section class:list={["media-text", className]} id={id}>
+  <Section class:list={["media-text", className]} id={id} data-reveal-scope={animate ? "" : undefined}>
     <div
-      class:list={["media-text_layout", reverse && "is-reverse", align === "start" && "is-start", !image && "is-text-only", !image && centered && "is-centered"]}
+      class:list={["media-text_layout", reverse && "is-reverse", (align === "start" || align === "top") && "is-start", !image && "is-text-only", !image && centered && "is-centered"]}
     >
       {hasText && (
-        <div class="media-text_content">
-          {tag && <Eyebrow variant="tag">{tag}</Eyebrow>}
-          {title && <Heading tag={headingLevel} variant={titleVariant ?? (headingLevel === "h3" ? "h3" : "h2")}>{title}</Heading>}
+        <div class="media-text_content" data-scramble-group={animate ? "once" : undefined}>
+          {tag && <Eyebrow variant="tag" data-scramble-item={animate ? "" : undefined}>{tag}</Eyebrow>}
+          {title && <Heading tag={headingLevel} variant={titleVariant ?? (headingLevel === "h3" ? "h3" : "h2")} data-scramble-item={animate ? "" : undefined}>{title}</Heading>}
           {paragraphs.length > 0 && (
             <div class="media-text_paragraphs">
-              {paragraphs.map((p) => <Paragraph maxWidth={60}>{p}</Paragraph>)}
+              {paragraphs.map((p) => <Paragraph maxWidth={60} data-scramble-item={animate ? "long" : undefined}>{p}</Paragraph>)}
             </div>
           )}
           <slot />
@@ -60,6 +62,7 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
       )}
       {image && (
         <SectionMedia
+          reveal={animate ? (hasText ? "after-text" : "view") : undefined}
           class="media-text_media"
           image={image}
           ratio={ratio}
@@ -72,6 +75,11 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
     </div>
   </Section>
 )}
+
+<script>
+  import "@/scripts/scramble.ts";
+  import "@/scripts/reveal.ts";
+</script>
 
 <style is:global>
   @layer components {
@@ -87,6 +95,9 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
         &.is-text-only { grid-template-columns: minmax(0, 1fr); }
       }
     }
+    /* Image always fills its half, whatever its natural size. */
+    .media-text_media { width: 100%; justify-self: stretch; }
+    .media-text_media :is(img, picture, .image) { display: block; width: 100%; max-width: none; height: auto; }
     .media-text_content {
       display: flex;
       flex-direction: column;

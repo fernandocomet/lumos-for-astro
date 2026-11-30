@@ -22,26 +22,29 @@ interface Props {
   centered?: boolean;
   /** "compact" trims the top and bottom padding, for heroes followed straight by content. */
   spacing?: "default" | "compact";
-  /** Scramble the title, then the subtitle, on page load. */
+  /** Scramble the tag, title, then subtitle, on page load. */
   scramble?: boolean;
+  /** After the texts scramble, the image rises from the bottom of the hero (clipped by it). Delays LCP. */
+  revealImage?: boolean;
 }
 
-const { tag, title, subtitle, text, button, image, headingLevel = "h1", centered = false, spacing = "default", scramble = false } = Astro.props;
+const { tag, title, subtitle, text, button, image, headingLevel = "h1", centered = false, spacing = "default", scramble = false, revealImage = false } = Astro.props;
 const pad = spacing === "compact" ? "medium" : "large";
 const padBottom = spacing === "compact" ? "small" : "large";
 ---
 
-<Section paddingTop={pad} paddingBottom={padBottom} class="hero-value">
+<Section paddingTop={pad} paddingBottom={padBottom} class="hero-value" data-reveal-clip>
   <div class:list={["hero-value_layout", image && "has-image", !image && centered && "is-centered"]}>
     <ContentWrapper>
-      {tag && <Eyebrow variant="tag">{tag}</Eyebrow>}
-      <Heading tag={headingLevel} variant="display" maxWidth={20} data-scramble={scramble ? "load" : undefined}>{title}</Heading>
-      {subtitle && <Paragraph variant="large" maxWidth={40} data-scramble={scramble ? "load" : undefined} data-scramble-delay={scramble ? "0.15" : undefined}>{subtitle}</Paragraph>}
+      {tag && <Eyebrow variant="tag" data-scramble={scramble ? "load" : undefined}>{tag}</Eyebrow>}
+      <Heading tag={headingLevel} variant="display" maxWidth={20} data-scramble={scramble ? "load" : undefined} data-scramble-delay={scramble && tag ? "0.12" : undefined}>{title}</Heading>
+      {subtitle && <Paragraph variant="large" maxWidth={40} data-scramble={scramble ? "load" : undefined} data-scramble-delay={scramble ? (tag ? "0.27" : "0.15") : undefined}>{subtitle}</Paragraph>}
       {text && <Paragraph maxWidth={60}>{text}</Paragraph>}
       {button && <ButtonWrapper><SectionButton button={button} /></ButtonWrapper>}
     </ContentWrapper>
     {image && (
       <SectionMedia
+        reveal={revealImage ? "rise-after-scramble" : undefined}
         class="hero-value_media"
         image={image}
         priority
@@ -52,6 +55,7 @@ const padBottom = spacing === "compact" ? "small" : "large";
 </Section>
 
 <script>
+  import "@/scripts/reveal.ts";
   import "@/scripts/scramble.ts";
 </script>
 
@@ -63,6 +67,8 @@ const padBottom = spacing === "compact" ? "small" : "large";
       & :is(div) { align-items: center; }
       & :is(h1, h2, h3, p, .eyebrow, [class*="eyebrow"]) { align-self: center; margin-inline: auto; text-align: center; }
     }
+    /* Clip the rising hero image so it never overlaps the next section. */
+    .hero-value[data-reveal-clip] { overflow: clip; }
     .hero-value_layout {
       width: 100%;
       &.has-image {

@@ -69,23 +69,26 @@ const expertise = [
     title="I am Fernando Comet, your AI-powered Design Engineer."
     subtitle="I help agencies and startups ship fast, accessible sites, from Webflow to Astro, with AI in the workflow from day one."
     image={heroImage}
+    scramble
+    revealImage
   />
 
-  <ServicesGrid services={services} variant="slider" label="Services" heading="What I build" />
+  <ServicesGrid services={services} variant="slider" label="Services" heading="What I build" reveal />
 
   <MediaText
     title="About me"
     text="Stop worrying about code maintenance and performance. I help you from the first scope to launch, turning complex designs into fast, scalable websites, with AI built into the workflow."
     image={about}
+    animate
   />
 
   <Video />
 
   {expertise.map((s, i) => (
-    <MediaText title={s.title} text={s.text} image={s.image} reverse={i % 2 === 0} />
+    <MediaText title={s.title} text={s.text} image={s.image} reverse={i % 2 === 0} animate />
   ))}
 
-  <WorksCollection works={works} variant="list" heading="Selected work" limit={6} />
+  <WorksCollection works={works} variant="list" heading="Selected work" limit={6} scramble />
 
   <Marquee
     variant="text"
@@ -101,5 +104,6 @@ const expertise = [
   <CTA
     title="Have a project in mind?"
     text="Whether it's a new site, a migration or an AI-powered workflow, send me a message and let's see how I can help."
+    reveal
   />
 </Layout>
