@@ -34,6 +34,7 @@ const logos: LogoImage[] = [
 >
   <HeroValueProp
     centered
+    scramble
     tag="Work"
     title="Selected work"
     subtitle="Projects where I led the build, from large enterprise migrations to design systems and custom integrations."
@@ -43,17 +44,19 @@ const logos: LogoImage[] = [
 
   <MediaText
     centered
+    animate
     title="What these projects have in common"
     text="The same priorities, every time: strong Core Web Vitals, solid SEO and AA accessibility, aiming for AAA where it matters. I combine a clean, maintainable structure with custom code where the platform falls short, whether that's Webflow, Astro or an AI-assisted workflow."
   />
 
-  <WorksCollection works={works} variant="cards" />
+  <WorksCollection works={works} variant="cards" reveal />
 
   <MediaText
     centered
+    animate
     title="More about my work"
     text="These projects come from long-term partnerships where I helped teams scale their sites. My focus: fast performance, strong SEO and an architecture that holds up as the site grows."
   />
 
-  <ServicesGrid services={services} variant="slider" label="Services" heading="How I can help" />
+  <ServicesGrid services={services} variant="slider" label="Services" heading="How I can help" reveal />
 </Layout>

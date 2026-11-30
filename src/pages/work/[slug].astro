@@ -37,7 +37,7 @@ const description = trimDescription(work.about);
   type="article"
   extraSchema={[creativeWork(name, `/work/${work.slug}/`, work.year, description)]}
 >
-  <HeroWork name={name} year={work.year} role={work.role} url={work.url} about={work.about} />
+  <HeroWork name={name} year={work.year} role={work.role} url={work.url} about={work.about} scramble />
 
   {
     blocks.map(([title, b], i) => (
@@ -46,11 +46,12 @@ const description = trimDescription(work.about);
         text={b?.text}
         image={b?.image?.asset ? { kind: "sanity", image: b.image } : null}
         reverse={i % 2 === 1}
+        animate
       />
     ))
   }
 
-  {work.reflection?.trim() && <MediaText title="Reflection" text={work.reflection} />}
+  {work.reflection?.trim() && <MediaText title="Reflection" text={work.reflection} animate />}
 
-  <WorksCollection works={works} variant="cards" exclude={work.slug} heading="Other work" />
+  <WorksCollection works={works} variant="cards" exclude={work.slug} heading="Other work" reveal />
 </Layout>

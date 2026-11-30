@@ -13,30 +13,49 @@ interface Props {
   url?: string | null;
   about?: string | null;
   headingLevel?: HeadingLevel;
+  /** On page load: name, year, role, about (fast long mode), then the "Visit site" label scramble in sequence. */
+  scramble?: boolean;
 }
 
-const { name, year, role, url, about, headingLevel = "h1" } = Astro.props;
-const meta = [year, role].filter(Boolean);
+const { name, year, role, url, about, headingLevel = "h1", scramble = false } = Astro.props;
+const meta = [year, role].filter(Boolean) as string[];
+
+// Sequence delays (seconds), same rhythm as the other heroes.
+let next = 0;
+const load = (extra: Record<string, string> = {}) => {
+  if (!scramble) return {};
+  const d = next.toFixed(2);
+  next += next === 0 ? 0.12 : 0.13;
+  return { "data-scramble": "load", "data-scramble-delay": d, ...extra };
+};
+const nameAttrs = load();
+const metaAttrs = meta.map(() => load());
+const aboutAttrs = about ? load({ "data-scramble-long": "" }) : {};
+const linkAttrs = url ? load() : {};
 ---
 
 <Section paddingTop="large" paddingBottom="medium" class="hero-work">
   <ContentWrapper>
-    <Heading tag={headingLevel} variant="display" maxWidth={20}>{name}</Heading>
+    <Heading tag={headingLevel} variant="display" maxWidth={20} {...nameAttrs}>{name}</Heading>
     {meta.length > 0 && (
       <ul class="section-meta" aria-label="Project details">
-        {meta.map((m) => <li>{m}</li>)}
+        {meta.map((m, i) => <li {...metaAttrs[i]}>{m}</li>)}
       </ul>
     )}
-    {about && <Paragraph variant="large" maxWidth={60}>{about}</Paragraph>}
+    {about && <Paragraph variant="large" maxWidth={60} {...aboutAttrs}>{about}</Paragraph>}
     {url && (
       <p class="hero-work_link">
         <ExternalLink href={url} class="button_wrap">
-          <span class="button_text text-style-trim">Visit site</span>
+          <span class="button_text text-style-trim" {...linkAttrs}>Visit site</span>
         </ExternalLink>
       </p>
     )}
   </ContentWrapper>
 </Section>
+
+<script>
+  import "@/scripts/scramble.ts";
+</script>
 
 <style is:global>
   @layer components {
