@@ -23,23 +23,26 @@ const works = withSlug(await sanityFetch<Work[]>(worksQuery), "work", (w) => w.n
     tag="Services"
     title="Where clear scoping meets careful engineering."
     subtitle="From the first scope to launch and beyond, I plan, build and maintain websites that are fast, accessible and easy to grow."
+    scramble
   />
 
-  <ServicesGrid services={services} variant="slider" label="Services" heading="How I can help" />
+  <ServicesGrid services={services} variant="slider" label="Services" heading="How I can help" reveal />
 
   <MediaText
     centered
+    animate
     title="How I work"
     text="I start with a clear scope, so we both know what's being built and why. Then I design a modular structure that's easy to grow, migrate sites without downtime and automate the repetitive work. Whether you need a quick MVP or a large site for an enterprise team, you get the same thing: a clean build you can keep working on."
   />
 
   <MediaText
     centered
+    animate
     title="Why clients work with me"
     text="I turn designs into pixel-perfect websites that load fast, meet WCAG accessibility and are structured for AI search. I add custom code and GSAP animation only where they help tell the story, and I use AI agents to speed up the build without cutting corners on quality."
   />
 
-  <ServicesGrid services={services} heading="All services" />
+  <ServicesGrid services={services} heading="All services" reveal />
 
-  <WorksCollection works={works} variant="slider" label="Work" heading="Recent work" />
+  <WorksCollection works={works} variant="slider" label="Work" heading="Recent work" reveal />
 </Layout>

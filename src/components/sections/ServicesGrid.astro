@@ -16,7 +16,7 @@ interface Props {
   headingLevel?: HeadingLevel;
   /** "grid" (default) or a Lumos "slider" with the same cards. */
   variant?: "grid" | "slider";
-  /** Cards reveal from below with a stagger as they enter the viewport. */
+  /** Heading scrambles and cards reveal from below with a stagger as they enter the viewport. */
   reveal?: boolean;
   /** Accessible name for the slider variant. */
   label?: string;
@@ -35,7 +35,9 @@ const cards = items.map((s) => ({
 
 {items.length > 0 && (
   <Section class="services-grid card-collection" data-reveal-group={reveal ? "" : undefined}>
-    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+    {heading && (reveal ? (
+      <div data-scramble-group="once"><Heading tag={headingLevel} variant="h2" data-scramble-item>{heading}</Heading></div>
+    ) : <Heading tag={headingLevel} variant="h2">{heading}</Heading>)}
     {variant === "slider" ? (
       <Slider label={label} xsmall={1.1} medium={2} large={3}>
         {cards.map((c) => (
@@ -58,4 +60,5 @@ const cards = items.map((s) => ({
 
 <script>
   import "@/scripts/reveal.ts";
+  import "@/scripts/scramble.ts";
 </script>

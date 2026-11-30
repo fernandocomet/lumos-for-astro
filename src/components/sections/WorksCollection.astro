@@ -13,6 +13,8 @@ interface Props {
   variant?: "list" | "grid" | "cards" | "slider";
   /** List variants: title and meta scramble as items enter the viewport, and again on hover / focus. */
   scramble?: boolean;
+  /** Cards / slider variants: heading scrambles and cards reveal from below with a stagger as they enter the viewport. */
+  reveal?: boolean;
   /** Accessible name for the slider variant. */
   label?: string;
   /** Optional section heading, e.g. "Other work". */
@@ -24,7 +26,7 @@ interface Props {
   headingLevel?: HeadingLevel;
 }
 
-const { works, variant = "list", heading, exclude, limit, headingLevel = "h2", label = "Work", scramble = false } = Astro.props;
+const { works, variant = "list", heading, exclude, limit, headingLevel = "h2", label = "Work", scramble = false, reveal = false } = Astro.props;
 const items = works
   .filter((w) => w.slug && w.name && w.slug !== exclude)
   .slice(0, limit ?? undefined);
@@ -40,12 +42,14 @@ const cards = items.map((w) => ({
 ---
 
 {items.length > 0 && isCards && (
-  <Section class="works-collection card-collection">
-    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+  <Section class="works-collection card-collection" data-reveal-group={reveal ? "" : undefined}>
+    {heading && (reveal ? (
+      <div data-scramble-group="once"><Heading tag={headingLevel} variant="h2" data-scramble-item>{heading}</Heading></div>
+    ) : <Heading tag={headingLevel} variant="h2">{heading}</Heading>)}
     {variant === "slider" ? (
       <Slider label={label} xsmall={1.1} medium={2} large={3}>
         {cards.map((c) => (
-          <div class="card-collection_slide">
+          <div class="card-collection_slide" data-reveal={reveal ? "group" : undefined}>
             <MediaCard {...c} headingLevel={itemLevel} />
           </div>
         ))}
@@ -53,7 +57,7 @@ const cards = items.map((w) => ({
     ) : (
       <ul class="card-collection_list works-collection_cards" role="list">
         {cards.map((c) => (
-          <li>
+          <li data-reveal={reveal ? "group" : undefined}>
             <MediaCard {...c} headingLevel={itemLevel} sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw" />
           </li>
         ))}
@@ -89,6 +93,7 @@ const cards = items.map((w) => ({
 
 <script>
   import "@/scripts/scramble.ts";
+  import "@/scripts/reveal.ts";
 </script>
 
 <style is:global>
