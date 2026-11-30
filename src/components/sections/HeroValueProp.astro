@@ -18,13 +18,15 @@ interface Props {
   /** Optional image to the right of the text (stacked below it on mobile). Loaded eagerly: it sits above the fold. */
   image?: MediaImage | null;
   headingLevel?: HeadingLevel;
+  /** Center the text. Only applies when there's no image. */
+  centered?: boolean;
 }
 
-const { tag, title, subtitle, text, button, image, headingLevel = "h1" } = Astro.props;
+const { tag, title, subtitle, text, button, image, headingLevel = "h1", centered = false } = Astro.props;
 ---
 
 <Section paddingTop="large" paddingBottom="large" class="hero-value">
-  <div class:list={["hero-value_layout", image && "has-image"]}>
+  <div class:list={["hero-value_layout", image && "has-image", !image && centered && "is-centered"]}>
     <ContentWrapper>
       {tag && <Eyebrow variant="tag">{tag}</Eyebrow>}
       <Heading tag={headingLevel} variant="display" maxWidth={20}>{title}</Heading>
@@ -45,6 +47,12 @@ const { tag, title, subtitle, text, button, image, headingLevel = "h1" } = Astro
 
 <style is:global>
   @layer components {
+    .hero-value_layout.is-centered {
+      text-align: center;
+      & > * { align-items: center; margin-inline: auto; }
+      & :is(div) { align-items: center; }
+      & :is(h1, h2, h3, p, .eyebrow, [class*="eyebrow"]) { align-self: center; margin-inline: auto; text-align: center; }
+    }
     .hero-value_layout {
       width: 100%;
       &.has-image {

@@ -10,6 +10,7 @@ import redValley from "@/assets/images/about/red-valley.webp";
 import taxi from "@/assets/images/about/taxi.webp";
 import nomad from "@/assets/images/about/nomad.webp";
 import runner from "@/assets/images/about/runner.webp";
+import profileExperts from "@/assets/images/about/profile-experts.png";
 
 const local = (src: ImageMetadata, alt: string): MediaImage => ({ kind: "local", src, alt });
 
@@ -18,17 +19,18 @@ const wideImage = local(redValley, "Fernando from behind, raising a trekking pol
 const pathImage = local(taxi, "Fernando laughing at the wheel of a vintage yellow taxi painted with the Webflow logo");
 const nomadImage = local(nomad, "Fernando giving a thumbs up next to a llama at Machu Picchu, with Huayna Picchu rising into the clouds behind");
 const adventureImage = local(runner, "Moody low-light portrait of Fernando in a running vest and race bib from the Seville Marathon 2025, shading his eyes with one hand");
+const writerImage = local(profileExperts, "Circular painterly portrait of Fernando with tousled hair, blue mirrored sunglasses and a beard, against a soft pink and purple background");
 ---
 
 <Layout
   title="About | Fernando Comet"
-  description="[TODO: A one-sentence summary of who I am, where I've been and how I work.]"
+  description="Fernando Comet, freelance Design Engineer based in Madrid. Over a decade from digital advertising to lead engineering, now teaching and writing about AI."
 >
   <HeroMedia
     headingLevel="h1"
-    tag="[TODO: About me in a few words]"
-    title="[TODO: A headline that sums up who I am]"
-    lead="[TODO: One or two sentences introducing myself and what drives me.]"
+    tag="About"
+    title="The person behind the work"
+    lead="I'm a Design Engineer, teacher and writer, working from Madrid, Galicia or wherever the next project takes me."
     image={heroImage}
   />
 
@@ -37,31 +39,44 @@ const adventureImage = local(runner, "Moody low-light portrait of Fernando in a 
   <!-- Text only: follows the full-width image as a breather. -->
   <MediaText
     title="About me"
-    text="[TODO: My background, what I do today and the kind of clients and projects I love.]"
+    text="I am a freelance Design Engineer with a multi-stack approach to the modern web: Webflow, Framer, Shopify and vibe coding. I don't believe in a one-size-fits-all approach; instead, I select and implement the specific technology that best aligns with the project's goals, ensuring the right balance between design intent and technical execution."
   />
 
-  <!-- Image sections alternate: right, left, right. -->
+  <!-- Image sections alternate: right, left, right, left. -->
   <MediaText
-    title="My Digital Path"
-    text="[TODO: How I got into the web, from my first sites to Webflow and front-end development.]"
+    tag="My story"
+    title="My digital path"
+    text={[
+      "With over a decade of experience in the digital space, transitioning from Digital Advertising to Lead Engineering, I have worked with organizations like Ignite Visibility (Outliant), Elastic Heads and Weborama. This journey has given me a unique perspective on how to scale digital products for enterprise-level demands, managing projects that require long-term maintenance, iteration and technical leadership.",
+      "Learning and education are a cornerstone of my professional identity. I have shared my knowledge of Webflow and Framer as an instructor at KSchool, Universidad Europea, Neoland and ThePowerMBA. Teaching at these leading bootcamps and universities keeps me up to date with industry standards and allows me to translate complex technical concepts into actionable strategies for both students and clients alike.",
+    ]}
     image={pathImage}
   />
 
   <MediaText
+    tag="Keep moving!"
     title="Digital Nomad"
-    text="[TODO: How I work while travelling, the places I've lived and what remote life taught me.]"
+    text={[
+      "I am based in Madrid, spend my summers in the green landscapes of Galicia, and often take my office on the road.",
+      "My work is truly global; in 2025, I embarked on a four-month digital nomad journey that started at the Webflow Conf in New York and took me through Panama, Peru (where I reached the 5,036m summit of Rainbow Mountain) and Buenos Aires.",
+      "Successfully managing demanding projects while navigating different time zones and cultures has not only expanded my network of digital friends but also sharpened my ability to stay focused and productive in any environment.",
+      "Next stop: probably Asia.",
+    ]}
     image={nomadImage}
     reverse
   />
 
   <MediaText
     title="Adventure"
-    text="[TODO: The marathons, treks and challenges I chase, and how they shape the way I work.]"
+    text="Beyond the screen, I am an explorer at heart. Whether I'm capturing perspectives from above with my drone, practicing photography, or seeking out adventure sports, I thrive on discovery. This same drive translates into my athletic life; I am a dedicated runner, having completed my first marathon in 2025, and I am currently training for Hyrox."
     image={adventureImage}
   />
 
   <MediaText
     title="Writer"
-    text="[TODO: What I write about, where it's published and why writing matters to me.]"
+    text="I consider myself a lifelong learner and a dedicated researcher, always diving deep into the latest technological shifts. My drive for synthesis and clarity has led me to become a writer, where I break down complex concepts into actionable insights. Currently, I channel this through my articles on Medium and my LinkedIn newsletter, both focused on Artificial Intelligence, where I explore how AI is reshaping the future of design and development. For me, staying on top of how AI is changing the work is not just a professional requirement, but a personal mission to empower others through knowledge."
+    button={{ label: "Read my writing on Medium", href: "https://medium.com/@fernandocomet", external: true }}
+    image={writerImage}
+    reverse
   />
 </Layout>

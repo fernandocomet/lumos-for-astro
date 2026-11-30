@@ -4,6 +4,7 @@ import HeroValueProp from "@/components/sections/HeroValueProp.astro";
 import MediaText from "@/components/sections/MediaText.astro";
 import FAQAccordion from "@/components/sections/FAQAccordion.astro";
 import Marquee from "@/components/sections/Marquee.astro";
+import RoleList from "@/components/sections/RoleList.astro";
 import TestimonialsSlider from "@/components/sections/TestimonialsSlider.astro";
 import type { MediaImage } from "@/components/sections/types.ts";
 import { sanityFetch } from "@/lib/sanity.ts";
@@ -19,50 +20,52 @@ const aboutImage: MediaImage = {
   src: runnerCrop,
   alt: "Fernando running a coastal half marathon in a red shirt, visor and hydration vest, holding a water bottle, with the sea behind him",
 };
+
+const roles = [
+  "Design Engineer",
+  "AI Researcher",
+  "Claude Specialist",
+  "Webflow Source Launcher",
+  "Ship Studio Tester",
+  "Creative Technologist",
+  "Communications Strategy Consultant",
+  "Digital Content Consultant",
+  "Bootcamp & University Instructor",
+  "Tech Writer",
+  "Design Systems Builder",
+  "Accessibility Advocate",
+  "Vibe Coder",
+  "Digital Nomad",
+  "Marathon Runner",
+];
 ---
 
 <Layout
   title="FAQ | Fernando Comet"
-  description="[TODO: A one-sentence summary of the questions I answer here about working with me.]"
+  description="How I work as a Design Engineer: my performance standards, how I handle QA and how projects run from scope to launch. Anything else? Ask me on LinkedIn."
 >
   <HeroValueProp
     headingLevel="h1"
-    tag="[TODO: FAQ in a few words]"
-    title="[TODO: A headline inviting visitors to find their answers]"
-    subtitle="[TODO: What you'll learn here about how I work, pricing and timelines.]"
+    tag="FAQ"
+    title="Frequently Asked Questions"
+    subtitle="Here are the questions I get asked most: how I work, my performance standards, how I handle QA and how projects run from scope to launch."
   />
 
   <MediaText
-    title="About FAQ"
-    text="[TODO: Why I put these answers together and how to reach me if yours isn't here.]"
+    title="Before we start"
+    text="I want you to know exactly how I work before we start. If your question isn't covered below, send me a message on LinkedIn and I'll be happy to talk about your project."
     image={aboutImage}
   />
 
-  <FAQAccordion items={faqs} heading="Frequently asked questions" />
+  <FAQAccordion items={faqs} heading="Your questions, answered" />
 
-  <Marquee
-    variant="text"
-    size="display"
-    label="How I work"
-    items={[
-      "[TODO: Clear communication]",
-      "[TODO: On-time delivery]",
-      "[TODO: Fast, accessible sites]",
-      "[TODO: Long-term support]",
-    ]}
-  />
+  <!-- Four stacked marquees, alternating direction: left, right, left, right. -->
+  <Marquee variant="text" size="display" label="Promise" direction="forwards" items={["Technology is complex; your business shouldn't be."]} />
+  <Marquee variant="text" size="display" label="What I do" direction="backwards" items={["Design Engineer", "Smarter tech choices", "From prototype to production"]} />
+  <Marquee variant="text" size="display" label="Approach" direction="forwards" items={["Bridging design vision and technical reality"]} />
+  <Marquee variant="text" size="display" label="Principle" direction="backwards" items={["Design-led, engineering-driven"]} />
 
-  <!-- Text only, so reverse has no visible effect; kept to match the planned order. -->
-  <MediaText
-    title="About FAQ 2"
-    text="[TODO: More about my process, from the first call to launch and beyond.]"
-    reverse
-  />
-
-  <MediaText
-    title="What I am"
-    text="[TODO: Who I am as a developer and collaborator, in a few honest sentences.]"
-  />
+  <RoleList title="Currently working as" roles={roles} />
 
   <TestimonialsSlider items={testimonials} heading="What clients say" />
 </Layout>

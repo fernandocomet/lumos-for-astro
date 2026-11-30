@@ -1,0 +1,54 @@
+---
+/**
+ * A heading plus a list of roles.
+ * Renders a real <ul> so screen readers always get the full list.
+ * If this is later animated as rotating text, keep this <ul> in the DOM
+ * (visually hidden) and mark the animated copy aria-hidden="true".
+ */
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import type { HeadingLevel } from "./types.ts";
+
+type Props = {
+  title: string;
+  roles: string[];
+  headingLevel?: HeadingLevel;
+  id?: string;
+  class?: string;
+};
+
+const { title, roles, headingLevel = "h2", id, class: className } = Astro.props;
+---
+
+{roles.length > 0 && (
+  <Section class:list={["role-list", className]} id={id}>
+    <div class="role-list_layout">
+      <Heading tag={headingLevel} variant="h2">{title}</Heading>
+      <ul class="role-list_items">
+        {roles.map((role) => <li class="role-list_item">{role}</li>)}
+      </ul>
+    </div>
+  </Section>
+)}
+
+<style is:global>
+  @layer components {
+    .role-list_layout {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .role-list_items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .role-list_item {
+      font-family: var(--font-inter-tight, inherit);
+      font-size: var(--text-h4, inherit);
+    }
+  }
+</style>

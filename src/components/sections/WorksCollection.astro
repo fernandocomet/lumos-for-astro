@@ -49,10 +49,10 @@ const cards = items.map((w) => ({
         ))}
       </Slider>
     ) : (
-      <ul class="card-collection_list" role="list">
+      <ul class="card-collection_list works-collection_cards" role="list">
         {cards.map((c) => (
           <li>
-            <MediaCard {...c} headingLevel={itemLevel} sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw" />
+            <MediaCard {...c} headingLevel={itemLevel} sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw" />
           </li>
         ))}
       </ul>
@@ -87,6 +87,12 @@ const cards = items.map((w) => ({
 
 <style is:global>
   @layer components {
+    /* Works cards: 1 column on mobile, 2 on tablet, 3 max on desktop. */
+    .card-collection_list.works-collection_cards {
+      grid-template-columns: minmax(0, 1fr);
+      @media (width >= 48rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      @media (width >= 64rem) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     .works-collection.is-list-variant {
       & .link-collection { width: 100%; align-self: stretch; }
       & .link-collection_item {

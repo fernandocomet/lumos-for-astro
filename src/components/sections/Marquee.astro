@@ -7,11 +7,14 @@ import type { MediaDisplay, MediaImage } from "./types.ts";
 /** A logo. Single-colour white logos turn black in light mode; set chip for multi-colour ones to sit them on a dark chip instead. */
 export type LogoImage = MediaImage & { chip?: boolean };
 
-type Props =
-  | { variant?: "text"; items: string[]; label?: string; direction?: "forwards" | "backwards"; /** Text size. "display" is h1 size or larger. */ size?: "default" | "display" }
-  | ({ variant: "logos"; items: LogoImage[]; label?: string; direction?: "forwards" | "backwards" } & MediaDisplay);
+/** Seconds each item takes to travel. Higher is slower. Defaults to 8. */
+type Speed = { speed?: number };
 
-const { variant = "text", items, label, direction = "forwards" } = Astro.props;
+type Props = Speed & (
+  | { variant?: "text"; items: string[]; label?: string; direction?: "forwards" | "backwards"; /** Text size. "display" is h1 size or larger. */ size?: "default" | "display" }
+  | ({ variant: "logos"; items: LogoImage[]; label?: string; direction?: "forwards" | "backwards" } & MediaDisplay));
+
+const { variant = "text", items, label, direction = "forwards", speed } = Astro.props;
 const size = variant === "text" ? ((Astro.props as { size?: "default" | "display" }).size ?? "default") : "default";
 const { ratio, fit, imageBackground = false } = Astro.props as MediaDisplay;
 const name = label ?? (variant === "logos" ? "Logos" : "Highlights");
@@ -19,7 +22,7 @@ const name = label ?? (variant === "logos" ? "Logos" : "Highlights");
 
 {items.length > 0 && (
   <Section class:list={["marquee-section", `is-${variant}`, size === "display" && "is-display"]}>
-    <LumosMarquee label={name} direction={direction}>
+    <LumosMarquee label={name} direction={direction} speed={speed}>
       {variant === "logos"
         ? (items as LogoImage[]).map((logo) => (
             <SectionMedia class:list={["marquee-section_logo", logo.chip && "is-chip"]} image={logo} ratio={ratio} fit={fit} background={imageBackground} sizes="16rem" />
@@ -31,19 +34,23 @@ const name = label ?? (variant === "logos" ? "Logos" : "Highlights");
 
 <style is:global>
   @layer components {
-    /* Hover pauses too; focus is already handled by Lumos. */
-    .marquee-section .marquee_viewport:hover .marquee_track {
-      animation-play-state: paused;
-    }
     .marquee-section_text {
       font-family: var(--font-inter-tight, inherit);
       font-size: var(--text-h3, inherit);
       white-space: nowrap;
+      /* Lumos trims text to cap/baseline; that clips descenders and accents inside overflow: hidden. */
+      text-box: normal;
+    }
+    /* Consecutive marquees read as one stacked block. */
+    .marquee-section:has(+ .marquee-section) { padding-bottom: 0; }
+    .marquee-section + .marquee-section { padding-top: 0; }
+    .marquee-section.is-text .marquee_track {
+      padding-block: var(--space-2);
     }
     .marquee-section.is-display .marquee-section_text {
       font-size: var(--display);
       font-weight: var(--h1-font-weight);
-      line-height: var(--line-height-small, 1.1);
+      line-height: 1.2;
       letter-spacing: var(--h1-letter-spacing);
     }
     /* Same height for every logo; width follows each logo's own ratio. */

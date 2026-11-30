@@ -1,6 +1,6 @@
 ---
 import Layout from "@/layouts/BaseLayout.astro";
-import HeroMedia from "@/components/sections/HeroMedia.astro";
+import HeroValueProp from "@/components/sections/HeroValueProp.astro";
 import Marquee from "@/components/sections/Marquee.astro";
 import MediaText from "@/components/sections/MediaText.astro";
 import WorksCollection from "@/components/sections/WorksCollection.astro";
@@ -11,16 +11,10 @@ import apollo from "@/assets/images/work/apollo.png";
 import codon65 from "@/assets/images/work/codon65.svg";
 import orangetheory from "@/assets/images/work/orangetheory.svg";
 import outliant from "@/assets/images/work/outliant.svg";
-import type { MediaImage } from "@/components/sections/types.ts";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
-import { worksQuery, workImagesQuery, serviceListQuery, type Work, type SanityImage, type ServiceLink } from "@/lib/queries.ts";
+import { worksQuery, serviceListQuery, type Work, type ServiceLink } from "@/lib/queries.ts";
 
 const works = withSlug(await sanityFetch<Work[]>(worksQuery), "work", (w) => w.name);
-const imageSets = await sanityFetch<{ name?: string | null; images?: SanityImage[] | null }[]>(workImagesQuery);
-const pool: MediaImage[] = imageSets
-  .flatMap((s) => s.images ?? [])
-  .filter((i) => i.asset)
-  .map((image) => ({ kind: "sanity", image }));
 const services = withSlug(await sanityFetch<ServiceLink[]>(serviceListQuery), "service", (s) => s.heroTitle);
 
 // White logos turn black in light mode. Apollo has a grey box baked in, so it sits on a dark chip.
@@ -36,33 +30,30 @@ const logos: LogoImage[] = [
 
 <Layout
   title="Work | Case studies"
-  description="[TODO: A short summary of the projects I've worked on and what I bring to each one.]"
+  description="Selected work by Fernando Comet: enterprise migrations, design systems and custom integrations, built for Core Web Vitals, SEO and accessibility."
 >
-  {/* TODO: replace placeholder image with a dedicated hero image */}
-  <HeroMedia
-    title="[TODO: My work headline]"
-    text="[TODO: A short intro about the work I do and who I do it for.]"
-    image={pool[0]}
+  <HeroValueProp
+    centered
+    tag="Work"
+    title="Selected work"
+    subtitle="Projects where I led the build, from large enterprise migrations to design systems and custom integrations."
   />
 
   <Marquee variant="logos" label="Clients I've worked with" items={logos} />
 
-  {/* TODO: replace placeholder image */}
   <MediaText
-    title="[TODO: About my work]"
-    text="[TODO: How I approach projects and what I care about.]"
-    image={pool[9] ?? pool[1]}
+    centered
+    title="What these projects have in common"
+    text="The same priorities, every time: strong Core Web Vitals, solid SEO and AA accessibility, aiming for AAA where it matters. I combine a clean, maintainable structure with custom code where the platform falls short, whether that's Webflow, Astro or an AI-assisted workflow."
   />
 
   <WorksCollection works={works} variant="cards" />
 
-  {/* TODO: replace placeholder image */}
   <MediaText
-    reverse
-    title="[TODO: More about my work]"
-    text="[TODO: What working with me looks like from start to finish.]"
-    image={pool[10] ?? pool[2]}
+    centered
+    title="More about my work"
+    text="These projects come from long-term partnerships where I helped teams scale their sites. My focus: fast performance, strong SEO and an architecture that holds up as the site grows."
   />
 
-  <ServicesGrid services={services} variant="slider" label="Services" heading="[TODO: Services I offer]" />
+  <ServicesGrid services={services} variant="slider" label="Services" heading="How I can help" />
 </Layout>

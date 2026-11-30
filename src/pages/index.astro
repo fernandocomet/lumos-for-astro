@@ -31,49 +31,49 @@ const about = local(aboutMe, "Fernando in a black wetsuit, arms crossed, looking
 const expertise = [
   {
     title: "Performance & Speed",
-    text: "[TODO: How I build sites that load fast and score high on Core Web Vitals.]",
+    text: "Websites built to load fast and pass Core Web Vitals.",
     image: local(performance, "Looking down a dark blue spiral staircase that winds tightly toward its center"),
   },
   {
     title: "Scalable Architecture & CMS",
-    text: "[TODO: How I structure components and CMS content so sites grow without breaking.]",
+    text: "Enterprise-ready structures that handle thousands of CMS items without slowing down.",
     image: local(cms, "Black-and-white view of a curving building facade covered in rows of identical metal discs"),
   },
   {
     title: "Compliance & Reach: Accessibility & SEO",
-    text: "[TODO: How I make sites usable for everyone and easy for search engines to find.]",
+    text: "I build for accessibility and search visibility from day one.",
     image: local(accessibilitySeo, "Grid of white line icons of diverse people, including a wheelchair user, a person with a cane and guide dog, and a parent with a baby"),
   },
   {
     title: "Advanced UX & Animation",
-    text: "[TODO: How I use interaction and motion to guide visitors without getting in the way.]",
+    text: "Custom GSAP/JS animations that guide visitors, not distract them.",
     image: local(uxAnimation, "Person with a backpack standing still on a platform as a subway train rushes past in a motion blur"),
   },
   {
     title: "AI Builder Expertise",
-    text: "[TODO: How I use AI builders and tools to ship faster without losing quality.]",
+    text: "Migrations, automations and agent workflows with Claude, Codex and MCP.",
     image: local(aiBuilder, "Top-down view of feet in sneakers beside a large white arrow painted on a blue circle on the floor"),
   },
 ];
 ---
 
 <Layout
-  title="Fernando Comet | Webflow & Front-end Developer"
-  description="[TODO: A one-sentence summary of who I am, what I build and who I build it for.]"
+  title="Fernando Comet | Design Engineer"
+  description="Fernando Comet, freelance Design Engineer. I help agencies and startups ship fast, accessible sites, from Webflow to Astro, with AI in the workflow."
 >
   <HeroValueProp
     headingLevel="h1"
-    tag="[TODO: My role in a few words]"
-    title="[TODO: My value proposition headline]"
-    subtitle="[TODO: Who I help and the result they get from working with me.]"
+    tag="Freelance Design Engineer"
+    title="I am Fernando Comet, your AI-powered Design Engineer."
+    subtitle="I help agencies and startups ship fast, accessible sites, from Webflow to Astro, with AI in the workflow from day one."
     image={heroImage}
   />
 
-  <ServicesGrid services={services} variant="slider" label="Services" />
+  <ServicesGrid services={services} variant="slider" label="Services" heading="What I build" />
 
   <MediaText
     title="About me"
-    text="[TODO: A short intro about my background, how I work and what I care about.]"
+    text="Stop worrying about code maintenance and performance. I help you from the first scope to launch, turning complex designs into fast, scalable websites, with AI built into the workflow."
     image={about}
   />
 
@@ -90,18 +90,14 @@ const expertise = [
     size="display"
     label="What I do"
     items={[
-      "[TODO: Webflow builds]",
-      "[TODO: Fast Astro sites]",
-      "[TODO: Accessible by default]",
-      "[TODO: SEO-ready structure]",
-      "[TODO: Scalable CMS]",
-      "[TODO: Thoughtful animation]",
-      "[TODO: AI-assisted workflows]",
+      "Design-led",
+      "Engineering-driven",
+      "Ideas into high-performing products",
     ]}
   />
 
   <CTA
-    title="Let's talk on LinkedIn"
-    text="[TODO: A short invitation to reach out about a project or collaboration.]"
+    title="Have a project in mind?"
+    text="Whether it's a new site, a migration or an AI-powered workflow, send me a message and let's see how I can help."
   />
 </Layout>
