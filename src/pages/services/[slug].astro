@@ -30,6 +30,7 @@ const description = trimDescription(service.heroContent);
 <Layout
   title={`${title} | Service`}
   description={description}
+  preconnectSanity={!!service.heroImage?.asset}
   extraSchema={[serviceSchema(title, `/services/${service.slug}/`, description)]}
 >
   <HeroMedia

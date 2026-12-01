@@ -2,7 +2,7 @@
 import Section from "@/components/wrapper/Section.astro";
 
 interface Props {
-  /** Self-hosted mp4 in public/. */
+  /** Self-hosted video in public/, without extension: `<name>.webm` (AV1) and `<name>.mp4` (H.264) must both exist. */
   src?: string;
   /** Poster frame shown before play and with reduced motion. */
   poster?: string;
@@ -19,7 +19,7 @@ interface Props {
 }
 
 const {
-  src = "/videos/comet-2-720.mp4",
+  src = "/videos/comet-2-720",
   poster = "/videos/comet-2-720-poster.jpg",
   width = 720,
   height = 720,
@@ -40,20 +40,24 @@ const wrapProps = bare ? {} : { class: "video-section" };
     data-scroll-scale={scrollScale ? "" : undefined}
     data-reveal={reveal ? "load" : undefined}
   >
+    {/* Sources carry data-src only: the script attaches them about one screen before the video is visible. */}
     <video
       class="video-deco_media"
-      src={src}
       poster={poster}
       width={width}
       height={height}
       muted
       loop
       playsinline
-      preload="metadata"
+      preload="none"
       aria-hidden="true"
       tabindex="-1"
       disablepictureinpicture
-    ></video>
+      data-lazy-video
+    >
+      <source data-src={`${src}.webm`} type='video/webm; codecs="av01.0.05M.08"' />
+      <source data-src={`${src}.mp4`} type="video/mp4" />
+    </video>
   </div>
 </Wrap>
 
@@ -65,13 +69,30 @@ const wrapProps = bare ? {} : { class: "video-section" };
 
   gsap.registerPlugin(ScrollTrigger);
 
+  // Attach the sources when the video comes within about one screen of view.
+  const attach = (video: HTMLVideoElement) => {
+    if (video.dataset.attached) return;
+    video.dataset.attached = "";
+    video.querySelectorAll<HTMLSourceElement>("source[data-src]").forEach((s) => { s.src = s.dataset.src!; });
+    video.preload = "auto";
+    video.load();
+  };
+  const near = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      near.unobserve(e.target);
+      attach(e.target as HTMLVideoElement);
+    }
+  }, { rootMargin: "100% 0px" });
+
   // Play only while on screen; never autoplay with reduced motion.
   for (const wrap of document.querySelectorAll<HTMLElement>("[data-video-deco]")) {
-    const video = wrap.querySelector("video");
+    const video = wrap.querySelector<HTMLVideoElement>("video[data-lazy-video]");
     if (!video) continue;
+    near.observe(video);
     let onScreen = false;
     const update = () => {
-      if (onScreen && motionAllowed()) video.play().catch(() => {});
+      if (onScreen && motionAllowed()) { attach(video); video.play().catch(() => {}); }
       else {
         video.pause();
         // Reduced motion: back to the poster frame.

@@ -67,7 +67,7 @@ const jsonLd = schemaItems.map((item) =>
     var dark = saved
       ? saved === "dark"
       : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.classList.add(dark ? "theme-dark" : "theme-light");
+    document.documentElement.classList.add(dark ? "theme-dark" : "theme-light", "js");
     // Motion (same rule as src/scripts/motion.ts): the "Reduce motion" switch wins, else the system setting.
     // motion-ok lets reveal start states hide content before paint; motion-reduced keeps everything static.
     var rm = null;
@@ -81,12 +81,16 @@ const jsonLd = schemaItems.map((item) =>
 <style is:inline>
   .motion-ok [data-reveal]:not([data-reveal-done]) { opacity: 0; transform: translateY(24px); animation: reveal-fallback 0.4s 3s forwards; }
   .motion-ok [data-reveal][data-reveal-subtle]:not([data-reveal-done]) { opacity: 0.9; transform: translateY(12px); }
-  .motion-ok [data-reveal][data-reveal-rise]:not([data-reveal-done]) { opacity: 1; transform: translateY(100vh); }
+  .motion-ok [data-reveal][data-reveal-rise]:not([data-reveal-done]) { opacity: 1; transform: translateY(55%); }
+  /* Same value as RISE_SHARE in reveal.ts: the top of a hero image is painted from the first frame. */
+  .motion-ok [data-scroll-scale] { transform: translateZ(0) scale(0.67); }
   .motion-ok [data-reveal][data-reveal-armed] { animation: none; }
   @keyframes reveal-fallback { to { opacity: 1; transform: none; } }
 </style>
 <Font cssVariable="--font-inter-tight" preload />
-<Font cssVariable="--font-figtree" preload />
+{/* Only the headline font is preloaded; body text (Figtree) swaps in with metric-matched fallbacks. */}
+<Font cssVariable="--font-figtree" />
+{Astro.props.preconnectSanity && <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />}
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />

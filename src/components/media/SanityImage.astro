@@ -32,7 +32,7 @@ if (asset && image) {
   const max = width ?? 1600;
   const widths = [480, 800, 1200, 1600].filter((w) => w <= max);
   if (!widths.length) widths.push(max);
-  const build = (w: number) => urlFor(image).width(w).fit("max").auto("format").url();
+  const build = (w: number) => urlFor(image).width(w).fit("max").quality(75).auto("format").url();
   src = build(widths[widths.length - 1]);
   srcset = widths.map((w) => `${build(w)} ${w}w`).join(", ");
   // Hotspot: keep the focal point in view whenever CSS crops the image.

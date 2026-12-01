@@ -41,7 +41,8 @@ type Props = Base &
     | {
         /** Responsive image mode. */
         variant?: "full-width";
-        sizes?: never;
+        /** Displayed width when it isn't the full viewport (e.g. a half-width column). Defaults to 100vw. */
+        sizes?: string;
       }
     | {
         variant: "constrained";
@@ -181,7 +182,7 @@ const srcset =
             ...(widthLimit !== undefined
               ? { widths: withinLimit(BREAKPOINTS) }
               : {}),
-            ...(loading === "lazy" ? { sizes: "auto" } : {}),
+            ...(loading === "lazy" ? { sizes: sizes ? `auto, ${sizes}` : "auto" } : sizes ? { sizes } : {}),
           }
         : {
             sizes: sizes ?? defaultSizes,

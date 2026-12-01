@@ -31,11 +31,14 @@ export default defineConfig({
       name: "Inter Tight",
       cssVariable: "--font-inter-tight",
       provider: fontProviders.local(),
-      fallbacks: ["system-ui", "sans-serif"],
+      // Arial first: Astro generates a metric-matched (size-adjust / ascent / descent) fallback from it,
+      // so the swap to the web font doesn't change line heights.
+      fallbacks: ["Arial", "sans-serif"],
       options: {
         variants: [
           {
-            weight: "100 900",
+            // Subset (Latin + Latin-1) and trimmed to the weights in use: see assets-src/fonts/subset.mjs.
+            weight: "600 700",
             style: "normal",
             src: ["./src/assets/fonts/inter-tight-variable.woff2"],
           },
@@ -46,11 +49,11 @@ export default defineConfig({
       name: "Figtree",
       cssVariable: "--font-figtree",
       provider: fontProviders.local(),
-      fallbacks: ["system-ui", "sans-serif"],
+      fallbacks: ["Arial", "sans-serif"],
       options: {
         variants: [
           {
-            weight: "300 900",
+            weight: "400 700",
             style: "normal",
             src: ["./src/assets/fonts/figtree-variable.woff2"],
           },

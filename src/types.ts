@@ -6,6 +6,8 @@ export interface SeoProps {
   description?: string;
   /** Social image. Defaults to `/opengraph.jpg`. */
   image?: string;
+  /** Preconnect to cdn.sanity.io: set on pages whose above-the-fold image comes from Sanity. */
+  preconnectSanity?: boolean;
   /** Open Graph type. */
   type?: "website" | "article";
   /** Override `NOINDEX_ROUTES` for this page's robots tag. */

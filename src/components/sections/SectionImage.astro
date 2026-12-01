@@ -12,7 +12,11 @@ interface Props {
   class?: string;
 }
 
-const { image, priority = false, sizes = "100vw", class: className } = Astro.props;
+// Default: a half-width column on desktop (the most common section layout). Full-width layouts pass "100vw".
+const { image, priority = false, sizes = "(min-width: 64rem) 50vw, 100vw", class: className } = Astro.props;
+if (import.meta.env.DEV && image && Astro.props.sizes === undefined) {
+  console.warn("[SectionImage] no `sizes` passed; assuming a half-width column. Pass the layout's real width.");
+}
 
 // Every image must reserve its space before loading (no layout shift).
 if (import.meta.env.DEV && image) {
@@ -32,6 +36,7 @@ if (import.meta.env.DEV && image) {
       alt={image.alt}
       width={image.width}
       height={image.height}
+      sizes={sizes}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       class={className}

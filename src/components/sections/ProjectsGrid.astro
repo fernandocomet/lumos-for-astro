@@ -125,7 +125,12 @@ const formatDate = (d: string) =>
         if (!root) return;
         try {
           var saved = localStorage.getItem("projects-view");
-          if (saved === "grid" || saved === "list") root.setAttribute("data-view", saved);
+          if (saved === "grid" || saved === "list") {
+            root.setAttribute("data-view", saved);
+            root.querySelectorAll("[data-view-option]").forEach(function (b) {
+              b.setAttribute("aria-pressed", String(b.getAttribute("data-view-option") === saved));
+            });
+          }
         } catch (e) {}
       })();
     </script>
@@ -204,6 +209,8 @@ const formatDate = (d: string) =>
       padding: 0;
       border: 0;
       &[hidden] { display: none; }
+      /* JS on (class set in BaseHead before paint): shown from the first frame, so nothing below jumps. */
+      .js &[hidden] { display: flex; }
       legend { margin-bottom: var(--space-3); font-weight: 600; }
     }
     .projects-grid_option, .projects-grid_view {
@@ -235,6 +242,7 @@ const formatDate = (d: string) =>
       display: inline-flex;
       gap: var(--space-1);
       &[hidden] { display: none; }
+      .js &[hidden] { display: inline-flex; }
     }
     .projects-grid_view {
       &[aria-pressed="true"] { background-color: var(--text); color: var(--background); border-color: var(--text); }

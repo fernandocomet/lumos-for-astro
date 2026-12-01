@@ -21,11 +21,17 @@ import { whenMotion, isResuming, isOnOrAboveScreen } from "./motion.ts";
 const STAGGER = 0.08;
 let dispose: (() => void) | null = null;
 
-/** Distance that puts the element's top at its clipping container's bottom (fully below, hidden). */
+/** Share of the image left below the fold at the start. Matches the CSS start state in BaseHead,
+ *  so the top of a hero image is painted from the first frame (an early LCP). */
+const RISE_SHARE = 0.55;
+
+/** Start offset for a rise: RISE_SHARE of the element's height, capped at its clipping container's bottom. */
 function riseDistance(el: HTMLElement) {
   const clip = el.closest<HTMLElement>("[data-reveal-clip]") ?? el.parentElement!;
   el.style.transform = "none"; // measure the final position, not the CSS start state
-  return Math.max(0, clip.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 1);
+  const r = el.getBoundingClientRect();
+  const full = Math.max(0, clip.getBoundingClientRect().bottom - r.top + 1);
+  return Math.min(full, r.height * RISE_SHARE);
 }
 
 function from(el: HTMLElement) {
@@ -40,7 +46,6 @@ function decoded(el: HTMLElement) {
   const vids = [...el.querySelectorAll("video")].map((v) => v.readyState >= 2 ? Promise.resolve() : new Promise<void>((r) => {
     v.addEventListener("loadeddata", () => r(), { once: true });
     v.addEventListener("error", () => r(), { once: true });
-    if (v.preload === "none" || v.preload === "metadata") { v.preload = "auto"; v.load(); }
   }));
   const all = Promise.all([...imgs.map((img) => { img.loading = "eager"; return img.decode().catch(() => {}); }), ...vids]);
   return Promise.race([all, new Promise((r) => setTimeout(r, 4000))]);
@@ -63,7 +68,7 @@ function animate(el: HTMLElement, delay: number) {
   const rise = el.hasAttribute("data-reveal-rise");
   gsap.to(el, {
     opacity: 1, y: 0, delay,
-    duration: rise ? 0.8 : subtle ? 0.4 : 0.6,
+    duration: rise ? 0.5 : subtle ? 0.4 : 0.6,
     ease: rise ? "power3.out" : "power2.out",
     onComplete() {
       el.dataset.revealDone = "true";
@@ -85,9 +90,16 @@ function setup(root: ParentNode) {
     reveal(el, parseFloat(el.dataset.revealDelay ?? "0") || 0);
   }
 
+  // Hero image rises: start at load alongside the text scramble, without waiting for decode
+  // (the image is fetchpriority=high and already partly painted, see RISE_SHARE).
+  for (const el of els.filter((e) => e.dataset.reveal === "after-scramble" && e.hasAttribute("data-reveal-rise"))) {
+    el.dataset.revealPending = "true";
+    animate(el, 0);
+  }
+
   // After the on-load text scrambles finish (scramble.ts signals it).
   let fallback = 0;
-  const afterScramble = els.filter((e) => e.dataset.reveal === "after-scramble");
+  const afterScramble = els.filter((e) => e.dataset.reveal === "after-scramble" && !e.hasAttribute("data-reveal-rise"));
   const onScrambleDone = () => afterScramble.forEach((el) => reveal(el));
   if (afterScramble.length) {
     if (document.documentElement.dataset.scrambleLoadDone !== undefined) onScrambleDone();
