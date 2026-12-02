@@ -2,6 +2,7 @@
 import { Font } from "astro:assets";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, OG_IMAGE } from "@/consts.ts";
 import { isNoindexRoute } from "@/utils/seo.ts";
+import { personRef, websiteRef } from "@/utils/schema.ts";
 import type { SeoProps } from "@/types.ts";
 
 type Props = SeoProps;
@@ -32,12 +33,8 @@ const defaultSchema = {
   name: title ?? SITE_NAME,
   description,
   url: canonical.href,
-  isPartOf: {
-    "@type": "WebSite",
-    name: SITE_NAME,
-    url: new URL("/", Astro.site ?? SITE_URL).href,
-  },
-  ...(isArticle && { headline: title ?? SITE_NAME, image: socialImage.href }),
+  isPartOf: websiteRef,
+  ...(isArticle && { headline: title ?? SITE_NAME, image: socialImage.href, author: personRef }),
 };
 const schemaItems: Record<string, unknown>[] =
   schema === false || isNoindex

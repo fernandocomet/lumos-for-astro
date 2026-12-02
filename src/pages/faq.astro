@@ -8,11 +8,13 @@ import RoleList from "@/components/sections/RoleList.astro";
 import TestimonialsSlider from "@/components/sections/TestimonialsSlider.astro";
 import type { MediaImage } from "@/components/sections/types.ts";
 import { sanityFetch } from "@/lib/sanity.ts";
+import { faqPage } from "@/utils/schema.ts";
 import { faqsQuery, testimonialsQuery, type Faq, type Testimonial } from "@/lib/queries.ts";
 
 import runnerCrop from "@/assets/images/faq/runner-crop.jpg";
 
 const faqs = await sanityFetch<Faq[]>(faqsQuery);
+const faqSchema = faqPage(faqs);
 const testimonials = await sanityFetch<Testimonial[]>(testimonialsQuery);
 
 const aboutImage: MediaImage = {
@@ -43,6 +45,7 @@ const roles = [
 <Layout
   title="FAQ | Fernando Comet"
   description="How I work as a Design Engineer: my performance standards, how I handle QA and how projects run from scope to launch. Anything else? Ask me on LinkedIn."
+  extraSchema={faqSchema.mainEntity.length > 0 ? [faqSchema] : []}
 >
   <HeroValueProp
     headingLevel="h1"

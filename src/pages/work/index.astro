@@ -12,6 +12,7 @@ import codon65 from "@/assets/images/work/codon65.svg";
 import orangetheory from "@/assets/images/work/orangetheory.svg";
 import outliant from "@/assets/images/work/outliant.svg";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
+import { itemList, workItems } from "@/utils/schema.ts";
 import { worksQuery, serviceListQuery, type Work, type ServiceLink } from "@/lib/queries.ts";
 
 const works = withSlug(await sanityFetch<Work[]>(worksQuery), "work", (w) => w.name);
@@ -31,6 +32,8 @@ const logos: LogoImage[] = [
 <Layout
   title="Work"
   description="Selected work by Fernando Comet: enterprise migrations, design systems and custom integrations, built for Core Web Vitals, SEO and accessibility."
+  schemaType="CollectionPage"
+  schema={{ mainEntity: itemList(workItems(works)) }}
 >
   <HeroValueProp
     centered

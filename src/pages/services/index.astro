@@ -5,6 +5,7 @@ import MediaText from "@/components/sections/MediaText.astro";
 import ServicesGrid from "@/components/sections/ServicesGrid.astro";
 import WorksCollection from "@/components/sections/WorksCollection.astro";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
+import { itemList, serviceItems } from "@/utils/schema.ts";
 import { serviceListQuery, worksQuery, type ServiceLink, type Work } from "@/lib/queries.ts";
 
 const services = withSlug(
@@ -18,6 +19,8 @@ const works = withSlug(await sanityFetch<Work[]>(worksQuery), "work", (w) => w.n
 <Layout
   title="Services"
   description="I plan, build and maintain fast, accessible websites that are easy to grow, from the first scope to launch and beyond, for teams of every size."
+  schemaType="CollectionPage"
+  schema={{ mainEntity: itemList(serviceItems(services)) }}
 >
   <HeroValueProp
     tag="Services"

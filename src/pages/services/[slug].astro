@@ -6,7 +6,7 @@ import ServicesGrid from "@/components/sections/ServicesGrid.astro";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
 import { servicesQuery, type Service } from "@/lib/queries.ts";
 import { trimDescription } from "@/utils/seo.ts";
-import { service as serviceSchema } from "@/utils/schema.ts";
+import { breadcrumbs, service as serviceSchema } from "@/utils/schema.ts";
 
 export async function getStaticPaths() {
   const services = withSlug(
@@ -31,7 +31,10 @@ const description = trimDescription(service.heroContent);
   title={`${title} | Service`}
   description={description}
   preconnectSanity={!!service.heroImage?.asset}
-  extraSchema={[serviceSchema(title, `/services/${service.slug}/`, description)]}
+  extraSchema={[
+    serviceSchema(title, `/services/${service.slug}/`, description),
+    breadcrumbs([["Services", "/services/"], [title, `/services/${service.slug}/`]]),
+  ]}
 >
   <HeroMedia
     tag={service.heroTag}

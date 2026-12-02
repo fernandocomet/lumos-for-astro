@@ -4,6 +4,7 @@ import HeroValueProp from "@/components/sections/HeroValueProp.astro";
 import ProjectsGrid from "@/components/sections/ProjectsGrid.astro";
 import { sanityFetch } from "@/lib/sanity.ts";
 import { vibecodingQuery, type Vibecoding } from "@/lib/queries.ts";
+import { itemList, vibecodingItems } from "@/utils/schema.ts";
 
 const entries = await sanityFetch<Vibecoding[]>(vibecodingQuery);
 ---
@@ -11,6 +12,8 @@ const entries = await sanityFetch<Vibecoding[]>(vibecodingQuery);
 <Layout
   title="Vibecoding"
   description="A running log of my vibe coding experiments and writing: the apps, tools and ideas I build with AI, from first prototype to shipped project."
+  schemaType="CollectionPage"
+  schema={{ mainEntity: itemList(vibecodingItems(entries)) }}
 >
   <HeroValueProp
     tag="Vibecoding"
