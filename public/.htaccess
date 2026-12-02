@@ -1,0 +1,11 @@
+# fernandocomet.com — Apache (CDmon) config.
+# This file is the single place for all old-URL redirects (301s from the
+# previous site) and the ErrorDocument 404. Both are to be completed at launch.
+#
+# TODO at launch: ErrorDocument 404 /404.html
+# TODO at launch: remaining old-URL redirects (see src/assets/old-sitemap.xml)
+
+RewriteEngine On
+
+# Old URLs -> new URLs (301)
+RewriteRule ^cookie-policy\.html$ /cookie-policy/ [R=301,L]

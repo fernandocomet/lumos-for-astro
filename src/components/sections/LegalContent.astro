@@ -1,0 +1,83 @@
+---
+/**
+ * Plain, readable long-form text for legal pages: an H1, an optional
+ * "last updated" line, and rich text (headings, lists, tables) in the slot.
+ * No scramble or reveal animations by design.
+ */
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import RichText from "@/components/typography/RichText.astro";
+
+interface Props {
+  title: string;
+  /** Shown under the title, e.g. "Last updated: December 2026". */
+  updated?: string | null;
+}
+
+const { title, updated } = Astro.props;
+---
+
+<Section class="legal-content">
+  <div class="legal-content_inner">
+    <Heading tag="h1" variant="h2">{title}</Heading>
+    {updated && <p class="legal-content_updated text-style-small">{updated}</p>}
+    <RichText class="legal-content_body" maxWidth={70}>
+      <slot />
+    </RichText>
+  </div>
+</Section>
+
+<style is:global>
+  @layer components {
+    .legal-content_inner {
+      width: 100%;
+      min-width: 0;
+      max-width: 70ch;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .legal-content_updated {
+      margin: 0;
+      color: var(--text-2);
+    }
+    .legal-content_body {
+      max-width: var(--_mw, none);
+      min-width: 0;
+      & h2 {
+        font-size: var(--text-h4, 1.5rem);
+        margin-top: var(--space-8, 3rem);
+      }
+      & a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      & .legal-content_table {
+        overflow-x: auto;
+        margin-block: var(--space-4);
+      }
+      & table {
+        width: 100%;
+        min-width: 26rem;
+        border-collapse: collapse;
+        font-size: var(--text-small);
+        margin: 0;
+      }
+      & :is(th, td) {
+        text-align: left;
+        vertical-align: top;
+        padding: var(--space-2) var(--space-3, 0.75rem);
+        border-bottom: var(--border-width) solid var(--border);
+      }
+      & th {
+        font-weight: var(--primary-medium);
+      }
+      & code {
+        font-family: ui-monospace, monospace;
+        font-size: 0.95em;
+        white-space: nowrap;
+      }
+    }
+  }
+</style>

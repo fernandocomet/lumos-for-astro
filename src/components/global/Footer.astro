@@ -38,6 +38,12 @@ const path = Astro.url.pathname.replace(/\/+$/, "");
         <p class="footer_copyright text-style-small">
           &copy; <span id="year">{new Date().getFullYear()}</span>&#160;
           {SITE_NAME}
+          <span class="footer_legal_sep" aria-hidden="true">·</span>
+          <a
+            class="footer_legal"
+            href="/cookie-policy/"
+            aria-current={path === "/cookie-policy" ? "page" : undefined}
+          >Legal &amp; cookies</a>
         </p>
       <div class="footer_social">
         <ul class="footer_social_list" aria-label="Social media">
@@ -194,6 +200,25 @@ const path = Astro.url.pathname.replace(/\/+$/, "");
     .footer_copyright {
       margin: 0;
       color: var(--text-2);
+    }
+
+    .footer_legal_sep {
+      margin-inline: 0.5em;
+    }
+
+    .footer_legal {
+      display: inline-block;
+      padding-block: 0.25rem;
+      color: var(--text-2);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+      text-decoration-thickness: var(--border-width);
+      transition: color var(--hover-duration) var(--hover-ease);
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text);
+        }
+      }
     }
   }
 </style>

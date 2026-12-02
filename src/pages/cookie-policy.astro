@@ -1,0 +1,46 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import LegalContent from "@/components/sections/LegalContent.astro";
+
+const linkedin = "https://www.linkedin.com/in/fernandocomet/";
+---
+
+<Layout
+  title="Legal notice, privacy and cookies | Fernando Comet"
+  description="Legal notice, privacy and cookie policy for fernandocomet.com: who runs the site, what data it keeps and the preferences it stores in your browser."
+>
+  <LegalContent title="Legal notice, privacy and cookies" updated="Last updated: December 2026">
+    <h2>Legal notice</h2>
+    <p>This website, www.fernandocomet.com, belongs to:</p>
+    <ul>
+      <li>Name: Fernando Comet</li>
+      <li>Activity: freelance design and web development services</li>
+      <li>Contact: <a href={linkedin} target="_blank" rel="noopener noreferrer">via LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li>
+    </ul>
+
+    <h2>Privacy</h2>
+    <p>This website does not collect personal data. There are no contact forms, no newsletters and no analytics or tracking tools.</p>
+    <p>If you contact me through LinkedIn, that conversation is governed by LinkedIn's own privacy policy.</p>
+    <p>Like any website, the hosting provider (CDmon, Spain) keeps standard technical server logs (such as IP address and date of access) for security and maintenance.</p>
+    <p>Under the GDPR you can ask me about, correct or delete any personal data I hold about you by writing to me <a href={linkedin} target="_blank" rel="noopener noreferrer">via LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+
+    <h2>Cookies</h2>
+    <p>This website does not use cookies for analytics, advertising or tracking, and no third-party cookies are set.</p>
+    <p>It only stores a few preferences in your own browser (localStorage), so the site remembers choices you make yourself. They are never sent to me or to anyone else:</p>
+    <div class="legal-content_table" role="region" aria-label="Preferences stored in your browser" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">Name</th><th scope="col">What it stores</th><th scope="col">Duration</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>theme</code></td><td>Light or dark mode</td><td>Until you clear your browser data</td></tr>
+          <tr><td><code>reduce-motion</code></td><td>Reduce motion on or off</td><td>Until you clear your browser data</td></tr>
+          <tr><td><code>projects-view</code></td><td>Grid or list view on the Vibecoding page</td><td>Until you clear your browser data</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Because they are only used to remember settings you choose, they don't require consent.</p>
+    <p>You can delete them at any time from your browser's settings, in the section for cookies and site data.</p>
+    <p>If this changes in the future (for example, if I add analytics), I'll update this page and ask for your consent before setting any non-essential cookies.</p>
+  </LegalContent>
+</Layout>
