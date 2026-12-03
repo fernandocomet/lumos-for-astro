@@ -1,0 +1,40 @@
+---
+import { range, resolve } from "@/utils/tokens.ts";
+
+interface Props {
+  /** Type style key: display, h1…h6, large, main, small. */
+  style: string;
+  /** Sample text. */
+  sample?: string;
+}
+
+const { style, sample = "Websites that feel as good as they look" } = Astro.props;
+const base = ["large", "main", "small"].includes(style) ? `--text-${style}` : `--${style}`;
+const [min, max] = range(base);
+const fontVar = resolve(`${base}-font-family`)?.match(/var\(--font-([\w-]+)/)?.[1] ?? "";
+const fontName = fontVar.split("-").map((w) => w[0]?.toUpperCase() + w.slice(1)).join(" ");
+const weight = resolve(`${base}-font-weight`);
+const lineHeight = resolve(`${base}-line-height`);
+const letterSpacing = resolve(`${base}-letter-spacing`);
+---
+
+<div class="type_wrap">
+  <div class="type_meta text-style-small">
+    <code class="type_token">{base}</code>
+    <span>{fontName} · {weight}</span>
+    <span>{min === max ? `${min}px` : `${min}px mobile → ${max}px desktop`}</span>
+    <span>Line height {lineHeight} · tracking {letterSpacing}</span>
+  </div>
+  <p class={`type_sample text-style-${style}`}>{sample}</p>
+</div>
+
+<style>
+  .type_wrap {
+    display: grid; gap: var(--space-3); padding-block: var(--space-5);
+    border-top: var(--border-width) solid var(--border);
+    @media (width >= 48rem) { grid-template-columns: 16rem 1fr; align-items: center; }
+  }
+  .type_meta { display: flex; flex-direction: column; color: var(--text-2); }
+  .type_token { color: var(--text); }
+  .type_sample { margin: 0 !important; overflow-wrap: anywhere; }
+</style>

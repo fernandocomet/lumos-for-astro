@@ -1,10 +1,17 @@
+---
+import { uid } from "@/utils/unique-id.ts";
+
+// Unique per instance so the nav copy and any other copy (e.g. /style-guide/) never share an id.
+const tipId = uid("motion-toggle-tip");
+---
+
 <button
   class="motion_toggle"
   type="button"
   role="switch"
   aria-checked="false"
   aria-label="Reduce motion"
-  aria-describedby="motion-toggle-tip"
+  aria-describedby={tipId}
 >
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <!-- Motion lines + dot; a slash appears when reduce motion is on. -->
@@ -12,7 +19,7 @@
     <path d="M3 8h5M2 12h5M3 16h5" />
     <path class="motion_toggle_slash" d="M4 20 20 4" />
   </svg>
-  <span class="motion_toggle_tip" id="motion-toggle-tip" role="tooltip">Reduce motion: off</span>
+  <span class="motion_toggle_tip" id={tipId} role="tooltip">Reduce motion: off</span>
 </button>
 
 <script>

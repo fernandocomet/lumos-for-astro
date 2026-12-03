@@ -15,4 +15,4 @@ export const OG_IMAGE = {
   alt: "Fernando Comet, Design Engineer",
 };
 /** Routes excluded from search and the sitemap. Surrounding slashes are ignored. */
-export const NOINDEX_ROUTES: string[] = ["/404", "/components", "/example-components"];
+export const NOINDEX_ROUTES: string[] = ["/404", "/components", "/example-components", "/style-guide"];

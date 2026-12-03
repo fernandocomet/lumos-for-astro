@@ -1,0 +1,44 @@
+---
+import { contrast, resolve } from "@/utils/tokens.ts";
+
+interface Props {
+  /** Foreground token. */
+  fg: string;
+  /** Background token. */
+  bg: string;
+  /** Theme to compute and render in. */
+  mode: "light" | "dark";
+  /** Large or bold UI text only needs 3:1. */
+  large?: boolean;
+}
+
+const { fg, bg, mode, large = false } = Astro.props;
+const ratio = contrast(resolve(fg, mode), resolve(bg, mode));
+const need = large ? 3 : 4.5;
+const pass = ratio !== undefined && ratio >= need;
+---
+
+<div class:list={["contrast_wrap", `theme-${mode}`]} style={`background: var(${bg}); color: var(${fg})`}>
+  <span class="contrast_sample" aria-hidden="true">Aa</span>
+  <span class="contrast_meta text-style-small">
+    <span><code>{fg}</code> on <code>{bg}</code></span>
+    <span>{ratio ?? "n/a"}:1 · needs {need}:1 ({large ? "large text" : "body text"})</span>
+  </span>
+  <span class:list={["contrast_badge", !pass && "is-fail"]}>{pass ? "AA pass" : "AA fail"}</span>
+</div>
+
+<style>
+  .contrast_wrap {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-3); border-radius: var(--radius-main);
+    border: var(--border-width) solid var(--border);
+  }
+  .contrast_sample { font-family: var(--h1-font-family); font-weight: 700; font-size: 2rem; line-height: 1; }
+  .contrast_meta { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .contrast_badge {
+    font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: var(--radius-round);
+    background: currentcolor; white-space: nowrap;
+  }
+  .contrast_badge { background: transparent; outline: var(--border-width) solid currentcolor; }
+  .contrast_badge.is-fail { outline-style: dashed; }
+</style>

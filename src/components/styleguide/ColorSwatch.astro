@@ -1,0 +1,68 @@
+---
+import { raw, resolve, roleOf } from "@/utils/tokens.ts";
+
+interface Props {
+  /** Token name, e.g. `--text`. */
+  token: string;
+  /** Show light and dark side by side (theme tokens). */
+  themed?: boolean;
+}
+
+const { token, themed = false } = Astro.props;
+const role = roleOf(token);
+const modes = themed ? (["light", "dark"] as const) : (["light"] as const);
+---
+
+{!themed ? (
+<div class="swatch_wrap is-compact">
+  <span class="swatch_chip" style={`background: var(${token})`} />
+  <code class="swatch_name">{token}</code>
+  <span class="swatch_hex text-style-small">{resolve(token)}</span>
+</div>
+) : (
+<div class="swatch_wrap">
+  <div class="swatch_head">
+    <code class="swatch_name">{token}</code>
+    {themed && <span class="swatch_role">{role}</span>}
+  </div>
+  <div class="swatch_modes">
+    {modes.map((mode) => (
+      <div class:list={["swatch_mode", themed && `theme-${mode}`]}>
+        <span class="swatch_chip" style={`background: var(${token})`} />
+        <span class="swatch_meta text-style-small">
+          {themed && <span class="swatch_label">{mode}</span>}
+          <span class="swatch_hex">{resolve(token, mode)}</span>
+          {raw(token, mode)?.startsWith("var(") && <span class="swatch_ref">{raw(token, mode)}</span>}
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
+)}
+
+<style>
+  .swatch_wrap { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  /* Compact brand swatch: color block on top, token name and hex underneath. */
+  .swatch_wrap.is-compact { gap: var(--space-1); }
+  .is-compact .swatch_chip { height: 4.5rem; margin-bottom: var(--space-1); }
+  .swatch_head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .swatch_name { font-size: var(--text-small); overflow-wrap: anywhere; }
+  .swatch_role {
+    font-size: 0.75rem; line-height: 1; padding: 0.25rem 0.5rem;
+    border: var(--border-width) solid var(--border); border-radius: var(--radius-round);
+    color: var(--text-2);
+  }
+  .swatch_modes {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    border: var(--border-width) solid var(--border); border-radius: var(--radius-main); overflow: hidden;
+  }
+  .swatch_mode { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); }
+  .swatch_chip {
+    display: block; height: 3.5rem; border-radius: var(--radius-small);
+    box-shadow: inset 0 0 0 var(--border-width) color-mix(in lab, currentcolor 20%, transparent);
+  }
+  .swatch_meta { display: flex; flex-direction: column; }
+  .swatch_label { color: var(--text-2); text-transform: capitalize; }
+  .swatch_hex { font-family: ui-monospace, monospace; }
+  .swatch_ref { color: var(--text-2); font-family: ui-monospace, monospace; font-size: 0.75rem; overflow-wrap: anywhere; }
+</style>

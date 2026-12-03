@@ -1,0 +1,28 @@
+---
+import { range } from "@/utils/tokens.ts";
+
+interface Props {
+  /** Spacing token, e.g. `--space-4`. */
+  token: string;
+}
+
+const { token } = Astro.props;
+const [min, max] = range(token);
+---
+
+<div class="space_wrap">
+  <code class="space_name text-style-small">{token}</code>
+  <span class="space_bar" style={`inline-size: var(${token})`} />
+  <span class="space_value text-style-small">{min === max ? `${min}px` : `${min}px → ${max}px`}</span>
+</div>
+
+<style>
+  .space_wrap {
+    display: grid; grid-template-columns: minmax(7rem, 14rem) 1fr; gap: var(--space-1) var(--space-3);
+    align-items: center; padding-block: var(--space-2);
+    border-top: var(--border-width) solid var(--border);
+  }
+  .space_name { overflow-wrap: anywhere; }
+  .space_bar { display: block; block-size: 1rem; max-inline-size: 100%; background: var(--button-background); border-radius: 2px; }
+  .space_value { grid-column: 2; color: var(--text-2); font-family: ui-monospace, monospace; }
+</style>

@@ -1,0 +1,240 @@
+---
+// Internal style guide. Not linked from nav or footer; noindex via
+// NOINDEX_ROUTES in src/consts.ts, which also drops it from the sitemap.
+// Every value shown is parsed from src/styles/base.css (src/utils/tokens.ts),
+// and every sample is styled with the live var(--token), so nothing is copied.
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Eyebrow from "@/components/typography/Eyebrow.astro";
+import Button from "@/components/Button.astro";
+import Logo from "@/components/global/Logo.astro";
+import ThemeToggle from "@/components/global/ThemeToggle.astro";
+import MotionToggle from "@/components/global/MotionToggle.astro";
+import ColorSwatch from "@/components/styleguide/ColorSwatch.astro";
+import ContrastPair from "@/components/styleguide/ContrastPair.astro";
+import TypeSample from "@/components/styleguide/TypeSample.astro";
+import SpaceBar from "@/components/styleguide/SpaceBar.astro";
+import RadiusSample from "@/components/styleguide/RadiusSample.astro";
+import { socialLinks } from "@/data/navigation.ts";
+import { rootTokens, swatches, themeColors, roleOf, weight } from "@/utils/tokens.ts";
+
+const roleOrder = ["text", "surface", "border", "accent", "primary", "secondary", "link"];
+const grouped = roleOrder
+  .map((role) => ({ role, tokens: themeColors.filter((t) => roleOf(t) === role && !t.startsWith("--selection")) }))
+  .filter((g) => g.tokens.length);
+
+const pairs = [
+  { fg: "--text", bg: "--background" },
+  { fg: "--text-2", bg: "--background" },
+  { fg: "--text", bg: "--background-2" },
+  { fg: "--link-text", bg: "--background" },
+  { fg: "--heading-accent", bg: "--background", large: true },
+  { fg: "--button-text", bg: "--button-background" },
+];
+
+const typeStyles = ["display", "h1", "h2", "h3", "h4", "h5", "h6", "large", "main", "small"];
+const headingWeights = [...new Set(["display", "h1", "h2", "h3", "h4", "h5", "h6"].map((s) => weight(`--${s}-font-weight`)))].sort();
+const bodyWeights = ["--primary-regular", "--primary-medium", "--primary-bold"].map((t) => ({ t, w: weight(t) }));
+
+const spaceTokens = Object.keys(rootTokens).filter((n) => /^--(space-\d|section-space-[a-z-]+)$/.test(n) && !/-(min|max)$/.test(n));
+
+const nav = [
+  ["colors", "Colors"], ["typography", "Typography"], ["spacing", "Spacing"],
+  ["radius", "Radius & borders"], ["interactive", "Interactive"], ["identity", "Logo & icons"],
+];
+---
+
+<Layout title="Style guide" description="Internal design token and UI style guide." noindex>
+  <Section paddingTop="small" paddingBottom="none" gap="5">
+    <Eyebrow>Internal</Eyebrow>
+    <Heading tag="h1" variant="h1">Style guide</Heading>
+    <p class="text-style-large sg_intro">
+      Tokens read live from <code>src/styles/base.css</code>. Change a token there and this page follows.
+    </p>
+    <nav aria-label="Style guide sections">
+      <ul class="sg_toc">
+        {nav.map(([id, label]) => <li><a class="sg_link" href={`#${id}`}>{label}</a></li>)}
+      </ul>
+    </nav>
+  </Section>
+
+  <!-- 1. Colors -->
+  <Section id="colors" paddingTop="small" paddingBottom="small" gap="6" aria-labelledby="colors-title">
+    <Heading tag="h2" variant="h2" id="colors-title">Colors</Heading>
+
+    <Heading tag="h3" variant="h5">Brand swatches</Heading>
+    <div class="sg_grid">
+      {swatches.map((t) => <ColorSwatch token={t} />)}
+    </div>
+
+    <Heading tag="h3" variant="h5">Theme tokens · light and dark</Heading>
+    {grouped.map((g) => (
+      <div class="sg_group">
+        <p class="text-style-small sg_group_label">{g.role}</p>
+        <div class="sg_grid is-wide">
+          {g.tokens.map((t) => <ColorSwatch token={t} themed />)}
+        </div>
+      </div>
+    ))}
+
+    <Heading tag="h3" variant="h5">Contrast (WCAG AA)</Heading>
+    {(["light", "dark"] as const).map((mode) => (
+      <div class="sg_group">
+        <p class="text-style-small sg_group_label">{mode}</p>
+        <div class="sg_grid is-contrast">
+          {pairs.map((p) => <ContrastPair {...p} mode={mode} />)}
+        </div>
+      </div>
+    ))}
+  </Section>
+
+  <!-- 2. Typography -->
+  <Section id="typography" paddingTop="small" paddingBottom="small" gap="6" aria-labelledby="typography-title">
+    <Heading tag="h2" variant="h2" id="typography-title">Typography</Heading>
+    <div class="sg_columns">
+      <div class="sg_font" style="font-family: var(--h1-font-family)">
+        <p class="text-style-small sg_group_label">Inter Tight · headings</p>
+        {headingWeights.map((w) => <p class="sg_font_sample" style={`font-weight: ${w}`}>Aa Bb Cc 123 <span class="text-style-small">{w}</span></p>)}
+      </div>
+      <div class="sg_font" style="font-family: var(--primary-family)">
+        <p class="text-style-small sg_group_label">Figtree · body</p>
+        {bodyWeights.map(({ t, w }) => <p class="sg_font_sample" style={`font-weight: ${w}`}>Aa Bb Cc 123 <span class="text-style-small">{w} <code>{t}</code></span></p>)}
+      </div>
+    </div>
+    <div class="sg_full">
+      {typeStyles.map((s) => <TypeSample style={s} />)}
+    </div>
+  </Section>
+
+  <!-- 3. Spacing -->
+  <Section id="spacing" paddingTop="small" paddingBottom="small" gap="6" aria-labelledby="spacing-title">
+    <Heading tag="h2" variant="h2" id="spacing-title">Spacing</Heading>
+    <p class="text-style-main sg_note">Bars render at the current viewport width; values show mobile → desktop.</p>
+    <div class="sg_full">{spaceTokens.map((t) => <SpaceBar token={t} />)}</div>
+  </Section>
+
+  <!-- 4. Radius & borders -->
+  <Section id="radius" paddingTop="small" paddingBottom="small" gap="6" aria-labelledby="radius-title">
+    <Heading tag="h2" variant="h2" id="radius-title">Radius and borders</Heading>
+    <div class="sg_grid is-radius">
+      <RadiusSample token="--radius-small" usage="Buttons, tags, toggles" />
+      <RadiusSample token="--radius-main" usage="Cards, panels" />
+      <RadiusSample token="--radius-round" usage="Pills" />
+      <RadiusSample token="--border-width" usage="Hairline borders" kind="border" />
+      <RadiusSample token="--focus-width" usage="Focus ring width" kind="border" />
+      <RadiusSample token="--focus-offset" usage="Focus ring offset" kind="focus" />
+    </div>
+  </Section>
+
+  <!-- 5. Interactive -->
+  <Section id="interactive" paddingTop="small" paddingBottom="small" gap="6" aria-labelledby="interactive-title">
+    <Heading tag="h2" variant="h2" id="interactive-title">Interactive elements</Heading>
+    <p class="text-style-main sg_note">Hover and focus are shown as static copies; every button is also live.</p>
+    {(["primary", "secondary"] as const).map((emphasis) => (
+      <div class="sg_group">
+        <p class="text-style-small sg_group_label">{emphasis} button</p>
+        <div class="sg_row">
+          {["default", "hover", "focus"].map((state) => (
+            <div class="sg_state">
+              <Button element="button" emphasis={emphasis} class={`sg_is-${state}`} tabindex={state === "default" ? undefined : -1}>Get in touch</Button>
+              <span class="text-style-small">{state}</span>
+            </div>
+          ))}
+          <div class="sg_state">
+            <Button element="button" emphasis={emphasis} disabled>Get in touch</Button>
+            <span class="text-style-small">disabled</span>
+          </div>
+        </div>
+      </div>
+    ))}
+
+    <div class="sg_group">
+      <p class="text-style-small sg_group_label">Text links</p>
+      <div class="sg_row">
+        <p class="text-style-main">An <a href="#interactive">inline text link</a> in body copy.</p>
+        <Button variant="link" href="#interactive">Link button</Button>
+      </div>
+    </div>
+
+    <div class="sg_group">
+      <p class="text-style-small sg_group_label">Tag / chip</p>
+      <div class="sg_row">
+        <Eyebrow variant="tag" tag="span">Webflow</Eyebrow>
+        <Eyebrow>Eyebrow</Eyebrow>
+      </div>
+    </div>
+
+    <div class="sg_group">
+      <p class="text-style-small sg_group_label">Theme toggle and reduce motion switch (in sync with the nav)</p>
+      <div class="sg_row sg_toggles">
+        <ThemeToggle />
+        <MotionToggle />
+      </div>
+    </div>
+
+    <div class="sg_group">
+      <p class="text-style-small sg_group_label">Focus ring</p>
+      <div class="sg_row">
+        <span class="sg_focus_demo">:focus-visible</span>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 6. Logo & icons -->
+  <Section id="identity" paddingTop="small" paddingBottom="medium" gap="6" aria-labelledby="identity-title">
+    <Heading tag="h2" variant="h2" id="identity-title">Iconography and logo</Heading>
+    <div class="sg_row">
+      <Logo />
+    </div>
+    <ul class="sg_icons" aria-label="Social icons">
+      {socialLinks.map((s) => (
+        <li class="sg_icon">
+          <span class="sg_icon_svg" aria-hidden="true"><Fragment set:html={s.svg} /></span>
+          <span class="text-style-small">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+  </Section>
+</Layout>
+
+<style>
+  .sg_intro, .sg_note { color: var(--text-2); margin: 0; max-width: 46rem; }
+  .sg_toc { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: 0; list-style: none; }
+  .sg_link { color: var(--link-text); border-bottom: var(--border-width) solid var(--link-border); }
+  /* Section stacks children with align-items: start; these blocks span the full content width. */
+  .sg_grid, .sg_group, .sg_columns, .sg_full, .sg_icons { align-self: stretch; inline-size: 100%; }
+  .sg_grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(160px, calc(50% - var(--space-4))), 1fr)); }
+  .sg_grid.is-wide { grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); }
+  .sg_grid.is-contrast { grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); gap: var(--space-3); }
+  .sg_grid.is-radius { grid-template-columns: repeat(auto-fit, minmax(min(9rem, calc(50% - var(--space-4))), 1fr)); }
+  .sg_group { display: flex; flex-direction: column; gap: var(--space-3); }
+  .sg_group_label { color: var(--text-2); text-transform: capitalize; margin: 0; }
+  .sg_columns { display: grid; gap: var(--space-5); @media (width >= 48rem) { grid-template-columns: 1fr 1fr; } }
+  .sg_stack { display: flex; flex-direction: column; gap: var(--space-3); }
+  .sg_font { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border: var(--border-width) solid var(--border); border-radius: var(--radius-main); }
+  .sg_font_sample { font-size: 2rem; line-height: 1.2; margin: 0; }
+  .sg_font_sample span { font-family: var(--primary-family); font-weight: 400; color: var(--text-2); }
+  .sg_row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .sg_row p { margin: 0; }
+  .sg_state { display: flex; flex-direction: column; align-items: start; gap: var(--space-1); color: var(--text-2); }
+  .sg_focus_demo { padding: var(--space-2) var(--space-3); border-radius: var(--radius-small); outline: var(--focus-width) solid var(--text); outline-offset: var(--focus-offset); }
+  .sg_icons { display: flex; flex-wrap: wrap; gap: var(--space-5); padding: 0; list-style: none; }
+  .sg_icon { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); color: var(--text-2); }
+  .sg_icon_svg { display: block; inline-size: 1.5rem; color: var(--text); }
+
+  /* Static state copies reuse the button's own hover tokens. */
+  :global(.button_wrap.sg_is-hover) {
+    background-color: var(--button-background-hover);
+    color: var(--button-text-hover);
+    border-color: var(--button-border-hover);
+  }
+  :global(.button_wrap.sg_is-focus) {
+    outline: var(--focus-width) solid var(--text);
+    outline-offset: var(--focus-offset);
+  }
+  .sg_state :global(.button_wrap:disabled) { opacity: 0.5; cursor: not-allowed; }
+  /* The toggles carry nav-only spacing; reset it here. */
+  .sg_toggles :global(.theme_toggle),
+  .sg_toggles :global(.motion_toggle) { margin: 0; order: 0; border: var(--border-width) solid var(--border); }
+</style>

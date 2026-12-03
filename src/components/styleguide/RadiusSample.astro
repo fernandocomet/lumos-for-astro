@@ -1,0 +1,39 @@
+---
+import { raw, toPx } from "@/utils/tokens.ts";
+
+interface Props {
+  /** Token to show. */
+  token: string;
+  /** What it is used for. */
+  usage: string;
+  /** Render as a radius, a border width or the focus ring. */
+  kind?: "radius" | "border" | "focus";
+}
+
+const { token, usage, kind = "radius" } = Astro.props;
+const style =
+  kind === "radius"
+    ? `border-radius: var(${token})`
+    : kind === "border"
+      ? `border: var(${token}) solid var(--text)`
+      : `outline: var(--focus-width) solid var(--text); outline-offset: var(--focus-offset)`;
+const value = raw(token);
+---
+
+<figure class="radius_wrap">
+  <span class:list={["radius_box", kind === "radius" && "is-filled"]} style={style} />
+  <figcaption class="text-style-small">
+    <code>{token}</code>
+    <span class="radius_value">{value}{toPx(value) !== value && ` (${toPx(value)})`}</span>
+    <span class="radius_usage">{usage}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .radius_wrap { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; }
+  .radius_box { display: block; block-size: 6rem; border: var(--border-width) solid var(--border); background: var(--background-2); }
+  .radius_box.is-filled { background: var(--background-3); border-color: transparent; }
+  figcaption { display: flex; flex-direction: column; }
+  .radius_value { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+  .radius_usage { color: var(--text-2); }
+</style>
