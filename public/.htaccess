@@ -1,11 +1,103 @@
 # fernandocomet.com — Apache (CDmon) config.
-# This file is the single place for all old-URL redirects (301s from the
-# previous site) and the ErrorDocument 404. Both are to be completed at launch.
-#
-# TODO at launch: ErrorDocument 404 /404.html
-# TODO at launch: remaining old-URL redirects (see src/assets/old-sitemap.xml)
+# Single place for canonical host, old-URL redirects (301s from the previous
+# site), the 404 page, caching and security headers.
 
-RewriteEngine On
+Options -Indexes
+ErrorDocument 404 /404.html
 
-# Old URLs -> new URLs (301)
-RewriteRule ^cookie-policy\.html$ /cookie-policy/ [R=301,L]
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # ---------------------------------------------------------------------
+  # 1. Canonical host: force https + www in a single 301 hop.
+  # ---------------------------------------------------------------------
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} !^www\. [NC]
+  RewriteRule ^ https://www.fernandocomet.com%{REQUEST_URI} [R=301,L,NE]
+
+  # ALTERNATIVE: use this instead of the block above ONLY if CDmon terminates
+  # SSL at a proxy and the rule above loops (%{HTTPS} is never "on" there).
+  # RewriteCond %{HTTP:X-Forwarded-Proto} !https [OR]
+  # RewriteCond %{HTTP_HOST} !^www\. [NC]
+  # RewriteRule ^ https://www.fernandocomet.com%{REQUEST_URI} [R=301,L,NE]
+
+  # ---------------------------------------------------------------------
+  # 2. Old URLs (src/assets/old-sitemap.xml) -> new URLs (301).
+  #    Absolute targets so each old URL resolves in one hop.
+  #    Every pattern is an exact old filename (e.g. ^about\.html$). New pages
+  #    are folder/index.html, so Apache's internal DirectoryIndex lookups
+  #    (about/index.html, work/codon65/index.html...) can never match them.
+  #    The one exception is the root index.html, guarded below.
+  # ---------------------------------------------------------------------
+
+  # Top-level pages
+  # Only when the visitor actually typed /index.html, not when Apache serves
+  # / as index.html internally (that would loop on the homepage).
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
+  RewriteRule ^index\.html$          https://www.fernandocomet.com/              [R=301,L]
+  RewriteRule ^services\.html$       https://www.fernandocomet.com/services/     [R=301,L]
+  RewriteRule ^works\.html$          https://www.fernandocomet.com/work/         [R=301,L]
+  RewriteRule ^about\.html$          https://www.fernandocomet.com/about/        [R=301,L]
+  RewriteRule ^faq\.html$            https://www.fernandocomet.com/faq/          [R=301,L]
+  RewriteRule ^cookie-policy\.html$  https://www.fernandocomet.com/cookie-policy/ [R=301,L]
+  RewriteRule ^vibecoding\.html$     https://www.fernandocomet.com/vibecoding/   [R=301,L]
+
+  # Works: /works/<slug>.html -> /work/<slug>/
+  RewriteRule ^works/anytime-fitness\.html$      https://www.fernandocomet.com/work/anytime-fitness/      [R=301,L]
+  RewriteRule ^works/codon65\.html$              https://www.fernandocomet.com/work/codon65/              [R=301,L]
+  RewriteRule ^works/svet-solutions\.html$       https://www.fernandocomet.com/work/svet-solutions/       [R=301,L]
+  RewriteRule ^works/outliant\.html$             https://www.fernandocomet.com/work/outliant/             [R=301,L]
+  RewriteRule ^works/apollo-theater\.html$       https://www.fernandocomet.com/work/apollo-theater/       [R=301,L]
+  RewriteRule ^works/blend-360\.html$            https://www.fernandocomet.com/work/blend-360/            [R=301,L]
+  RewriteRule ^works/orangetheory-fitness\.html$ https://www.fernandocomet.com/work/orangetheory-fitness/ [R=301,L]
+  RewriteRule ^works/greenrack-solar\.html$      https://www.fernandocomet.com/work/greenrack-solar/      [R=301,L]
+  RewriteRule ^works/azagra\.html$               https://www.fernandocomet.com/work/azagra/               [R=301,L]
+
+  # Services: /services/<slug>.html -> /services/<slug>/
+  RewriteRule ^services/webflow-for-enterprise\.html$                         https://www.fernandocomet.com/services/webflow-for-enterprise/                         [R=301,L]
+  RewriteRule ^services/webflow-project-scoping\.html$                        https://www.fernandocomet.com/services/webflow-project-scoping/                        [R=301,L]
+  RewriteRule ^services/webflow-migrations\.html$                             https://www.fernandocomet.com/services/webflow-migrations/                             [R=301,L]
+  RewriteRule ^services/webflow-cms\.html$                                    https://www.fernandocomet.com/services/webflow-cms/                                    [R=301,L]
+  RewriteRule ^services/webflow-for-agencies\.html$                           https://www.fernandocomet.com/services/webflow-for-agencies/                           [R=301,L]
+  RewriteRule ^services/figma-to-webflow\.html$                               https://www.fernandocomet.com/services/figma-to-webflow/                               [R=301,L]
+  RewriteRule ^services/webflow-seo\.html$                                    https://www.fernandocomet.com/services/webflow-seo/                                    [R=301,L]
+  RewriteRule ^services/webflow-performance\.html$                            https://www.fernandocomet.com/services/webflow-performance/                            [R=301,L]
+  RewriteRule ^services/webflow-accessibility\.html$                          https://www.fernandocomet.com/services/webflow-accessibility/                          [R=301,L]
+  RewriteRule ^services/webflow-animation\.html$                              https://www.fernandocomet.com/services/webflow-animation/                              [R=301,L]
+  RewriteRule ^services/webflow-design-systems-and-component-libraries\.html$ https://www.fernandocomet.com/services/webflow-design-systems-and-component-libraries/ [R=301,L]
+  RewriteRule ^services/webflow-maintenance-and-continuous-support\.html$     https://www.fernandocomet.com/services/webflow-maintenance-and-continuous-support/     [R=301,L]
+  RewriteRule ^services/webflow-cro-and-landing-page-optimization\.html$      https://www.fernandocomet.com/services/webflow-cro-and-landing-page-optimization/      [R=301,L]
+  RewriteRule ^services/webflow-automation\.html$                             https://www.fernandocomet.com/services/webflow-automation/                             [R=301,L]
+  RewriteRule ^services/webflow-for-startups\.html$                           https://www.fernandocomet.com/services/webflow-for-startups/                           [R=301,L]
+  RewriteRule ^services/webflow-integrations-and-custom-code\.html$           https://www.fernandocomet.com/services/webflow-integrations-and-custom-code/           [R=301,L]
+</IfModule>
+
+# -----------------------------------------------------------------------
+# 3. Caching
+# -----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Fingerprinted build assets: cache for a year, never revalidate.
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+
+  # HTML: always revalidate so new deploys show up straight away.
+  <FilesMatch "\.html?$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+# -----------------------------------------------------------------------
+# 4. Security headers
+#    No full CSP yet. The frame-ancestors-only policy below controls
+#    framing and nothing else, so it can't block GSAP, Sanity images or fonts.
+# -----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Content-Security-Policy "frame-ancestors 'self'"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # HSTS: browsers ignore it over plain http, so it only applies after the
+  # https redirect. www only: no includeSubDomains, no preload.
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>

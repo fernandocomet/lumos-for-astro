@@ -1,0 +1,72 @@
+# Build the Astro site and upload ./dist/ to CDmon over FTP.
+# See "Deploying to CDmon" in README.md.
+
+name: Deploy
+
+on:
+  # Manual "Run workflow" button (Actions → Deploy).
+  workflow_dispatch:
+
+  # To enable an automatic trigger, uncomment its block (keep the indentation).
+
+  # 1. Every push to main, except changes only under these paths.
+  # push:
+  #   branches: [main]
+  #   paths-ignore:
+  #     - "studio/**"
+  #     - "assets-src/**"
+  #     - "**/*.md"
+
+  # 2. Sanity webhook (Sanity manage → API → Webhooks → GitHub repository_dispatch).
+  # repository_dispatch:
+  #   types: [sanity-publish]
+
+  # 3. January 1st, 06:00 UTC, so the footer year in the HTML is rebuilt.
+  # schedule:
+  #   - cron: "0 6 1 1 *"
+
+# One deploy at a time. A running upload finishes; the next one waits.
+concurrency:
+  group: deploy-cdmon
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # No secrets needed: the Sanity dataset is public.
+      - name: Build
+        run: npm run build
+
+      - name: Deploy over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp # server has no FTP over TLS
+          port: 21
+          local-dir: ./dist/
+          server-dir: /
+          # Dotfiles (.htaccess) are uploaded by default. This list replaces
+          # the default excludes; never add a "**/.*" pattern here.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+          # Never set dangerous-clean-slate: it deletes everything on the server.

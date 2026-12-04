@@ -35,6 +35,29 @@ npm run dev
 | `npm run check`   | Type-checks every `.astro` file   |
 | `npm run format`  | Formats the project with Prettier |
 
+## Deploying to CDmon
+
+`.github/workflows/deploy.yml` builds the site and uploads `dist/` (including `.htaccess`) to CDmon over FTP. It only uploads changed files and never wipes the server.
+
+**One-time setup.** In GitHub, go to Settings → Secrets and variables → Actions and add three repository secrets: `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
+
+**Run a deploy.** Actions → Deploy → Run workflow.
+
+**Turn on automatic deploys.** In `deploy.yml`, uncomment the trigger you want under `on:`:
+
+- `push` deploys on every push to `main` (ignoring changes only under `studio/`, `assets-src/` or Markdown files).
+- `repository_dispatch` deploys when Sanity content is published (needs the webhook below).
+- `schedule` rebuilds on January 1st so the footer year in the HTML is current.
+
+**Sanity webhook (later).**
+
+1. In GitHub, create a fine-grained personal access token limited to this repository, with **Contents: Read and write**. Don't store it in the repo or in GitHub secrets.
+2. In Sanity, go to manage → API → Webhooks → Create webhook.
+3. URL: `https://api.github.com/repos/<owner>/<repo>/dispatches`, method `POST`, trigger on create, update and delete for the production dataset.
+4. Projection (body): `{"event_type": "sanity-publish"}`.
+5. HTTP headers: `Authorization: Bearer <your-token>` and `Accept: application/vnd.github+json`.
+6. Uncomment the `repository_dispatch` trigger in `deploy.yml`.
+
 ## Documentation
 
 Component reference, styling guides and examples are at
