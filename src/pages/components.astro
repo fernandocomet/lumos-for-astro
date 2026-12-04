@@ -2,6 +2,8 @@
 // Internal review catalog. Not linked from nav or footer; noindex via
 // NOINDEX_ROUTES in src/consts.ts, which also drops it from the sitemap.
 import Layout from "@/layouts/BaseLayout.astro";
+import InternalHeader from "@/components/styleguide/InternalHeader.astro";
+import Entry from "@/components/styleguide/CatalogEntry.astro";
 import HeroValueProp from "@/components/sections/HeroValueProp.astro";
 import HeroMedia from "@/components/sections/HeroMedia.astro";
 import MediaText from "@/components/sections/MediaText.astro";
@@ -89,131 +91,186 @@ const entries = [
   { id: "cta", name: "CTA", props: 'title, text, image, buttonLabel, buttonHref, ratio="4/3" (fit defaults to cover)' },
 ];
 const label = (id: string) => entries.find((e) => e.id === id)!;
+const entry = (id: string) => ({ id, name: label(id).name, props: label(id).props });
+
+// Index groups follow the page: static sections, then sections fed by Sanity.
+const staticIds = ["hero-value-prop", "hero-media", "media-text", "media-text-reverse", "image-slider", "image-full-width", "images-grid", "video", "marquee-text", "marquee-logos", "media-card", "cta"];
+const sanityIds = ["hero-work", "works-list", "works-grid", "works-cards", "works-slider", "services-slider", "services-grid", "sections-slider", "card-grid", "projects-grid", "faq", "testimonials"]
+  .filter((id) => id !== "hero-work" || work);
+const linkFor = (id: string) => {
+  const e = label(id);
+  const twins = entries.filter((x) => x.name === e.name).length > 1;
+  return { id, label: twins ? `${e.name} (${id})` : e.name };
+};
+const groups = [
+  { label: "Static sections", links: staticIds.map(linkFor) },
+  { label: "Sanity sections", links: sanityIds.map(linkFor) },
+];
 ---
 
 <Layout title="Components" description="Internal section component catalog." noindex>
+  <InternalHeader
+    title="Components"
+    intro="Every section component with its props, rendered with placeholder and live Sanity content."
+    groups={groups}
+    indexLabel="Component index"
+  />
+
   <div class="catalog">
-    <h1 class="sr-only">Section component catalog</h1>
-    <p class="catalog_label"><code>{label("hero-value-prop").name}</code> <span>{label("hero-value-prop").props}</span></p>
-    <HeroValueProp
-      headingLevel="h2"
-      tag="[TODO: tag]"
-      title="[TODO: Value proposition headline in first person]"
-      subtitle="[TODO: One-line subtitle that says what I do and for whom]"
-      text="[TODO: Short paragraph expanding on the value I bring.]"
-      button={{ label: "[TODO: Button]", href: "#" }}
-    />
+    <section class="catalog_group" aria-labelledby="static-sections">
+      <h2 class="catalog_group_title text-style-h4" id="static-sections">Static sections</h2>
 
-    <p class="catalog_label"><code>{label("hero-media").name}</code> <span>{label("hero-media").props}</span></p>
-    <HeroMedia
-      headingLevel="h2"
-      title="[TODO: Hero headline]"
-      text="[TODO: Supporting paragraph for the hero with image.]"
-      image={pick(0)}
-    />
+      <Entry {...entry("hero-value-prop")}>
+        <HeroValueProp
+          headingLevel="h2"
+          tag="[TODO: tag]"
+          title="[TODO: Value proposition headline in first person]"
+          subtitle="[TODO: One-line subtitle that says what I do and for whom]"
+          text="[TODO: Short paragraph expanding on the value I bring.]"
+          button={{ label: "[TODO: Button]", href: "#" }}
+        />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("media-text").name}</code> <span>{label("media-text").props}</span></p>
-    <MediaText
-      image={pick(1)}
-      tag="[TODO: tag]"
-      title="[TODO: Section heading]"
-      text="[TODO: Paragraph describing this part of my work.]"
-      button={{ label: "[TODO: Learn more]", href: "#" }}
-    />
+      <Entry {...entry("hero-media")}>
+        <HeroMedia
+          headingLevel="h2"
+          title="[TODO: Hero headline]"
+          text="[TODO: Supporting paragraph for the hero with image.]"
+          image={pick(0)}
+        />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("media-text-reverse").name}</code> <span>{label("media-text-reverse").props}</span></p>
-    <MediaText
-      reverse
-      headingLevel="h3"
-      ratio="1/1"
-      fit="contain"
-      image={pick(2)}
-      title="[TODO: Section heading, image on the left]"
-      text="[TODO: Paragraph. Reading order stays text first.]"
-    />
+      <Entry {...entry("media-text")}>
+        <MediaText
+          image={pick(1)}
+          tag="[TODO: tag]"
+          title="[TODO: Section heading]"
+          text="[TODO: Paragraph describing this part of my work.]"
+          button={{ label: "[TODO: Learn more]", href: "#" }}
+        />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("image-slider").name}</code> <span>{label("image-slider").props}</span></p>
-    <ImageSlider images={pool.slice(3, 9)} label="[TODO: Gallery name]" />
+      <Entry {...entry("media-text-reverse")}>
+        <MediaText
+          reverse
+          headingLevel="h3"
+          ratio="1/1"
+          fit="contain"
+          image={pick(2)}
+          title="[TODO: Section heading, image on the left]"
+          text="[TODO: Paragraph. Reading order stays text first.]"
+        />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("image-full-width").name}</code> <span>{label("image-full-width").props}</span></p>
-    <ImageFullWidth image={pick(9)} caption="[TODO: Optional caption]" />
+      <Entry {...entry("image-slider")}>
+        <ImageSlider images={pool.slice(3, 9)} label="[TODO: Gallery name]" />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("images-grid").name}</code> <span>{label("images-grid").props}</span></p>
-    <ImagesGrid images={pool.slice(10, 18)} label="[TODO: Grid name]" />
+      <Entry {...entry("image-full-width")}>
+        <ImageFullWidth image={pick(9)} caption="[TODO: Optional caption]" />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("video").name}</code> <span>{label("video").props}</span></p>
-    <Video />
+      <Entry {...entry("images-grid")}>
+        <ImagesGrid images={pool.slice(10, 18)} label="[TODO: Grid name]" />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("marquee-text").name}</code> <span>{label("marquee-text").props}</span></p>
-    <Marquee variant="text" items={["[TODO: Webflow]", "[TODO: Astro]", "[TODO: Design systems]", "[TODO: Accessibility]", "[TODO: Performance]"]} />
+      <Entry {...entry("video")}>
+        <Video />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("marquee-logos").name}</code> <span>{label("marquee-logos").props}</span></p>
-    <Marquee variant="logos" items={logos} label="Clients I've worked with" />
+      <Entry {...entry("marquee-text")}>
+        <Marquee variant="text" items={["[TODO: Webflow]", "[TODO: Astro]", "[TODO: Design systems]", "[TODO: Accessibility]", "[TODO: Performance]"]} />
+      </Entry>
 
-    {work && (
-      <>
-        <p class="catalog_label"><code>{label("hero-work").name}</code> <span>{label("hero-work").props}</span></p>
-        <HeroWork headingLevel="h2" name={work.name ?? ""} year={work.year} role={work.role} url={work.url} about={work.about} />
-      </>
-    )}
+      <Entry {...entry("marquee-logos")}>
+        <Marquee variant="logos" items={logos} label="Clients I've worked with" />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("works-list").name}</code> <span>{label("works-list").props}</span></p>
-    <WorksCollection works={allWorks} variant="list" limit={4} />
+      <Entry {...entry("media-card")}>
+        <div class="catalog_card">
+          <MediaCard href="#" tag="[TODO: tag]" title="[TODO: Card title]" image={pick(4)} />
+        </div>
+      </Entry>
 
-    <p class="catalog_label"><code>{label("works-grid").name}</code> <span>{label("works-grid").props}</span></p>
-    <WorksCollection works={allWorks} variant="grid" heading="Other work" exclude={work?.slug} limit={6} />
+      <Entry {...entry("cta")}>
+        <CTA
+          title="[TODO: Call to action heading]"
+          text="[TODO: One line inviting people to get in touch.]"
+          image={pick(4)}
+          ratio="4/3"
+        />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("works-cards").name}</code> <span>{label("works-cards").props}</span></p>
-    <WorksCollection works={allWorks} variant="cards" heading="Other work" exclude={work?.slug} limit={6} />
+      <p class="catalog_top"><a href="#top">Back to top</a></p>
+    </section>
 
-    <p class="catalog_label"><code>{label("works-slider").name}</code> <span>{label("works-slider").props}</span></p>
-    <WorksCollection works={allWorks} variant="slider" label="Work" heading="[TODO: Recent work]" />
+    <section class="catalog_group" aria-labelledby="sanity-sections">
+      <h2 class="catalog_group_title text-style-h4" id="sanity-sections">Sanity sections</h2>
 
-    <p class="catalog_label"><code>{label("media-card").name}</code> <span>{label("media-card").props}</span></p>
-    <div style="max-width: 24rem;">
-      <MediaCard href="#" tag="[TODO: tag]" title="[TODO: Card title]" image={pick(4)} />
-    </div>
+      {work && (
+        <Entry {...entry("hero-work")}>
+          <HeroWork headingLevel="h2" name={work.name ?? ""} year={work.year} role={work.role} url={work.url} about={work.about} />
+        </Entry>
+      )}
 
-    <p class="catalog_label"><code>{label("services-slider").name}</code> <span>{label("services-slider").props}</span></p>
-    <ServicesGrid services={services} variant="slider" label="Services" heading="[TODO: Services I offer]" />
+      <Entry {...entry("works-list")}>
+        <WorksCollection works={allWorks} variant="list" limit={4} />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("services-grid").name}</code> <span>{label("services-grid").props}</span></p>
-    <ServicesGrid services={services} heading="Other services" exclude={service?.slug} />
+      <Entry {...entry("works-grid")}>
+        <WorksCollection works={allWorks} variant="grid" heading="Other work" exclude={work?.slug} limit={6} />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("sections-slider").name}</code> <span>{label("sections-slider").props}</span></p>
-    <SectionsSlider sections={serviceSections} heading={service?.heroTitle ?? "Service sections"} />
+      <Entry {...entry("works-cards")}>
+        <WorksCollection works={allWorks} variant="cards" heading="Other work" exclude={work?.slug} limit={6} />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("card-grid").name}</code> <span>{label("card-grid").props}</span></p>
-    <CardGrid sections={serviceSections} heading="My approach" />
+      <Entry {...entry("works-slider")}>
+        <WorksCollection works={allWorks} variant="slider" label="Work" heading="[TODO: Recent work]" />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("projects-grid").name}</code> <span>{label("projects-grid").props}</span></p>
-    <ProjectsGrid items={vibe.slice(0, 6)} heading="Vibe coding" />
+      <Entry {...entry("services-slider")}>
+        <ServicesGrid services={services} variant="slider" label="Services" heading="[TODO: Services I offer]" />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("faq").name}</code> <span>{label("faq").props}</span></p>
-    <FAQAccordion items={faqs} heading="Frequently asked questions" />
+      <Entry {...entry("services-grid")}>
+        <ServicesGrid services={services} heading="Other services" exclude={service?.slug} />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("testimonials").name}</code> <span>{label("testimonials").props}</span></p>
-    <TestimonialsSlider items={testimonials} heading="What people say" />
+      <Entry {...entry("sections-slider")}>
+        <SectionsSlider sections={serviceSections} heading={service?.heroTitle ?? "Service sections"} />
+      </Entry>
 
-    <p class="catalog_label"><code>{label("cta").name}</code> <span>{label("cta").props}</span></p>
-    <CTA
-      title="[TODO: Call to action heading]"
-      text="[TODO: One line inviting people to get in touch.]"
-      image={pick(4)}
-      ratio="4/3"
-    />
+      <Entry {...entry("card-grid")}>
+        <CardGrid sections={serviceSections} heading="My approach" />
+      </Entry>
+
+      <Entry {...entry("projects-grid")}>
+        <ProjectsGrid items={vibe.slice(0, 6)} heading="Vibe coding" />
+      </Entry>
+
+      <Entry {...entry("faq")}>
+        <FAQAccordion items={faqs} heading="Frequently asked questions" />
+      </Entry>
+
+      <Entry {...entry("testimonials")}>
+        <TestimonialsSlider items={testimonials} heading="What people say" />
+      </Entry>
+
+      <p class="catalog_top"><a href="#top">Back to top</a></p>
+    </section>
   </div>
 </Layout>
 
 <style>
-  .catalog_label {
-    margin: var(--space-8) var(--site-margin) 0;
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-width) solid var(--border);
-    border-radius: var(--radius-small);
-    font-size: var(--text-small, 0.875rem);
-    width: fit-content;
-    max-width: calc(100% - 2 * var(--site-margin));
-    code { font-weight: 600; margin-right: var(--space-2); }
+  .catalog { padding-block-end: var(--section-space-small); }
+  .catalog_group { padding-block-start: var(--section-space-small); }
+  .catalog_group_title {
+    margin: 0 var(--site-margin);
+    padding-block-end: var(--space-3);
+    border-bottom: var(--border-width) solid var(--border);
   }
+  .catalog_card { max-width: 24rem; }
+  .catalog_top { margin: var(--space-6) var(--site-margin) 0; font-size: var(--text-small); }
+  .catalog_top a { color: var(--link-text); border-bottom: var(--border-width) solid var(--link-border); }
 </style>

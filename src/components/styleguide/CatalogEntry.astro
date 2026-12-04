@@ -1,0 +1,42 @@
+---
+// One /components/ catalog entry: anchor id, label (component + props), example.
+// Spacing between label and example, and between entries, is set here only.
+interface Props {
+  id: string;
+  name: string;
+  props: string;
+}
+const { id, name, props } = Astro.props;
+---
+
+<article class="catalog_entry" id={id} aria-labelledby={`${id}-label`}>
+  <p class="catalog_label" id={`${id}-label`}><code>{name}</code> <span>{props}</span></p>
+  <div class="catalog_example">
+    <slot />
+  </div>
+</article>
+
+<style>
+  .catalog_entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-block-start: var(--space-8);
+    scroll-margin-block-start: var(--space-8);
+  }
+  .catalog_label {
+    margin: 0 var(--site-margin);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-small);
+    font-size: var(--text-small);
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--site-margin));
+    code { font-weight: 600; margin-right: var(--space-2); }
+  }
+  /* Sections bring their own top padding; drop it so every example
+     starts the same --space-5 below its label. Bottom padding stays as
+     the section's own breathing room. Non-section examples get the site margin. */
+  .catalog_example > :global(.section) { padding-top: 0; }
+  .catalog_example > :global(:not(.section)) { margin-inline: var(--site-margin); }
+</style>

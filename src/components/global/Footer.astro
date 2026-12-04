@@ -36,7 +36,7 @@ const path = Astro.url.pathname.replace(/\/+$/, "");
       </div>
       <div class="footer_bottom">
         <p class="footer_copyright text-style-small">
-          &copy; <span id="year">{new Date().getFullYear()}</span>&#160;
+          &copy; <span class="footer_year" data-footer-year>{new Date().getFullYear()}</span>&#160;
           {SITE_NAME}
           <span class="footer_legal_sep" aria-hidden="true">·</span>
           <a
@@ -68,11 +68,18 @@ const path = Astro.url.pathname.replace(/\/+$/, "");
 )}
 
 <script>
-  const year = document.querySelector<HTMLSpanElement>("#year");
-
-  if (year) {
-    year.textContent = new Date().getFullYear().toString();
+  // The build-time year stays in the HTML (no JS, crawlers). On the client,
+  // swap only the text, and only if the visitor's year differs from the build.
+  function syncFooterYear() {
+    const current = String(new Date().getFullYear());
+    document.querySelectorAll<HTMLElement>("[data-footer-year]").forEach((el) => {
+      if (el.textContent !== current) el.textContent = current;
+    });
   }
+
+  syncFooterYear();
+  // Re-run after client-side navigation if Astro's ClientRouter is enabled.
+  document.addEventListener("astro:page-load", syncFooterYear);
 </script>
 
 <style is:global>
@@ -200,6 +207,11 @@ const path = Astro.url.pathname.replace(/\/+$/, "");
     .footer_copyright {
       margin: 0;
       color: var(--text-2);
+    }
+
+    /* Equal-width digits so a year swap never moves the line. */
+    .footer_year {
+      font-variant-numeric: tabular-nums;
     }
 
     .footer_legal_sep {

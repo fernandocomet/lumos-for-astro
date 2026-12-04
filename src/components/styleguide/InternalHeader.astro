@@ -1,0 +1,54 @@
+---
+// Shared header for internal pages (/style-guide/, /components/):
+// "Internal" label, h1, one-line intro and an in-page index of anchor links.
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Eyebrow from "@/components/typography/Eyebrow.astro";
+
+export interface IndexLink {
+  id: string;
+  label: string;
+}
+export interface IndexGroup {
+  /** Group heading; omit for a flat index. */
+  label?: string;
+  links: IndexLink[];
+}
+
+interface Props {
+  title: string;
+  /** One-line intro. HTML allowed (e.g. <code>). */
+  intro: string;
+  /** Index groups, in page order. */
+  groups: IndexGroup[];
+  /** Accessible name of the index nav. */
+  indexLabel?: string;
+}
+
+const { title, intro, groups, indexLabel = `${title} sections` } = Astro.props;
+---
+
+<Section id="top" paddingTop="small" paddingBottom="none" gap="5">
+  <Eyebrow>Internal</Eyebrow>
+  <Heading tag="h1" variant="h1">{title}</Heading>
+  <p class="text-style-large internal_intro" set:html={intro} />
+  <nav class="internal_index" aria-label={indexLabel}>
+    {groups.map((g) => (
+      <div class="internal_group">
+        {g.label && <p class="text-style-small internal_group_label">{g.label}</p>}
+        <ul class="internal_links">
+          {g.links.map((l) => <li><a class="internal_link" href={`#${l.id}`}>{l.label}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </nav>
+</Section>
+
+<style>
+  .internal_intro { color: var(--text-2); margin: 0; max-width: 46rem; }
+  .internal_index { display: flex; flex-direction: column; gap: var(--space-4); align-self: stretch; }
+  .internal_group { display: flex; flex-direction: column; gap: var(--space-2); }
+  .internal_group_label { color: var(--text-2); margin: 0; }
+  .internal_links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: 0; margin: 0; list-style: none; }
+  .internal_link { color: var(--link-text); border-bottom: var(--border-width) solid var(--link-border); }
+</style>
