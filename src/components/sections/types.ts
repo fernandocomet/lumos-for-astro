@@ -20,7 +20,7 @@ export interface LocalMedia {
 export type MediaImage = SanityMedia | LocalMedia;
 
 /** Fixed aspect ratio. "natural" (or omitted) keeps the image's own ratio. */
-export type MediaRatio = "natural" | "1/1" | "4/3" | "3/2" | "16/9";
+export type MediaRatio = "natural" | "4/5" | "1/1" | "4/3" | "3/2" | "16/9";
 
 /** How an image fills a fixed ratio: crop to fill, or show it whole. */
 export type MediaFit = "cover" | "contain";
@@ -30,6 +30,8 @@ export interface MediaDisplay {
   ratio?: MediaRatio;
   /** Only used with ratio. Defaults to "cover". */
   fit?: MediaFit;
+  /** Focal point when cropping with ratio + cover (CSS object-position), e.g. "center 30%". Defaults to center. */
+  imagePosition?: string;
   /** Opt-in surface colour behind images. Off by default. */
   imageBackground?: boolean;
 }

@@ -1,5 +1,5 @@
 ---
-import { Font } from "astro:assets";
+import { Font, getImage } from "astro:assets";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, OG_IMAGE } from "@/consts.ts";
 import { isNoindexRoute } from "@/utils/seo.ts";
 import { personRef, websiteRef } from "@/utils/schema.ts";
@@ -9,19 +9,29 @@ type Props = SeoProps;
 
 const {
   title,
+  ogTitle,
   description = SITE_DESCRIPTION,
-  image = OG_IMAGE.src,
+  image: imageProp = OG_IMAGE.src,
+  ogImage,
   type = "website",
   noindex,
   schemaType = "WebPage",
   schema,
   extraSchema = [],
 } = Astro.props;
-const isDefaultImage = image === OG_IMAGE.src;
+/** ogImage: local asset cropped to the 1200×630 social size. */
+const ogSize = { width: 1200, height: 630 };
+const croppedOg = ogImage
+  ? await getImage({ src: ogImage, ...ogSize, fit: "cover", format: "jpg" })
+  : undefined;
+const image = croppedOg?.src ?? imageProp;
+const isDefaultImage = !croppedOg && image === OG_IMAGE.src;
+const imageSize = croppedOg ? ogSize : isDefaultImage ? OG_IMAGE : undefined;
 
 const isNoindex = noindex ?? isNoindexRoute(Astro.url.pathname);
 
 const pageTitle = !title ? SITE_NAME : title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+const socialTitle = ogTitle ?? pageTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL(image, Astro.site);
 
@@ -95,19 +105,19 @@ const jsonLd = schemaItems.map((item) =>
 
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE_NAME} />
-<meta property="og:title" content={pageTitle} />
+<meta property="og:title" content={socialTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={socialImage} />
-{isDefaultImage && <meta property="og:image:width" content={String(OG_IMAGE.width)} />}
-{isDefaultImage && <meta property="og:image:height" content={String(OG_IMAGE.height)} />}
-<meta property="og:image:alt" content={isDefaultImage ? OG_IMAGE.alt : pageTitle} />
+{imageSize && <meta property="og:image:width" content={String(imageSize.width)} />}
+{imageSize && <meta property="og:image:height" content={String(imageSize.height)} />}
+<meta property="og:image:alt" content={isDefaultImage ? OG_IMAGE.alt : socialTitle} />
 
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:title" content={socialTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={socialImage} />
-<meta name="twitter:image:alt" content={isDefaultImage ? OG_IMAGE.alt : pageTitle} />
+<meta name="twitter:image:alt" content={isDefaultImage ? OG_IMAGE.alt : socialTitle} />
 
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/webclip.png" />

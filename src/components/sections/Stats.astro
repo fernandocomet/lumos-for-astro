@@ -1,0 +1,66 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import type { HeadingLevel } from "./types.ts";
+
+export interface StatItem {
+  /** The figure, e.g. "20+". Only real, documented numbers. */
+  value: string;
+  label: string;
+}
+
+interface Props {
+  items: StatItem[];
+  /** Optional visible heading. Without it the list gets `ariaLabel`. */
+  heading?: string | null;
+  headingLevel?: HeadingLevel;
+  ariaLabel?: string;
+  /** Items reveal from below with a stagger as they enter the viewport. */
+  reveal?: boolean;
+}
+
+const { items, heading, headingLevel = "h2", ariaLabel = "Key figures", reveal = false } = Astro.props;
+const stats = items.filter((s) => s.value && s.label);
+---
+
+{stats.length > 0 && (
+  <Section class="stats" data-reveal-group={reveal ? "" : undefined}>
+    {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
+    <dl class="stats_list" aria-label={heading ? undefined : ariaLabel}>
+      {stats.map((s) => (
+        <div class="stats_item" data-reveal={reveal ? "group" : undefined}>
+          <dt class="stats_value text-style-display">{s.value}</dt>
+          <dd class="stats_label"><Paragraph tag="span" maxWidth={30}>{s.label}</Paragraph></dd>
+        </div>
+      ))}
+    </dl>
+  </Section>
+)}
+
+<script>
+  import "@/scripts/reveal.ts";
+</script>
+
+<style is:global>
+  @layer components {
+    .stats_list {
+      display: grid;
+      gap: var(--space-6);
+      width: 100%;
+      margin: 0;
+      @media (width >= 30rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      @media (width >= 62rem) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stats_item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+      border-top: 1px solid currentColor;
+      border-top-color: color-mix(in srgb, currentColor 20%, transparent);
+    }
+    .stats_value { margin: 0; }
+    .stats_label { margin: 0; }
+  }
+</style>

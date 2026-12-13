@@ -2,7 +2,7 @@
 import MediaText from "./MediaText.astro";
 import Heading from "@/components/typography/Heading.astro";
 import Paragraph from "@/components/typography/Paragraph.astro";
-import type { HeadingLevel, MediaDisplay, MediaImage } from "./types.ts";
+import type { HeadingLevel, MediaDisplay, MediaImage, SectionButton } from "./types.ts";
 
 interface Props extends MediaDisplay {
   title: string;
@@ -14,6 +14,8 @@ interface Props extends MediaDisplay {
   lead?: string | null;
   text?: string | null;
   image?: MediaImage | null;
+  /** Buttons after the text: one primary (the view's main action) and optional secondaries. */
+  button?: SectionButton | SectionButton[] | null;
   headingLevel?: HeadingLevel;
   /** Scramble the tag, title, subtitle, lead, then text (fast long mode), in sequence on page load. */
   scramble?: boolean;
@@ -22,7 +24,7 @@ interface Props extends MediaDisplay {
 }
 
 const {
-  title, tag, subtitle, lead, text, image,
+  title, tag, subtitle, lead, text, image, button,
   headingLevel = "h1", ratio, fit, imageBackground,
   scramble = false, revealImage = false,
 } = Astro.props;
@@ -42,6 +44,7 @@ const textAttrs = { ...load(!!text), ...(scramble && text ? { "data-scramble-lon
   tag={tag}
   title={title}
   image={image}
+  button={button}
   headingLevel={headingLevel}
   titleVariant="display"
   imagePriority

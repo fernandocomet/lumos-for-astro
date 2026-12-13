@@ -22,7 +22,8 @@ export interface SocialItem {
 }
 
 export const mainLinks: NavItem[] = [
-  { label: "Services", href: "/services/" },
+  { label: "Consultancy", href: "/consultancy/" },
+  { label: "Web & AI", href: "/services/" },
   { label: "Work", href: "/work/" },
   { label: "About", href: "/about/" },
   { label: "FAQ", href: "/faq/" },

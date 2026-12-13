@@ -33,7 +33,7 @@ const description = trimDescription(service.heroContent);
   preconnectSanity={!!service.heroImage?.asset}
   extraSchema={[
     serviceSchema(title, `/services/${service.slug}/`, description),
-    breadcrumbs([["Services", "/services/"], [title, `/services/${service.slug}/`]]),
+    breadcrumbs([["Web & AI", "/services/"], [title, `/services/${service.slug}/`]]),
   ]}
 >
   <HeroMedia

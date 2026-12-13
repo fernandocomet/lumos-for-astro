@@ -7,14 +7,14 @@
       "sha256": "bbd5d457c8c2a11255f5aa742b31121f0591e0cb3e0b799459f0f32f3a03fc59"
     },
     {
-      "bytes": 30473,
+      "bytes": 34649,
       "path": "changelog.md",
-      "sha256": "39df5713825d9461884ab53fa6b035430d5b3be41b4b8205403142a146319dc2"
+      "sha256": "a488d9cb5e3cbc78088c6a2837b7edb71a4d24ec624ee7c8fbc8323ae5248c79"
     },
     {
-      "bytes": 1623,
+      "bytes": 1833,
       "path": "rules.md",
-      "sha256": "465ee0c1c428ad0190c8d173d59fd80df8a9e256e1448acbe5f3c9b642767b75"
+      "sha256": "d7cdd3d2b6f9b1cd3ef499170a926b6337100e3f3b64dd3c60e7d5ead1679014"
     },
     {
       "bytes": 81,
@@ -22,9 +22,9 @@
       "sha256": "6c1f1bd178762d8a68deec1945bf2dcd24c6cd017fe9638d23d93f98c4d9091b"
     },
     {
-      "bytes": 571,
+      "bytes": 731,
       "path": "strategy/positioning.md",
-      "sha256": "98abf602f927c52065b5561d9b236c832879170f423238ac5c7c54b1a3c224dc"
+      "sha256": "6c4fd02ba6dc770f2995f42ffbf34bf4727dad9d2c72de432ef2d1845e48dfc0"
     },
     {
       "bytes": 1068,

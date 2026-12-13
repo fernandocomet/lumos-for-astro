@@ -25,7 +25,7 @@
       aspect-ratio: var(--_ratio);
       & > :is(img, .image, video) { height: 100%; }
     }
-    &.is-cover > :is(img, .image, video) { object-fit: cover; }
+    &.is-cover > :is(img, .image, video) { object-fit: cover; object-position: var(--_position, center); }
     /* No radius on the image itself, so a letterboxed image isn't clipped. */
     &.is-contain > :is(img, .image, video) {
       object-fit: contain;

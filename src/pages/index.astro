@@ -7,6 +7,7 @@ import MediaText from "@/components/sections/MediaText.astro";
 import Video from "@/components/sections/Video.astro";
 import WorksCollection from "@/components/sections/WorksCollection.astro";
 import Marquee from "@/components/sections/Marquee.astro";
+import CardGrid from "@/components/sections/CardGrid.astro";
 import CTA from "@/components/sections/CTA.astro";
 import type { MediaImage } from "@/components/sections/types.ts";
 import { sanityFetch, withSlug } from "@/lib/sanity.ts";
@@ -59,18 +60,26 @@ const expertise = [
 ---
 
 <Layout
-  title="Fernando Comet | Design Engineer"
-  description="Fernando Comet, freelance Design Engineer. I help agencies and startups ship fast, accessible sites, from Webflow to Astro, with AI in the workflow."
+  title="Fernando Comet | Consultant & Design Engineer"
+  description="Fernando Comet: content, knowledge and research consultant, and Certified Webflow Expert building fast, accessible, AI-ready websites in Webflow and Astro."
   extraSchema={[person, website]}
 >
   <HeroValueProp
     headingLevel="h1"
-    tag="Freelance Design Engineer"
-    title="I am Fernando Comet, your AI-powered Design Engineer."
-    subtitle="I help agencies and startups ship fast, accessible sites, from Webflow to Astro, with AI in the workflow from day one."
+    tag="Consultant & Design Engineer"
+    title="Content, research and digital systems, with AI"
+    subtitle="I'm Fernando Comet. I help organizations explain what they do, learn from what they build and put AI to work, as a consultant in content, knowledge and research, and as a Certified Webflow Expert."
     image={heroImage}
     scramble
     revealImage
+  />
+
+  <CardGrid
+    columns={2}
+    sections={[
+      { title: "Consultancy", content: "Content, knowledge & research for digital transformation programs.", link: "/consultancy/" },
+      { title: "Web & AI Engineering", content: "Fast, accessible, AI-ready websites in Webflow and Astro.", link: "/services/" },
+    ]}
   />
 
   <ServicesGrid services={services} variant="slider" label="Services" heading="What I build" reveal />

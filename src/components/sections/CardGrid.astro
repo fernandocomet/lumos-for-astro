@@ -5,14 +5,22 @@ import Paragraph from "@/components/typography/Paragraph.astro";
 import type { Section as SectionData } from "@/lib/queries.ts";
 import { childLevel, type HeadingLevel } from "./types.ts";
 
+type CardItem = Pick<SectionData, "title" | "content"> & {
+  tag?: string | null;
+  /** Optional URL: makes the whole card a link (title is the link text). */
+  link?: string;
+};
+
 interface Props {
-  sections: SectionData[];
+  sections: CardItem[];
   /** Optional heading, e.g. "My approach". */
   heading?: string | null;
   headingLevel?: HeadingLevel;
+  /** Fixed column count on wide screens (stacks to one on mobile). Default: auto-fill. */
+  columns?: 2;
 }
 
-const { sections, heading, headingLevel = "h2" } = Astro.props;
+const { sections, heading, headingLevel = "h2", columns } = Astro.props;
 const items = sections.filter((s) => s.title || s.content);
 const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
 ---
@@ -20,14 +28,43 @@ const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
 {items.length > 0 && (
   <Section class="card-grid-section">
     {heading && <Heading tag={headingLevel} variant="h2">{heading}</Heading>}
-    <ul class="card-grid" role="list">
+    <ul class:list={["card-grid", columns === 2 && "is-two-col"]} role="list">
       {items.map((s) => (
-        <li class="section-card card-grid_item">
+        <li class:list={["section-card card-grid_item", s.link && "is-linked"]}>
           {s.tag && <span class="section-tag">{s.tag}</span>}
-          {s.title && <Heading tag={itemLevel} variant="h4">{s.title}</Heading>}
+          {s.title && (
+            <Heading tag={itemLevel} variant="h4">
+              {s.link ? <a class="card-grid_link" href={s.link}>{s.title}</a> : s.title}
+            </Heading>
+          )}
           {s.content && <Paragraph>{s.content}</Paragraph>}
+          {s.link && <span class="card-grid_arrow" aria-hidden="true">→</span>}
         </li>
       ))}
     </ul>
   </Section>
 )}
+
+<style>
+  @layer components {
+    .card-grid.is-two-col {
+      @media (width >= 48rem) { grid-template-columns: repeat(2, 1fr); }
+    }
+    .card-grid_item.is-linked {
+      position: relative;
+      transition: border-color 0.2s ease;
+      &:hover { border-color: var(--text); }
+      &:has(.card-grid_link:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+    }
+    .card-grid_link {
+      color: inherit;
+      text-decoration: none;
+      &::after { content: ""; position: absolute; inset: 0; }
+      &:focus-visible { outline: none; }
+    }
+    .card-grid_arrow { color: var(--text-2); }
+    @media (prefers-reduced-motion: reduce) {
+      .card-grid_item.is-linked { transition: none; }
+    }
+  }
+</style>

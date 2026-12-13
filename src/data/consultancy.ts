@@ -1,0 +1,229 @@
+/**
+ * Content for /consultancy/. Source copy: assets-src/consultancy-copy.md.
+ * Local data, not Sanity: Consultancy isn't a service and doesn't appear in ServicesGrid.
+ * British spelling on this page is intentional.
+ */
+import type { LocalMedia, MediaRatio, SectionButton } from "@/components/sections/types.ts";
+import type { StatItem } from "@/components/sections/Stats.astro";
+import type { FaqItem } from "@/components/sections/FAQAccordion.astro";
+import { socialLinks } from "./navigation.ts";
+
+import heroImg from "@/assets/consultancy/hero.jpg";
+import problemImg from "@/assets/consultancy/the-problem.jpg";
+import commsImg from "@/assets/consultancy/communications-content-strategy.jpg";
+import knowledgeImg from "@/assets/consultancy/knowledge-management-research.jpg";
+import aiAdoptionImg from "@/assets/consultancy/responsible-ai-adoption.jpg";
+import howImg from "@/assets/consultancy/how-i-work.jpg";
+import judgementImg from "@/assets/consultancy/ai-with-judgement.png";
+import backgroundImg from "@/assets/consultancy/background-portrait.jpg";
+
+/** Same contact channel as the rest of the site (LinkedIn). No email in code. */
+const contactHref = socialLinks.find((l) => l.label === "LinkedIn")!.href;
+
+// Photos are decorative (alt="") except the portrait.
+const img = (src: ImageMetadata, alt: string): LocalMedia => ({ kind: "local", src, alt });
+
+export const consultancySeo = {
+  path: "/consultancy/",
+  title: "Content, Knowledge & Research Consultant | Fernando Comet",
+  description:
+    "Content, knowledge management and research for digital transformation programmes, with responsible AI. Remote, in English and Spanish.",
+  ogTitle: "Content, Knowledge & Research for Digital Transformation",
+  serviceName: "Content, Knowledge & Research Consultancy",
+  breadcrumb: "Consultancy",
+  serviceType: "Content, knowledge management and research consultancy",
+  areaServed: "Worldwide",
+  availableLanguage: ["en", "es"],
+  audience: ["Development banks", "International organisations", "Governments"],
+  catalogName: "Consultancy services",
+};
+
+/** Consultancy topics, added to the site Person's knowsAbout. */
+export const consultancyTopics = [
+  "Content strategy",
+  "Knowledge management",
+  "Applied research",
+  "Responsible AI adoption",
+  "Digital transformation",
+];
+
+export const consultancyHero = {
+  tag: "Consultancy",
+  title: "Content, knowledge & research for digital transformation",
+  text: "I help digital transformation programmes explain what they do, capture what they learn and put AI to work responsibly. I work with development banks, international organisations, governments and the teams that support them.",
+  image: img(heroImg, ""),
+  buttons: [
+    { label: "Let's talk", href: contactHref, external: true, emphasis: "primary" },
+    { label: "See services", href: "#services", emphasis: "secondary" },
+  ] satisfies SectionButton[],
+};
+
+/** Entry product of a service. Feeds the "Start with" paragraph and the Offer in the JSON-LD. */
+export interface ConsultancyOffer {
+  name: string;
+  description: string;
+}
+const startWith = (o: ConsultancyOffer) => `Start with: ${o.name}. ${o.description}`;
+const offerComms: ConsultancyOffer = {
+  name: "Communications Diagnostic",
+  description: "In about a week: a review of what exists, team interviews, audiences and key messages, and a prioritised six-month plan.",
+};
+const offerLessons: ConsultancyOffer = {
+  name: "Lessons Learned Sprint",
+  description: "In about two weeks, from 10 to 30 reports to a structured lessons base, an executive synthesis and two or three publishable cases.",
+};
+const offerWorkshop: ConsultancyOffer = {
+  name: "AI Workshop",
+  description: "Half a day or a full day, built on your own use case, with a basic responsible-use guide. Or go further with a 4–8 week AI Adoption Programme.",
+};
+
+export interface ConsultancySection {
+  id?: string;
+  tag: string;
+  title: string;
+  text: string[];
+  list?: string[];
+  ordered?: boolean;
+  button?: SectionButton;
+  /** Set on the three service sections: the entry product. */
+  offer?: ConsultancyOffer;
+  image: LocalMedia;
+  /** Fixed crop ratio (MediaText option), e.g. for portrait photos. */
+  ratio?: MediaRatio;
+  /** Focal point for the crop (CSS object-position). */
+  imagePosition?: string;
+}
+
+/** Image sections before the numbers. */
+export const consultancySections: ConsultancySection[] = [
+  {
+    tag: "The problem",
+    title: "Good programmes deserve to be understood",
+    text: [
+      "Digital transformation is technical, slow and easy to misread. Citizens don't see what they gain. Officials don't adopt what they don't understand. Funders can't find the results. And the lessons learned end up buried in reports nobody opens.",
+      "I work on that gap: between what a programme does and what people understand, between what a team learns and what the next project uses.",
+    ],
+    image: img(problemImg, ""),
+  },
+  {
+    id: "services",
+    tag: "How I can help · 01",
+    title: "Communications & Content Strategy",
+    text: [
+      "Helping digital transformation programmes explain what they do, to the right people, at the right time.",
+      "Audience and message mapping, communication plans tied to project milestones, institutional content (articles, blogs, case studies, talking points, presentations, infographics), web content architecture and communication indicators.",
+      startWith(offerComms),
+    ],
+    offer: offerComms,
+    image: img(commsImg, ""),
+  },
+  {
+    tag: "How I can help · 02",
+    title: "Knowledge Management & Applied Research",
+    text: [
+      "Turning project results, evaluations and evidence into knowledge people actually use.",
+      "Evidence synthesis and good-practice scans, case studies, policy briefs and technical notes, structured lessons-learned repositories, stakeholder maps, and technical material translated for executive audiences. AI-assisted, always human-reviewed.",
+      startWith(offerLessons),
+    ],
+    offer: offerLessons,
+    image: img(knowledgeImg, ""),
+  },
+  {
+    tag: "How I can help · 03",
+    title: "Responsible AI Adoption",
+    text: [
+      "Helping teams put AI to work with judgement: practical workflows, clear guidelines, real skills.",
+      "Hands-on workshops for communications and knowledge teams, AI-assisted workflows for research, writing and content management, responsible-use guidelines tailored to your organisation, and follow-up support.",
+      startWith(offerWorkshop),
+    ],
+    offer: offerWorkshop,
+    image: img(aiAdoptionImg, ""),
+  },
+  {
+    tag: "How I work",
+    title: "From listening to handing over",
+    text: [],
+    list: [
+      "Listen. I start with your team, your audiences and what already exists. No templates imposed from outside.",
+      "Research. Documents, data and evidence, synthesised so decisions rest on something solid.",
+      "Build. Plans, content and knowledge products, written for the people who will use them.",
+      "Hand over. Clear formats, documentation and training, so your team can keep going without me.",
+    ],
+    ordered: true,
+    image: img(howImg, ""),
+    ratio: "4/5",
+  },
+  {
+    tag: "Responsible AI",
+    title: "AI with judgement",
+    text: ["I use AI every day to research, structure and produce faster. These principles come with it:"],
+    list: [
+      "Human judgement first. AI drafts and organises; people decide, check and sign.",
+      "Your data stays protected. No confidential information goes into AI tools without your organisation's approval.",
+      "Sources you can check. Every claim traces back to a document you can open.",
+      "Transparency. I tell you where and how AI was used in each deliverable.",
+    ],
+    image: img(judgementImg, ""),
+  },
+];
+
+export const consultancyStats: StatItem[] = [
+  { value: "20+", label: "years in digital communication, design and technology" },
+  { value: "30,000+", label: "items in the largest content architecture I have led" },
+  { value: "6", label: "schools where I have trained adult professionals: KSchool, Universidad Europea, Neoland, ThePowerMBA, Ironhack and NorthCamp" },
+  { value: "2", label: "working languages: Spanish (native) and English (professional)" },
+];
+
+/** Image section after the numbers. */
+export const consultancyBackground: ConsultancySection = {
+  tag: "Background",
+  title: "A communicator who understands the systems",
+  text: [
+    "I started in digital design and front-end development in 2003, spent eight years explaining AdTech to global brands and agencies, led enterprise web platforms for international clients and taught hundreds of students. Along the way, studies in business administration, philosophy and theology gave me a habit I still rely on: asking what technology is for.",
+    "Today I bring all of that to consultancy: clear communication, structured knowledge and research you can trust, with AI used responsibly at every step.",
+  ],
+  button: { label: "More about me", href: "/about/" },
+  image: img(backgroundImg, "Portrait of Fernando Comet"),
+  ratio: "4/5",
+  imagePosition: "center 30%",
+};
+
+export const consultancyFaqs: FaqItem[] = [
+  {
+    _id: "consultancy-contracts",
+    question: "What kind of contracts do you work with?",
+    answer:
+      "Individual consultancy contracts, product-based contracts with development banks and international organisations, and expert roles within framework contracts led by consulting firms. For private organisations, fixed-price packages or a monthly retainer.",
+  },
+  {
+    _id: "consultancy-remote",
+    question: "Do you work remotely?",
+    answer:
+      "Yes. I am based in Madrid and work remotely with teams in Europe, the Americas and beyond. I travel for workshops and missions when needed.",
+  },
+  {
+    _id: "consultancy-languages",
+    question: "In which languages?",
+    answer: "Spanish and English, written and spoken. I produce content natively in both.",
+  },
+  {
+    _id: "consultancy-confidential",
+    question: "How do you handle confidential information?",
+    answer:
+      "Carefully. I sign and respect confidentiality agreements, and I never use client material or data in public work, portfolios or AI tools without written permission.",
+  },
+  {
+    _id: "consultancy-websites",
+    question: "Do you still build websites?",
+    answer:
+      "Yes, selectively. As a Certified Webflow Expert I take on web and AI engineering projects: CMS architecture, migrations, accessibility and AI-ready sites.",
+    link: { label: "See my web services →", href: "/services/" },
+  },
+];
+
+export const consultancyCta = {
+  title: "Let's talk about your programme",
+  text: "Tell me what you need to explain, document or improve. I'll reply within two working days with a first idea of how I can help.",
+  buttonLabel: "Let's talk on LinkedIn",
+  buttonHref: contactHref,
+};

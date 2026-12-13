@@ -1,5 +1,6 @@
 import { SITE_NAME, SITE_URL, SITE_DESCRIPTION, OG_IMAGE } from "../consts.ts";
 import { socialLinks } from "../data/navigation.ts";
+import { consultancyTopics } from "../data/consultancy.ts";
 
 const abs = (path: string) => new URL(path, SITE_URL).href;
 
@@ -7,15 +8,28 @@ export const PERSON_ID = abs("/#person");
 
 export const WEBSITE_ID = abs("/#website");
 
+/** Web & AI Engineering topics, as documented on /services/ and in llms.txt. */
+const webTopics = [
+  "Webflow",
+  "Astro",
+  "Web performance",
+  "Web accessibility",
+  "Technical SEO",
+  "AI-assisted web development",
+];
+
 /** Full Person definition. Output once, on Home. Every other page references PERSON_ID. */
 export const person = {
   "@type": "Person",
   "@id": PERSON_ID,
   name: SITE_NAME,
-  jobTitle: "Design Engineer",
+  jobTitle: "Content, Knowledge & Research Consultant and Design Engineer",
+  description:
+    "Consultant in content, knowledge management and research for digital transformation programs, and Certified Webflow Expert building fast, accessible, AI-ready websites.",
   url: abs("/"),
   image: abs(OG_IMAGE.src),
   sameAs: socialLinks.map((l) => l.href),
+  knowsAbout: [...consultancyTopics, ...webTopics],
 };
 
 /** References to the single Person and WebSite nodes. */
@@ -31,12 +45,51 @@ export const website = {
   publisher: personRef,
 };
 
-export const service = (name: string, url: string, description?: string) => ({
+export interface ServiceExtras {
+  serviceType?: string;
+  areaServed?: string;
+  availableLanguage?: string[];
+  /** Audience types, e.g. "Governments". */
+  audience?: string[];
+  hasOfferCatalog?: ReturnType<typeof offerCatalog>;
+}
+
+export const service = (name: string, url: string, description?: string, extras: ServiceExtras = {}) => ({
   "@type": "Service",
   name,
   url: abs(url),
   ...(description && { description }),
   provider: personRef,
+  ...(extras.serviceType && { serviceType: extras.serviceType }),
+  ...(extras.areaServed && { areaServed: { "@type": "Place", name: extras.areaServed } }),
+  ...(extras.availableLanguage?.length && { availableLanguage: extras.availableLanguage }),
+  ...(extras.audience?.length && {
+    audience: extras.audience.map((audienceType) => ({ "@type": "Audience", audienceType })),
+  }),
+  ...(extras.hasOfferCatalog && { hasOfferCatalog: extras.hasOfferCatalog }),
+});
+
+/** OfferCatalog of sub-services, each with its entry product as an Offer (no price). */
+export const offerCatalog = (
+  name: string,
+  items: { name: string; description?: string; offer: { name: string; description?: string } }[],
+) => ({
+  "@type": "OfferCatalog",
+  name,
+  itemListElement: items.map((s) => ({
+    "@type": "Service",
+    name: s.name,
+    ...(s.description && { description: s.description }),
+    provider: personRef,
+    offers: {
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: s.offer.name,
+        ...(s.offer.description && { description: s.offer.description }),
+      },
+    },
+  })),
 });
 
 /** FAQPage from the same items the FAQ accordion shows (same filter: question and answer both set).

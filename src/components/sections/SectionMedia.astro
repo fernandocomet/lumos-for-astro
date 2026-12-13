@@ -13,6 +13,8 @@ interface Props {
   ratio?: MediaRatio;
   /** Only used with `ratio`. "cover" crops to fill, "contain" shows the whole image. */
   fit?: MediaFit;
+  /** Focal point for a cropped image (CSS object-position). Defaults to center. */
+  position?: string;
   /** Opt-in surface colour behind the image. Off by default. */
   background?: boolean;
   priority?: boolean;
@@ -26,6 +28,7 @@ const {
   image,
   ratio,
   fit = "cover",
+  position,
   background = false,
   priority = false,
   sizes,
@@ -34,7 +37,9 @@ const {
 } = Astro.props;
 
 const fixed = ratio && ratio !== "natural";
-const style = fixed ? `--_ratio: ${ratio.replace("/", " / ")}` : undefined;
+const style = fixed
+  ? [`--_ratio: ${ratio.replace("/", " / ")}`, position && `--_position: ${position}`].filter(Boolean).join("; ")
+  : undefined;
 ---
 
 {image && (

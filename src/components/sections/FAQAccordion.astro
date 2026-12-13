@@ -4,8 +4,11 @@ import Heading from "@/components/typography/Heading.astro";
 import type { Faq } from "@/lib/queries.ts";
 import { childLevel, type HeadingLevel } from "./types.ts";
 
+/** An FAQ with an optional link shown after the answer (not part of the FAQPage answer text). */
+export type FaqItem = Faq & { link?: { label: string; href: string } | null };
+
 interface Props {
-  items: Faq[];
+  items: FaqItem[];
   heading?: string | null;
   headingLevel?: HeadingLevel;
   /** Heading scrambles and question rows reveal from below with a stagger as they enter the viewport. */
@@ -60,6 +63,7 @@ const parse = (text: string): Block[] => {
                 <p>{b.lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
               ),
             )}
+            {f.link && <p><a href={f.link.href}>{f.link.label}</a></p>}
           </div>
         </details>
       ))}

@@ -2,7 +2,7 @@
 export const SITE_NAME = "Fernando Comet";
 /** Fallback meta description for pages that don't set their own. */
 export const SITE_DESCRIPTION =
-  "Fernando Comet, freelance Design Engineer. I help agencies and startups ship fast, accessible sites, from Webflow to Astro, with AI in the workflow.";
+  "Fernando Comet: content, knowledge and research consultant, and Certified Webflow Expert building fast, accessible, AI-ready websites in Webflow and Astro.";
 /** Canonical origin. Resolves canonical URLs, social images, and the sitemap. */
 export const SITE_URL = "https://www.fernandocomet.com";
 /** BCP 47 locale tag used to format dates and numbers. */

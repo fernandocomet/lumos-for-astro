@@ -5,7 +5,7 @@ sections:
     confirmedAt: "2026-11-27T11:11:42.597Z"
   always:
     origin: authored
-    confirmedAt: "2026-11-27T11:11:42.597Z"
+    confirmedAt: "2026-12-13T15:09:02.812Z"
 ---
 # Rules
 
@@ -25,6 +25,7 @@ sections:
 - Meet basic accessibility: ordered semantic headings, alt text on images, visible focus states, AA color contrast.
 - Use secondary (`#8A381C`) instead of primary for text links and colored text on white.
 - Ask before adding dependencies, scripts or tracking, or changing brand system files.
+- Pages only compose components: no raw section markup in page files. If a section needs something a component doesn't support, extend the component (or create a new one) instead of writing markup in the page.
 
 ## Never
 

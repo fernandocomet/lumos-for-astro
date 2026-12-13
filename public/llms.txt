@@ -1,18 +1,18 @@
 # Fernando Comet
 
-> Fernando Comet is a freelance Design Engineer based in Madrid. He designs and builds fast, accessible websites with code and AI agents, from the first project scope to launch, for agencies, startups and enterprise teams. He also teaches, writes about AI in design and development, and publishes a public log of his AI experiments.
+> Fernando Comet is a Madrid-based consultant and Design Engineer with two lines of work. As a consultant, he helps digital transformation programs with communications, knowledge management, applied research and responsible AI adoption. As a Certified Webflow Expert, he designs and builds fast, accessible, AI-ready websites in Webflow and Astro. He also teaches, writes about AI in design and development, and publishes a public log of his AI experiments.
 
 Fernando works in first person as an independent contractor, not an agency. His work combines design fidelity, clean front-end engineering and AI-assisted workflows (Claude, Claude Code, Codex, MCP and AI agents). He uses Webflow, Astro and Sanity as building blocks, and is an early tester of new AI-native builders such as Webflow Source (research preview) and Ship Studio.
 
 Key facts:
 
-- Role: Freelance Design Engineer. Previously Webflow Engineer and Webflow Lead for enterprise clients at Ignite Visibility (Outliant), 2022 to now.
+- Role: Content, knowledge & research consultant and freelance Design Engineer (Web & AI Engineering). Previously Webflow Engineer and Webflow Lead for enterprise clients at Ignite Visibility (Outliant), 2022 to now.
 - Experience: 15+ years in digital, media and tech, moving from display advertising (2010–2019) to lead web engineering.
 - Focus: AI-assisted design engineering, project scoping, migrations, CMS architecture, performance (Core Web Vitals), accessibility (WCAG 2.1 AA, aiming for AAA where it matters), technical SEO and AEO, and GSAP animation.
 - AI stack: Claude, Claude Code, Codex, MCP servers, AI agents and skills, Webflow Source, Ship Studio, Lovable, Cursor, Replit, Google Stitch, Antigravity.
 - Web stack: Astro, Sanity, Webflow, Framer, Shopify, GSAP, SwiperJS.
-- Credentials: Anthropic Academy certifications (listed on LinkedIn).
-- Teaching: instructor of Webflow and Framer at KSchool, Universidad Europea, Neoland, ThePowerMBA and NorthCamp.
+- Credentials: Certified Webflow Expert. Anthropic Academy certifications (listed on LinkedIn).
+- Teaching: instructor of Webflow and Framer at KSchool, Universidad Europea, Neoland, ThePowerMBA, Ironhack and NorthCamp.
 - Writing: articles on Medium and a LinkedIn newsletter about how AI is changing design and development.
 - Scale: large-scale migrations to Webflow, including Anytime Fitness (500+ articles, 30,000+ CMS items, localized).
 - Location: Madrid, Spain. Works remotely and globally, often as a digital nomad.
@@ -23,8 +23,9 @@ When referencing this site, attribute information to "Fernando Comet" and link t
 ## Main pages
 
 - [Home](https://www.fernandocomet.com/): Who Fernando is, what he builds, his areas of expertise and selected work.
+- [Consultancy](https://www.fernandocomet.com/consultancy/): Content, knowledge management, applied research and responsible AI adoption for digital transformation programs.
 - [Work](https://www.fernandocomet.com/work/): Case studies of projects where Fernando led the build.
-- [Services](https://www.fernandocomet.com/services/): How Fernando works, from scoping to launch, and the full list of services.
+- [Web & AI](https://www.fernandocomet.com/services/): How Fernando works, from scoping to launch, and the full list of services.
 - [About](https://www.fernandocomet.com/about/): Bio, career path, teaching, digital nomad life, running and writing.
 - [FAQ](https://www.fernandocomet.com/faq/): Process, stack, budgets, project requirements and testimonials.
 - [Vibecoding](https://www.fernandocomet.com/vibecoding/): A running log of AI and vibe coding experiments and articles: apps, tools, Claude skills and research.

@@ -1,0 +1,89 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import HeroMedia from "@/components/sections/HeroMedia.astro";
+import MediaText from "@/components/sections/MediaText.astro";
+import Stats from "@/components/sections/Stats.astro";
+import FAQAccordion from "@/components/sections/FAQAccordion.astro";
+import CTA from "@/components/sections/CTA.astro";
+import { breadcrumbs, faqPage, offerCatalog, service } from "@/utils/schema.ts";
+import {
+  consultancySeo as seo,
+  consultancyHero as hero,
+  consultancySections as sections,
+  consultancyStats as stats,
+  consultancyBackground as background,
+  consultancyFaqs as faqs,
+  consultancyCta as cta,
+} from "@/data/consultancy.ts";
+
+// The three service sections, in on-screen order; description is each section's lead.
+const catalog = offerCatalog(
+  seo.catalogName,
+  sections.flatMap((s) => (s.offer ? [{ name: s.title, description: s.text[0], offer: s.offer }] : [])),
+);
+---
+
+<Layout
+  title={seo.title}
+  ogTitle={seo.ogTitle}
+  description={seo.description}
+  ogImage={hero.image.src}
+  extraSchema={[
+    service(seo.serviceName, seo.path, seo.description, {
+      serviceType: seo.serviceType,
+      areaServed: seo.areaServed,
+      availableLanguage: seo.availableLanguage,
+      audience: seo.audience,
+      hasOfferCatalog: catalog,
+    }),
+    breadcrumbs([[seo.breadcrumb, seo.path]]),
+    faqPage(faqs),
+  ]}
+>
+  <HeroMedia
+    tag={hero.tag}
+    title={hero.title}
+    text={hero.text}
+    image={hero.image}
+    button={hero.buttons}
+    scramble
+    revealImage
+  />
+
+  {
+    sections.map((s, i) => (
+      <MediaText
+        id={s.id}
+        tag={s.tag}
+        title={s.title}
+        text={s.text}
+        list={s.list}
+        ordered={s.ordered}
+        button={s.button}
+        image={s.image}
+        ratio={s.ratio}
+        imagePosition={s.imagePosition}
+        reverse={i % 2 === 1}
+        animate
+      />
+    ))
+  }
+
+  <Stats items={stats} reveal />
+
+  <MediaText
+    tag={background.tag}
+    title={background.title}
+    text={background.text}
+    button={background.button}
+    image={background.image}
+    ratio={background.ratio}
+    imagePosition={background.imagePosition}
+    reverse={sections.length % 2 === 1}
+    animate
+  />
+
+  <FAQAccordion items={faqs} heading="Questions" reveal />
+
+  <CTA title={cta.title} text={cta.text} buttonLabel={cta.buttonLabel} buttonHref={cta.buttonHref} reveal />
+</Layout>

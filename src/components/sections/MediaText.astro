@@ -14,7 +14,12 @@ interface Props extends MediaDisplay {
   /** One paragraph, or a list rendered as separate paragraphs. */
   text?: string | string[] | null;
   tag?: string | null;
-  button?: Btn | null;
+  /** One button, or several in a row (at most one primary per view). */
+  button?: Btn | Btn[] | null;
+  /** List rendered after the paragraphs. */
+  list?: string[] | null;
+  /** Render `list` as a numbered list (steps). Defaults to a bulleted list. */
+  ordered?: boolean;
   /** Image on the left on desktop. Reading order stays text first. */
   reverse?: boolean;
   headingLevel?: HeadingLevel;
@@ -37,15 +42,18 @@ interface Props extends MediaDisplay {
 }
 
 const {
-  image, title, text, tag, button,
+  image, title, text, tag, button, list, ordered = false,
   reverse = false, headingLevel = "h2", titleVariant, align = "center", centered = false,
-  ratio, fit, imageBackground = false, imagePriority = false, class: className, id, animate = false,
+  ratio, fit, imagePosition, imageBackground = false, imagePriority = false, class: className, id, animate = false,
   scrambleOnLoad = false, revealImage = false,
 } = Astro.props;
 const load = scrambleOnLoad ? "load" : undefined;
 
 const paragraphs = (Array.isArray(text) ? text : text ? [text] : []).filter(Boolean);
-const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.has("default");
+const buttons = (Array.isArray(button) ? button : button ? [button] : []).filter(Boolean);
+const items = (list ?? []).filter(Boolean);
+const ListTag = ordered ? "ol" : "ul";
+const hasText = title || paragraphs.length > 0 || items.length > 0 || tag || buttons.length > 0 || Astro.slots.has("default");
 ---
 
 {(image || hasText) && (
@@ -62,8 +70,13 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
               {paragraphs.map((p) => <Paragraph maxWidth={60} data-scramble-item={animate ? "long" : undefined}>{p}</Paragraph>)}
             </div>
           )}
+          {items.length > 0 && (
+            <ListTag class:list={["media-text_list", ordered && "is-ordered"]}>
+              {items.map((item) => <li><Paragraph tag="span" maxWidth={60} data-scramble-item={animate ? "long" : undefined}>{item}</Paragraph></li>)}
+            </ListTag>
+          )}
           <slot />
-          {button && <ButtonWrapper data-reveal={animate ? "after-text" : undefined} data-reveal-delay={animate ? "0.15" : undefined}><SectionButton button={button} /></ButtonWrapper>}
+          {buttons.length > 0 && <ButtonWrapper class="media-text_buttons" data-reveal={animate ? "after-text" : undefined} data-reveal-delay={animate ? "0.15" : undefined}>{buttons.map((b) => <SectionButton button={b} />)}</ButtonWrapper>}
         </div>
       )}
       {image && (
@@ -73,6 +86,7 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
           image={image}
           ratio={ratio}
           fit={fit}
+          position={imagePosition}
           background={imageBackground}
           priority={imagePriority}
           sizes="(min-width: 48rem) 50vw, 100vw"
@@ -106,6 +120,8 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
     /* Image always fills its half, whatever its natural size. */
     .media-text_media { width: 100%; justify-self: stretch; }
     .media-text_media :is(img, picture, .image) { display: block; width: 100%; max-width: none; height: auto; }
+    /* Fixed ratio: the image fills the cropped box. */
+    .media-text_media.is-ratio :is(img, picture, .image) { height: 100%; }
     .media-text_content {
       display: flex;
       flex-direction: column;
@@ -116,6 +132,16 @@ const hasText = title || paragraphs.length > 0 || tag || button || Astro.slots.h
       flex-direction: column;
       gap: 1em;
     }
+    .media-text_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin-top: 1em;
+      padding-left: 1.25em;
+      &.is-ordered { list-style: decimal; }
+      &:not(.is-ordered) { list-style: disc; }
+    }
+    .media-text_buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
     .media-text_layout.is-centered {
       align-self: stretch;
       width: 100%;

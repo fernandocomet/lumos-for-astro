@@ -2,10 +2,14 @@
 export interface SeoProps {
   /** Page title. The site name is appended. */
   title?: string;
+  /** Social (Open Graph / Twitter) title when it should differ from the page title. Defaults to the page title. */
+  ogTitle?: string;
   /** Page and social description. Defaults to `SITE_DESCRIPTION`. */
   description?: string;
   /** Social image. Defaults to `/opengraph.jpg`. */
   image?: string;
+  /** Local social image, cropped to 1200×630 with astro:assets. Takes precedence over `image`. */
+  ogImage?: ImageMetadata;
   /** Preconnect to cdn.sanity.io: set on pages whose above-the-fold image comes from Sanity. */
   preconnectSanity?: boolean;
   /** Open Graph type. */
