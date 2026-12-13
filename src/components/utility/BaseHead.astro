@@ -1,6 +1,6 @@
 ---
 import { Font, getImage } from "astro:assets";
-import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, OG_IMAGE } from "@/consts.ts";
+import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, OG_IMAGE, GOOGLE_SITE_VERIFICATION } from "@/consts.ts";
 import { isNoindexRoute } from "@/utils/seo.ts";
 import { personRef, websiteRef } from "@/utils/schema.ts";
 import type { SeoProps } from "@/types.ts";
@@ -100,6 +100,8 @@ const jsonLd = schemaItems.map((item) =>
 {Astro.props.preconnectSanity && <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />}
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
+{/* Google Search Console verification: required on every build, never remove. */}
+{GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />}
 <link rel="canonical" href={canonical} />
 {isNoindex && <meta name="robots" content="noindex, nofollow" />}
 

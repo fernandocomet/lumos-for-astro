@@ -7,6 +7,9 @@ export const SITE_DESCRIPTION =
 export const SITE_URL = "https://www.fernandocomet.com";
 /** BCP 47 locale tag used to format dates and numbers. */
 export const SITE_LOCALE = "en-US";
+
+/** Google Search Console ownership token. Do not remove: Google re-checks it to keep the site verified. */
+export const GOOGLE_SITE_VERIFICATION = "qldbdvyyCs9-BYIIF4K9X5xeLBXyZpPD8fgs4Eazzrk";
 /** Default social image in public/, with its real size and alt text. */
 export const OG_IMAGE = {
   src: "/opengraph.jpg",
