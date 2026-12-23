@@ -148,6 +148,29 @@ const { render = true, navOverlap = false } = Astro.props;
       gap: 0 var(--space-6);
     }
 
+    /* Narrow phones: tighter gap and a logo that can shrink, so the toggles stay on screen. */
+    @media (width < 30rem) {
+      .nav_inner {
+        gap: 0 var(--space-3);
+      }
+      .nav_inner > .nav_logo {
+        min-width: 0;
+        flex: 0 1 auto;
+        overflow: hidden;
+      }
+      .nav_logo .logo_text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nav_inner > .motion_toggle,
+      .nav_inner > .nav_toggle {
+        margin-left: calc(var(--space-1) - var(--space-3));
+      }
+      .nav_inner > .motion_toggle {
+        margin-inline-start: calc(var(--space-1) - var(--space-3));
+      }
+    }
+
     /* Bar height */
     .nav_logo,
     .nav_toggle {
