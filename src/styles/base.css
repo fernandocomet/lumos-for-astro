@@ -240,36 +240,36 @@
 .theme-brand .theme-invert {
   color-scheme: light;
 
-  --background: var(--light-100);
-  --background-2: var(--light-200);
-  --background-3: var(--light-300);
+  --background: var(--color-surface);
+  --background-2: var(--color-background);
+  --background-3: var(--color-foam);
   --background-skeleton: color-mix(in lab, currentcolor 10%, transparent);
-  --text: var(--dark-900);
-  --text-2: var(--dark-700);
-  --border: var(--light-300);
-  --heading-accent: var(--brand-600);
+  --text: var(--color-ink);
+  --text-2: var(--color-neutral);
+  --border: var(--color-outline);
+  --heading-accent: var(--color-ink);
 
-  --selection-background: var(--text);
-  --selection-text: var(--background);
+  --selection-background: var(--color-lavender);
+  --selection-text: var(--color-ink);
 
-  --button-background: var(--brand-500);
+  --button-background: var(--color-primary);
   --button-border: var(--button-background);
-  --button-text: var(--brand-text);
-  --button-background-hover: var(--brand-600);
+  --button-text: var(--color-ink);
+  --button-background-hover: var(--color-ink);
   --button-border-hover: var(--button-background-hover);
-  --button-text-hover: var(--light-100);
+  --button-text-hover: var(--color-background);
 
   --button-2-background: transparent;
-  --button-2-border: var(--neutral-500);
-  --button-2-text: var(--text);
-  --button-2-background-hover: var(--brand-600);
-  --button-2-border-hover: var(--button-2-background-hover);
-  --button-2-text-hover: var(--light-100);
+  --button-2-border: var(--color-outline);
+  --button-2-text: var(--color-ink);
+  --button-2-background-hover: var(--color-foam);
+  --button-2-border-hover: var(--color-lavender);
+  --button-2-text-hover: var(--color-ink);
 
-  --link-text: var(--brand-600);
-  --link-border: var(--border);
-  --link-text-hover: var(--dark-900);
-  --link-border-hover: var(--brand-600);
+  --link-text: var(--color-ink);
+  --link-border: var(--color-primary);
+  --link-text-hover: var(--color-ink);
+  --link-border-hover: var(--color-ink);
 }
 
 .theme-dark,
@@ -288,9 +288,9 @@
   --selection-background: var(--text);
   --selection-text: var(--background);
 
-  --button-background: var(--brand-500);
+  --button-background: var(--color-lavender);
   --button-border: var(--button-background);
-  --button-text: var(--brand-text);
+  --button-text: var(--color-ink);
   --button-background-hover: var(--text);
   --button-border-hover: var(--button-background-hover);
   --button-text-hover: var(--background);
@@ -299,7 +299,7 @@
   --button-2-border: var(--dark-muted);
   --button-2-text: var(--text);
   --button-2-background-hover: var(--text);
-  --button-2-border-hover: var(--button-2-background-hover);
+  --button-2-border-hover: var(--color-lavender);
   --button-2-text-hover: var(--background);
 
   --link-text: var(--brand-500);
@@ -311,7 +311,7 @@
 .theme-brand {
   color-scheme: light;
 
-  --background: var(--brand-500);
+  --background: var(--color-primary);
   --background-2: color-mix(in lab, var(--background) 90%, var(--text));
   --background-3: color-mix(in lab, var(--background) 80%, var(--text));
   --background-skeleton: color-mix(in lab, currentcolor 10%, transparent);
@@ -323,12 +323,12 @@
   --selection-background: var(--text);
   --selection-text: var(--background);
 
-  --button-background: var(--brand-text);
+  --button-background: var(--color-ink);
   --button-border: var(--button-background);
-  --button-text: var(--background);
-  --button-background-hover: var(--light-100);
+  --button-text: var(--color-background);
+  --button-background-hover: var(--color-background);
   --button-border-hover: var(--button-background-hover);
-  --button-text-hover: var(--dark-900);
+  --button-text-hover: var(--color-ink);
 
   --button-2-background: transparent;
   --button-2-border: var(--border);

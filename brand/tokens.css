@@ -1,12 +1,22 @@
 :root {
   /* color.primary */
-  --color-primary: #da7757;
+  --color-primary: #fd754d;
   /* color.secondary */
   --color-secondary: #8a381c;
   /* color.neutral */
-  --color-neutral: #827d75;
+  --color-neutral: #52525b;
   /* color.background */
   --color-background: #ffffff;
+  /* color.ink */
+  --color-ink: #1b1b1f;
+  /* color.surface */
+  --color-surface: #f4f4f6;
+  /* color.outline */
+  --color-outline: #e4e4e7;
+  /* color.lavender */
+  --color-lavender: #c0b8e8;
+  /* color.foam */
+  --color-foam: #ece8fa;
   /* spacing.1 */
   --spacing-1: 0.25rem;
   /* spacing.2 */
@@ -41,4 +51,94 @@
   --radius-xl: 14px;
   /* radius.full */
   --radius-full: 9999px;
+  /* typography.heading-1 */
+  --typography-heading-1-font-family: Inter Tight, Helvetica, Arial, sans-serif;
+  /* typography.heading-1 */
+  --typography-heading-1-font-size: 2.25rem;
+  /* typography.heading-1 */
+  --typography-heading-1-font-weight: 800;
+  /* typography.heading-1 */
+  --typography-heading-1-line-height: 1.1;
+  /* typography.heading-1 */
+  --typography-heading-1-letter-spacing: 0px;
+  /* typography.heading-2 */
+  --typography-heading-2-font-family: Inter Tight, Helvetica, Arial, sans-serif;
+  /* typography.heading-2 */
+  --typography-heading-2-font-size: 1.875rem;
+  /* typography.heading-2 */
+  --typography-heading-2-font-weight: 600;
+  /* typography.heading-2 */
+  --typography-heading-2-line-height: 1.2;
+  /* typography.heading-2 */
+  --typography-heading-2-letter-spacing: 0px;
+  /* typography.heading-3 */
+  --typography-heading-3-font-family: Inter Tight, Helvetica, Arial, sans-serif;
+  /* typography.heading-3 */
+  --typography-heading-3-font-size: 1.5rem;
+  /* typography.heading-3 */
+  --typography-heading-3-font-weight: 600;
+  /* typography.heading-3 */
+  --typography-heading-3-line-height: 1.33;
+  /* typography.heading-3 */
+  --typography-heading-3-letter-spacing: 0px;
+  /* typography.heading-4 */
+  --typography-heading-4-font-family: Inter Tight, Helvetica, Arial, sans-serif;
+  /* typography.heading-4 */
+  --typography-heading-4-font-size: 1.25rem;
+  /* typography.heading-4 */
+  --typography-heading-4-font-weight: 600;
+  /* typography.heading-4 */
+  --typography-heading-4-line-height: 1.4;
+  /* typography.heading-4 */
+  --typography-heading-4-letter-spacing: 0px;
+  /* typography.body */
+  --typography-body-font-family: Figtree, Helvetica, Arial, sans-serif;
+  /* typography.body */
+  --typography-body-font-size: 1rem;
+  /* typography.body */
+  --typography-body-font-weight: 400;
+  /* typography.body */
+  --typography-body-line-height: 1.75;
+  /* typography.body */
+  --typography-body-letter-spacing: 0px;
+  /* typography.body-sm */
+  --typography-body-sm-font-family: Figtree, Helvetica, Arial, sans-serif;
+  /* typography.body-sm */
+  --typography-body-sm-font-size: 0.875rem;
+  /* typography.body-sm */
+  --typography-body-sm-font-weight: 400;
+  /* typography.body-sm */
+  --typography-body-sm-line-height: 1.43;
+  /* typography.body-sm */
+  --typography-body-sm-letter-spacing: 0px;
+  /* typography.label */
+  --typography-label-font-family: Figtree, Helvetica, Arial, sans-serif;
+  /* typography.label */
+  --typography-label-font-size: 0.875rem;
+  /* typography.label */
+  --typography-label-font-weight: 500;
+  /* typography.label */
+  --typography-label-line-height: 1;
+  /* typography.label */
+  --typography-label-letter-spacing: 0px;
+  /* typography.heading-5 */
+  --typography-heading-5-font-family: Inter Tight, Helvetica, Arial, sans-serif;
+  /* typography.heading-5 */
+  --typography-heading-5-font-size: 16px;
+  /* typography.heading-5 */
+  --typography-heading-5-font-weight: 400;
+  /* typography.heading-5 */
+  --typography-heading-5-line-height: 1.5;
+  /* typography.heading-5 */
+  --typography-heading-5-letter-spacing: 0px;
+  /* typography.heading-6 */
+  --typography-heading-6-font-family: Inter Tight, Helvetica, Arial, sans-serif;
+  /* typography.heading-6 */
+  --typography-heading-6-font-size: 16px;
+  /* typography.heading-6 */
+  --typography-heading-6-font-weight: 400;
+  /* typography.heading-6 */
+  --typography-heading-6-line-height: 1.5;
+  /* typography.heading-6 */
+  --typography-heading-6-letter-spacing: 0px;
 }
