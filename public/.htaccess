@@ -42,6 +42,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^cookie-policy\.html$  https://www.fernandocomet.com/cookie-policy/ [R=301,L]
   RewriteRule ^vibecoding\.html$     https://www.fernandocomet.com/vibecoding/   [R=301,L]
 
+  # Sitemap: the old /sitemap.xml -> @astrojs/sitemap's index.
+  RewriteRule ^sitemap\.xml$         https://www.fernandocomet.com/sitemap-index.xml [R=301,L]
+
   # Works: /works/<slug>.html -> /work/<slug>/
   RewriteRule ^works/anytime-fitness\.html$      https://www.fernandocomet.com/work/anytime-fitness/      [R=301,L]
   RewriteRule ^works/codon65\.html$              https://www.fernandocomet.com/work/codon65/              [R=301,L]
