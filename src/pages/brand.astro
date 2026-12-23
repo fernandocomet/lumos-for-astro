@@ -1,0 +1,899 @@
+---
+import { Image } from "astro:assets";
+import Layout from "@/layouts/BaseLayout.astro";
+import Button from "@/components/Button.astro";
+import BrandHead from "@/components/brand/BrandHead.astro";
+import BrandMark from "@/components/brand/BrandMark.astro";
+import BrandMenu from "@/components/brand/BrandMenu.astro";
+import { BRAND_CONTACT, BRAND_TAGLINE, brandChapterNumber, brandChapters } from "@/data/brand.ts";
+import redValley from "@/assets/images/about/red-valley.webp";
+import nomad from "@/assets/images/about/nomad.webp";
+import runner from "@/assets/images/about/runner.webp";
+import runnerCrop from "@/assets/images/faq/runner-crop.jpg";
+import darkProfile from "@/assets/images/home/dark-profile.webp";
+
+const surfaces = ['White', 'Foam', 'Lavender', 'Coral', 'Graphite'];
+
+const misuse = [
+  { text: "Don't stretch or squeeze it.", cls: 'is-stretched', on: 'on-white' },
+  { text: "Don't rotate or tilt it.", cls: 'is-tilted', on: 'on-white' },
+  { text: "Don't put the dark mark on a dark surface.", cls: 'is-dim', on: 'on-graphite' },
+  { text: "Don't enclose it in outlines or badges.", cls: 'is-badge', on: 'on-white' },
+];
+
+const palette = [
+  { name: 'Graphite', hex: '#1B1B1F', rgb: '27 27 31', on: 'on-graphite', use: 'Text, and the dark surface.', half: true },
+  { name: 'Coral', hex: '#FD754D', rgb: '253 117 77', on: 'on-coral', use: 'The one main action on a screen.', half: true },
+  { name: 'Lavender', hex: '#C0B8E8', rgb: '192 184 232', on: 'on-lavender', use: 'Calm surfaces, and the main button in dark mode.' },
+  { name: 'Foam', hex: '#ECE8FA', rgb: '236 232 250', on: 'on-foam', use: 'Light tinted containers.' },
+  { name: 'White', hex: '#FFFFFF', rgb: '255 255 255', on: 'on-white', use: 'Cards and content panels.' },
+];
+
+const support = [
+  { name: 'Surface', hex: '#F4F4F6', rgb: '244 244 246', on: 'on-surface', use: 'Page background, behind the white cards.' },
+  { name: 'Outline', hex: '#E4E4E7', rgb: '228 228 231', on: 'on-outline', use: 'Borders and 1px dividers.' },
+  { name: 'Neutral', hex: '#52525B', rgb: '82 82 91', on: 'on-neutral', use: 'Secondary text.' },
+];
+
+const colorRules = [
+  ['Main button', 'Coral with Graphite text, never white. On hover it turns Graphite with white text.'],
+  ['Secondary button', 'Border only. On hover it fills with Foam and the border turns Lavender.'],
+  ['Links', "Graphite with a Coral underline. Coral text on white doesn't reach AA contrast, so Coral stays in the underline."],
+  ['Dark mode', 'The main button is Lavender with Graphite text.'],
+];
+
+const scale = [
+  { name: 'Display', spec: 'Inter Tight 700 · 48 to 72px', cls: 'text-style-display' },
+  { name: 'Heading', spec: 'Inter Tight 700 · 32 to 40px', cls: 'text-style-h2' },
+  { name: 'Subheading', spec: 'Inter Tight 700 · 18 to 20px', cls: 'text-style-h5' },
+  { name: 'Body text', spec: 'Figtree 400 · 16 to 18px', cls: 'text-style-main' },
+  { name: 'Label', spec: 'Figtree 500 · 14px', cls: 'text-style-small is-medium' },
+];
+
+const principles = [
+  ['Strong light', 'Open daylight, or one light in the dark.'],
+  ['One subject', 'One person or place, clear at a glance.'],
+  ['Room to breathe', 'Leave calm space for the logo and one line.'],
+  ['No stock photos', 'No handshakes, no posed office scenes.'],
+];
+
+const grades = [
+  { src: redValley, label: 'Natural', alt: "Red and ochre slopes of Peru's Red Valley under a blue sky", position: '50% 50%' },
+  { src: runnerCrop, label: 'Natural', alt: 'Me running a half marathon by the sea, in a red shirt and visor', position: '50% 10%' },
+  { src: runner, label: 'Ember', alt: 'Dark portrait of me in warm brown tones, in running gear, shading my eyes with one hand', position: '50% 12%' },
+  { src: darkProfile, label: 'Dusk', alt: 'Dark, stylized portrait of me with pink hair, blue mirrored glasses and armor', position: '50% 35%' },
+];
+
+const lines = [
+  ['Tagline', BRAND_TAGLINE],
+  ['Contact', "Let's talk"],
+  ['Empty state', "Nothing here yet. I'm still building it."],
+];
+
+const pairs = [
+  ['Action', 'See my work', 'Submit & continue'],
+  ['Intro', 'I build websites in Webflow.', 'We deliver cutting-edge solutions.'],
+  ['Error', "That page doesn't exist. Go back to my work.", 'Oops! Something went wrong!'],
+];
+
+const kit = [
+  { name: 'Logo, Graphite', use: 'For light backgrounds. Transparent.', file: '/brand/fca-logo.svg', on: 'on-white', half: true },
+  { name: 'Logo, White', use: 'For dark backgrounds and photos. Transparent.', file: '/brand/fca-logo-white.svg', on: 'on-graphite', half: true },
+  { name: 'Logo on Foam', use: 'Graphite on a Foam background.', file: '/brand/fca-logo-foam.svg', on: 'on-foam' },
+  { name: 'Logo on Lavender', use: 'Graphite on a Lavender background.', file: '/brand/fca-logo-lavender.svg', on: 'on-lavender' },
+  { name: 'Logo on Coral', use: 'Graphite on a Coral background.', file: '/brand/fca-logo-coral.svg', on: 'on-coral' },
+];
+
+const placement = [
+  ['One line of copy', 'Short enough to read in one glance.'],
+  ['Mark in a corner', 'White on photos, with its clear space around it.'],
+  ['Photo to the edge', 'No white frames or borders around the image.'],
+];
+---
+
+<Layout
+  title="Brand | Fernando Comet"
+  description="How I use my logo, colors, type, imagery, interface and voice across this site and my work."
+  image="/brand/images/og-brand.jpg"
+>
+  <div class="brand_wrap" id="top">
+    <BrandMenu />
+    <div class="brand_main">
+      <!-- Cover -->
+      <section class="brand_chapter" aria-label="Introduction">
+        <BrandHead title="Brand guidelines" cover="cover" tone="graphite" alt="The slash of my logo in Coral, oversized, on Graphite">
+          How I use my logo, colors, type, imagery and voice across my site, my talks and my writing.
+        </BrandHead>
+        <nav class="brand_index" aria-label="Chapter index">
+          <ul class="brand_pills">
+            {brandChapters.map((ch) => (
+              <li><a href={`#${ch.id}`} class="brand_pill"><span class="brand_mono brand_muted">{brandChapterNumber(ch.id)}</span> {ch.title}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </section>
+
+      <!-- 01 Logo -->
+      <section id="logo" class="brand_chapter" aria-labelledby="logo-title">
+        <BrandHead id="logo" title="Logo" cover="logo" tone="lavender" alt="My FC monogram in Graphite on Lavender, with Coral construction lines over a grid">
+          An F, a C and a slash: my initials in one geometric mark. I keep its proportions intact and give it room.
+        </BrandHead>
+
+        <div id="logo-construction" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Construction</h3>
+          <div class="brand_panel">
+            <div class="brand_pills" role="group" aria-label="Logo layer">
+              <button type="button" class="brand_pill" data-logo-layer="geometry" aria-pressed="true">Geometry</button>
+              <button type="button" class="brand_pill" data-logo-layer="grid" aria-pressed="false">Grid</button>
+              <button type="button" class="brand_pill" data-logo-layer="clearspace" aria-pressed="false">Clear space</button>
+            </div>
+            <div id="logo-stage" class="brand_stage is-construction on-white" data-construction="geometry">
+              <div class="brand_construction-grid" aria-hidden="true"></div>
+              <div class="brand_construction-box"><BrandMark width="var(--_mark)" label="Fernando Comet logo" /></div>
+              <span class="brand_construction-label is-geometry">ratio 2.06 : 1</span>
+              <span class="brand_construction-label is-clearspace">x = mark height, on all sides</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="logo-surfaces" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Surfaces</h3>
+          <div class="brand_grid is-3">
+            <div class="brand_tile on-white"><BrandMark /><p class="text-style-small">On white: the mark in Graphite.</p></div>
+            <div class="brand_tile on-graphite"><BrandMark /><p class="text-style-small">On Graphite or photos: the mark in white.</p></div>
+            <div class="brand_tile on-foam"><BrandMark /><p class="text-style-small">On Foam: the mark in Graphite.</p></div>
+          </div>
+          <div class="brand_panel">
+            <div class="brand_controls">
+              <div class="brand_pills" role="group" aria-label="Surface">
+                {surfaces.map((s, i) => (
+                  <button type="button" class="brand_pill" data-logo-surface={s.toLowerCase()} aria-pressed={i === 0 ? "true" : "false"}>{s}</button>
+                ))}
+              </div>
+              <label class="brand_range text-style-small">
+                Width
+                <input id="logo-width" type="range" min="35" max="240" value="160" />
+                <span id="logo-width-readout" class="brand_mono">160px</span>
+              </label>
+            </div>
+            <div id="logo-playground" class="brand_stage on-white"><BrandMark id="logo-playground-mark" width="160px" /></div>
+          </div>
+        </div>
+
+        <div id="logo-size" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Minimum size</h3>
+          <div class="brand_panel is-row"><BrandMark width="35px" /><p>At least 35px wide on screen, the size it has in my site's header.</p></div>
+        </div>
+
+        <div id="logo-misuse" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Misuse</h3>
+          <ul class="brand_grid is-4">
+            {misuse.map((m) => (
+              <li class="brand_misuse">
+                <div class:list={["brand_misuse-tile", m.on]}><span class:list={["brand_misuse-mark", m.cls]}><BrandMark /></span></div>
+                <p class="text-style-small">{m.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- 02 Color -->
+      <section id="color" class="brand_chapter" aria-labelledby="color-title">
+        <BrandHead id="color" title="Color" cover="color" tone="graphite" alt="Slanted bands of Graphite, Coral, Lavender, Foam and white">
+          Graphite and white carry the page. Coral appears once, where I want the eye to land. Lavender and Foam hold the calm surfaces.
+        </BrandHead>
+
+        {[
+          { id: "color-palette", title: "Palette", note: "Select a swatch to copy its hex code.", list: palette },
+          { id: "color-support", title: "Support colors", note: "The quiet ones: backgrounds, borders and secondary text.", list: support },
+        ].map((group) => (
+          <div id={group.id} class="brand_block">
+            <h3 class="text-style-h5" data-reveal="title">{group.title}</h3>
+            <p class="brand_muted">{group.note}</p>
+            <div class="brand_grid is-6">
+              {group.list.map((c) => (
+                <button type="button" class:list={["brand_tile", "is-swatch", "half" in c && "is-half", c.on]} data-copy-hex={c.hex} aria-label={`Copy ${c.name} ${c.hex}`}>
+                  <span class="text-style-h5">{c.name}</span>
+                  <span class="brand_swatch-text text-style-small">
+                    <span class="brand_mono">{c.hex}</span>
+                    <span class="brand_mono">RGB {c.rgb}</span>
+                    <span>{c.use}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <div id="color-proportion" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Proportion</h3>
+          <p class="brand_muted">Neutrals do most of the work. Coral stays small so it always means something.</p>
+          <div class="brand_ratio" role="img" aria-label="Rough share of each color on a page, from most to least: white, Graphite, Lavender, Foam, Coral">
+            <span class="on-white" style="width:55%"></span>
+            <span class="on-graphite" style="width:22%"></span>
+            <span class="on-lavender" style="width:10%"></span>
+            <span class="on-foam" style="width:8%"></span>
+            <span class="on-coral" style="width:5%"></span>
+          </div>
+        </div>
+
+        <div id="color-rules" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Rules</h3>
+          <dl class="brand_panel is-rows">
+            {colorRules.map(([name, text]) => (
+              <div class="brand_row"><dt class="is-medium">{name}</dt><dd class="brand_muted">{text}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <!-- 03 Type -->
+      <section id="type" class="brand_chapter" aria-labelledby="type-title">
+        <BrandHead id="type" title="Type" cover="type" tone="foam" alt="A capital A in Inter Tight next to a lowercase a in Figtree">
+          Two families, both free on Google Fonts. Inter Tight sets headings, bold and tight. Figtree sets body text and labels, open and easy to read.
+        </BrandHead>
+
+        <div id="type-families" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Families</h3>
+          <div class="brand_grid is-2">
+            <div class="brand_tile is-tall on-graphite">
+              <span class="brand_specimen is-heading" aria-hidden="true">Aa</span>
+              <div><p class="text-style-h4">Inter Tight</p><p class="text-style-small">Headings, in Bold 700 with tight tracking.</p></div>
+            </div>
+            <div class="brand_tile is-tall on-white">
+              <span class="brand_specimen" aria-hidden="true">Aa</span>
+              <div><p class="brand_family-name">Figtree</p><p class="text-style-small">Body text and labels, in Regular 400 and Medium 500.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="type-tester" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Tester</h3>
+          <div class="brand_panel">
+            <div class="brand_controls">
+              <div class="brand_pills" role="group" aria-label="Family">
+                <button type="button" class="brand_pill" data-type-family="heading" aria-pressed="true">Inter Tight</button>
+                <button type="button" class="brand_pill" data-type-family="body" aria-pressed="false">Figtree</button>
+              </div>
+              <!-- The site only loads Inter Tight in bold weights, so 400 and 500 are for Figtree -->
+              <div class="brand_pills" role="group" aria-label="Weight">
+                <button type="button" class="brand_pill" data-type-weight="400" aria-pressed="false" disabled>400</button>
+                <button type="button" class="brand_pill" data-type-weight="500" aria-pressed="false" disabled>500</button>
+                <button type="button" class="brand_pill" data-type-weight="700" aria-pressed="true">700</button>
+              </div>
+              <label class="brand_range text-style-small">
+                Size
+                <input id="type-size" type="range" min="16" max="64" value="40" />
+                <span id="type-size-readout" class="brand_mono">40px</span>
+              </label>
+            </div>
+            <input id="type-input" class="brand_tester is-heading" type="text" value="Build it, ship it, write it down." aria-label="Type your own line" />
+          </div>
+        </div>
+
+        <div id="type-scale" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Scale</h3>
+          <ul class="brand_panel is-rows">
+            {scale.map((s) => (
+              <li class="brand_scale"><span class={s.cls}>{s.name}</span><span class="brand_muted text-style-small">{s.spec}</span></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- 04 Imagery -->
+      <section id="imagery" class="brand_chapter" aria-labelledby="imagery-title">
+        <BrandHead id="imagery" title="Imagery" photo={redValley} alt="Me from behind on a ridge above Peru's Red Valley, raising a trekking pole under a blue sky">
+          My own photos, kept natural or graded dark, warm or cool. Four checks before a photo goes into a layout.
+        </BrandHead>
+
+        <div id="imagery-principles" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Principles</h3>
+          <ul class="brand_grid is-4">
+            {principles.map(([name, text]) => (
+              <li class="brand_panel is-note"><p class="text-style-h5">{name}</p><p class="text-style-small brand_muted">{text}</p></li>
+            ))}
+          </ul>
+        </div>
+
+        <div id="imagery-grades" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Photo grades</h3>
+          <p class="brand_note brand_muted">I keep a photo in its natural color, or grade it dark: Ember keeps warm brown tones, Dusk adds cool blue light. Travel photos from my own trips stay natural. When white text sits on a photo, I put a Graphite gradient behind it so it stays readable.</p>
+          <div class="brand_grid is-4">
+            {grades.map((g) => (
+              <figure class="brand_photo">
+                <Image src={g.src} alt={g.alt} width={720} style={`object-position:${g.position}`} loading="lazy" />
+                <figcaption class="text-style-small">{g.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 Interface -->
+      <section id="interface" class="brand_chapter" aria-labelledby="interface-title">
+        <BrandHead id="interface" title="Interface" cover="interface" tone="graphite" alt="Enlarged buttons and project card from my site: Let's talk, See my work and Anytime Fitness">
+          The parts my site is built from. One main button per screen, everything else stays quiet.
+        </BrandHead>
+
+        <div id="interface-buttons" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Buttons and links</h3>
+          <div class="brand_grid is-2">
+            {(["light", "dark"] as const).map((theme) => (
+              <div class={`brand_panel theme-${theme}`}>
+                <p class="text-style-small brand_muted">{theme === "light" ? "Light mode" : "Dark mode"}</p>
+                <div class="brand_buttons">
+                  <Button href={BRAND_CONTACT} target="_blank" rel="noopener">Let's talk</Button>
+                  <Button href="/work/" emphasis="secondary">See my work</Button>
+                </div>
+                <div><Button href="/about/" variant="link">Read about me</Button></div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div id="interface-card" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Project card</h3>
+          <article class="brand_panel is-card">
+            <p class="text-style-small brand_muted">Selected work</p>
+            <p class="text-style-h4">Anytime Fitness</p>
+            <p class="brand_muted">Webflow Lead</p>
+            <div><Button href="/work/anytime-fitness/" variant="link">See the case study</Button></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 06 Voice -->
+      <section id="voice" class="brand_chapter" aria-labelledby="voice-title">
+        <BrandHead id="voice" title="Voice" photo={nomad} zoom alt="Me giving a thumbs up next to a llama at Machu Picchu">
+          I write in the first person, as one person: "I", never "we". Plain words, a fact in each line, American spelling.
+        </BrandHead>
+
+        <div id="voice-lines" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Key lines</h3>
+          <dl class="brand_panel is-rows">
+            {lines.map(([name, line]) => (
+              <div class="brand_row"><dt class="text-style-small brand_muted">{name}</dt><dd class="text-style-h5">{line}</dd></div>
+            ))}
+          </dl>
+        </div>
+
+        <div id="voice-words" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Words</h3>
+          <div class="brand_grid is-2">
+            <div class="brand_panel is-note"><p class="text-style-h5">I write</p><p class="brand_muted">build, ship, experiment, system, workflow, prototype, case study.</p></div>
+            <div class="brand_panel is-note"><p class="text-style-h5">I avoid</p><p class="brand_muted">synergy, leverage, cutting-edge, revolutionary, seamless, passionate, "solutions".</p></div>
+          </div>
+        </div>
+
+        <div id="voice-pairs" class="brand_block">
+          <h3 class="text-style-h5" data-reveal="title">Say this, not that</h3>
+          <ul class="brand_panel is-rows">
+            {pairs.map(([name, yes, no]) => (
+              <li class="brand_row is-pair">
+                <span class="text-style-small brand_muted">{name}</span>
+                <div><p class="text-style-small brand_muted">This</p><p class="is-medium">{yes}</p></div>
+                <div><p class="text-style-small brand_muted">Not that</p><p class="brand_muted"><s>{no}</s></p></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- 07 Applications -->
+      <section id="applications" class="brand_chapter" aria-labelledby="applications-title">
+        <BrandHead id="applications" title="Applications" cover="applications" alt="Mockup of a Graphite poster with my logo in a bus shelter at sunset">Large mark, generous space, one line of copy.</BrandHead>
+
+        <div class="brand_grid is-2">
+          <div class="brand_tile is-poster on-graphite"><BrandMark width="10rem" /><p class="text-style-h2">{BRAND_TAGLINE}</p></div>
+          <div class="brand_tile is-poster on-lavender"><BrandMark width="10rem" /><p class="text-style-h2">Let's talk.</p></div>
+          <figure class="brand_photo is-tall">
+            <img src="/brand/images/mockup-posters.jpg" alt="Mockup of three posters on a concrete wall: my logo on Coral, my tagline over a flower meadow, and Let's talk on Lavender" loading="lazy" />
+            <figcaption class="text-style-small">Poster mockup</figcaption>
+          </figure>
+          <figure class="brand_photo is-tall">
+            <img src="/brand/images/mockup-billboard.jpg" alt="Mockup of a Graphite poster with my logo and tagline in a bus shelter, on a busy street under a bridge" style="object-position:50% 60%" loading="lazy" />
+            <figcaption class="text-style-small">Billboard mockup</figcaption>
+          </figure>
+        </div>
+        <ul class="brand_grid is-3">
+          {placement.map(([name, text]) => (
+            <li class="brand_panel is-note"><p class="text-style-h5">{name}</p><p class="text-style-small brand_muted">{text}</p></li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 08 Brand kit -->
+      <section id="kit" class="brand_chapter" aria-labelledby="kit-title">
+        <BrandHead id="kit" title="Brand kit" cover="kit" tone="graphite" alt="Mosaic of my logo on white, Graphite, Foam, Lavender and Coral">Logo files in SVG. Pick the version that matches your background.</BrandHead>
+
+        <div class="brand_grid is-6">
+          {kit.map((f) => (
+            <div class:list={["brand_file", "half" in f && "is-half"]}>
+              <div class:list={["brand_file-preview", f.on]}><BrandMark width="8.75rem" label={`Fernando Comet ${f.name.toLowerCase()}`} /></div>
+              <h3 class="text-style-h5" data-reveal="title">{f.name}</h3>
+              <p class="text-style-small brand_muted">{f.use}</p>
+              <Button href={f.file} variant="link" download aria-label={`Download SVG: ${f.name}`}>Download SVG</Button>
+            </div>
+          ))}
+        </div>
+        <p class="brand_muted">Need a PNG or another format? <a class="brand_link" href={BRAND_CONTACT} target="_blank" rel="noopener">Ask me</a> and I'll export it.</p>
+      </section>
+    </div>
+    <p id="brand-toast" class="brand_toast text-style-small" role="status"></p>
+  </div>
+</Layout>
+
+<script>
+  const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  // A row of toggle buttons where one is always pressed.
+  function toggleGroup(selector: string, onChange: (button: HTMLElement) => void) {
+    const buttons = all(selector);
+    buttons.forEach((button) =>
+      button.addEventListener("click", () => {
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        onChange(button);
+      }),
+    );
+  }
+
+  // Logo construction and surfaces
+  toggleGroup("[data-logo-layer]", (b) => {
+    byId("logo-stage").dataset.construction = b.dataset.logoLayer!;
+  });
+  toggleGroup("[data-logo-surface]", (b) => {
+    byId("logo-playground").className = `brand_stage on-${b.dataset.logoSurface}`;
+  });
+  byId<HTMLInputElement>("logo-width").addEventListener("input", (e) => {
+    const width = `${(e.target as HTMLInputElement).value}px`;
+    byId("logo-playground-mark").style.width = width;
+    byId("logo-width-readout").textContent = width;
+  });
+
+  // Copy hex codes
+  const toast = byId("brand-toast");
+  let timer: number | undefined;
+  function showToast(message: string) {
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    clearTimeout(timer);
+    timer = window.setTimeout(() => toast.classList.remove("is-visible"), 1800);
+  }
+  all("[data-copy-hex]").forEach((swatch) =>
+    swatch.addEventListener("click", async () => {
+      const hex = swatch.dataset.copyHex!;
+      try {
+        await navigator.clipboard.writeText(hex);
+        showToast(`Copied ${hex}`);
+      } catch {
+        showToast(`Couldn't copy. The code is ${hex}`);
+      }
+    }),
+  );
+
+  // Type tester
+  const tester = byId<HTMLInputElement>("type-input");
+  const weights = all("[data-type-weight]") as HTMLButtonElement[];
+  toggleGroup("[data-type-weight]", (b) => {
+    tester.style.fontWeight = b.dataset.typeWeight!;
+  });
+  toggleGroup("[data-type-family]", (b) => {
+    const heading = b.dataset.typeFamily === "heading";
+    tester.classList.toggle("is-heading", heading);
+    weights.forEach((w) => (w.disabled = heading && w.dataset.typeWeight !== "700"));
+    if (heading) weights.at(-1)!.click();
+  });
+  byId<HTMLInputElement>("type-size").addEventListener("input", (e) => {
+    const size = `${(e.target as HTMLInputElement).value}px`;
+    tester.style.fontSize = size;
+    byId("type-size-readout").textContent = size;
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .brand_wrap {
+      width: 100%;
+      background-color: var(--background);
+      color: var(--text);
+      @media (width >= 64rem) {
+        display: grid;
+        grid-template-columns: calc(15rem + var(--site-margin)) minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+    /* Full line height: small text sits right under the titles here */
+    .brand_main :is(h1, h2, h3, p, [class*="text-style-"]):not(.button_text) {
+      text-box: normal;
+    }
+    .brand_wrap [id] {
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+    }
+    .brand_main {
+      display: flex;
+      flex-direction: column;
+      gap: 5rem;
+      width: 100%;
+      max-width: calc(67.5rem + var(--site-margin) * 2);
+      min-width: 0;
+      margin-inline: auto;
+      padding: var(--space-5) var(--site-margin) var(--section-space-medium);
+      @media (width >= 64rem) {
+        gap: 7rem;
+        padding-inline: var(--space-6);
+      }
+    }
+    .brand_chapter {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+    .brand_block {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+    .brand_index {
+      @media (width >= 64rem) {
+        display: none;
+      }
+    }
+    .brand_muted {
+      color: var(--text-2);
+    }
+    .brand_mono {
+      font-family: ui-monospace, monospace;
+    }
+    .brand_note {
+      max-width: 42rem;
+    }
+    .brand_wrap .is-medium {
+      font-weight: var(--primary-medium);
+    }
+    .brand_link {
+      color: var(--text);
+      text-decoration: underline;
+      text-decoration-color: var(--color-primary);
+      text-decoration-thickness: 0.125rem;
+      text-underline-offset: 0.3em;
+    }
+
+    /* Panels and controls */
+    .brand_panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      min-width: 0;
+      padding: var(--space-5);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-main);
+      background-color: var(--background-2);
+      color: var(--text);
+      &.is-row {
+        flex-flow: row wrap;
+        align-items: center;
+        gap: 1rem 2rem;
+      }
+      &.is-row p {
+        flex: 1 1 15rem;
+      }
+      &.is-note {
+        gap: 0.75rem;
+        padding: 1.5rem;
+      }
+      &.is-rows {
+        gap: 0;
+        padding-block: 0;
+      }
+      &.is-rows > * + * {
+        border-top: var(--border-width) solid var(--border);
+      }
+      &.is-card {
+        gap: 0.75rem;
+        max-width: 33.25rem;
+      }
+    }
+    .brand_row {
+      display: grid;
+      align-items: baseline;
+      gap: 0.5rem 1.5rem;
+      padding-block: 1.25rem;
+      @media (width >= 48rem) {
+        grid-template-columns: 1fr 3fr;
+        &.is-pair {
+          grid-template-columns: 1fr 1.5fr 1.5fr;
+        }
+      }
+      &.is-pair > div {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+    .brand_scale {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem 1.5rem;
+      padding-block: 1.25rem;
+      @media (width >= 48rem) {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+    }
+    .brand_controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand_buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand_pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .brand_pill {
+      display: inline-block;
+      padding: 0.375rem 0.875rem;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-round);
+      background-color: var(--background-2);
+      color: var(--text);
+      font-size: var(--text-small);
+      line-height: var(--line-height-huge);
+      transition: background-color var(--hover-duration) var(--hover-ease);
+      &[aria-pressed="true"] {
+        border-color: var(--text);
+        background-color: var(--text);
+        color: var(--background);
+      }
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+    .brand_range {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      max-width: 100%;
+      input {
+        min-width: 0;
+        accent-color: var(--color-primary);
+      }
+      .brand_mono {
+        width: 3rem;
+      }
+    }
+
+    /* Brand surfaces: the same in light and dark */
+    .brand_wrap {
+      .on-white { background-color: var(--color-background); color: var(--color-ink); }
+      .on-graphite { background-color: var(--color-ink); color: var(--color-background); }
+      .on-coral { background-color: var(--color-primary); color: var(--color-ink); }
+      .on-lavender { background-color: var(--color-lavender); color: var(--color-ink); }
+      .on-foam { background-color: var(--color-foam); color: var(--color-ink); }
+      .on-surface { background-color: var(--color-surface); color: var(--color-ink); }
+      .on-outline { background-color: var(--color-outline); color: var(--color-ink); }
+      .on-neutral { background-color: var(--color-neutral); color: var(--color-background); }
+    }
+
+    /* Grids and tiles */
+    .brand_grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      @media (width >= 40rem) {
+        &.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (width >= 48rem) {
+        &.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        &.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        &.is-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        &.is-6 > * { grid-column: span 2; }
+        &.is-6 > .is-half { grid-column: span 3; }
+      }
+      @media (width >= 80rem) {
+        &.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      }
+    }
+    .brand_tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+      min-width: 0;
+      min-height: 12rem;
+      padding: 1.5rem;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-main);
+      &.is-tall { min-height: 18rem; }
+      &.is-poster { min-height: 24rem; padding: 2rem; }
+      &.is-swatch { min-height: 9rem; transition: scale var(--hover-duration) var(--hover-ease); }
+      &.is-swatch.is-half { min-height: 12rem; }
+      &.is-swatch:active { scale: 0.98; }
+    }
+    .brand_swatch-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .brand_ratio {
+      display: flex;
+      height: 3rem;
+      overflow: hidden;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-small);
+    }
+    .brand_photo {
+      position: relative;
+      height: 16rem;
+      overflow: hidden;
+      border-radius: var(--radius-main);
+      &.is-tall { height: 24rem; }
+      img { width: 100%; height: 100%; object-fit: cover; }
+      figcaption {
+        position: absolute;
+        left: 0.75rem;
+        bottom: 0.75rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-small);
+        background-color: var(--color-background);
+        color: var(--color-ink);
+      }
+    }
+    .brand_file {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .brand_file-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 12rem;
+      margin-bottom: 0.5rem;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-main);
+    }
+
+    /* Logo demos */
+    .brand_stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 14rem;
+      padding: 1rem;
+      overflow: hidden;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-small);
+      transition: background-color var(--hover-duration) var(--hover-ease);
+      &.is-construction { min-height: 20rem; }
+    }
+    .brand_construction-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background-image:
+        linear-gradient(to right, var(--color-outline) var(--border-width), transparent var(--border-width)),
+        linear-gradient(to bottom, var(--color-outline) var(--border-width), transparent var(--border-width));
+      background-size: 1.5rem 1.5rem;
+    }
+    /* The padding is the height of the mark (35 x 17), so it is exactly 1x */
+    .brand_construction-box {
+      --_mark: 7rem;
+      position: relative;
+      flex-shrink: 0;
+      padding: calc(var(--_mark) * 17 / 35);
+      @media (width >= 48rem) {
+        --_mark: 8.75rem;
+      }
+      border: 0.125rem solid transparent;
+    }
+    .brand_construction-label {
+      position: absolute;
+      bottom: 1rem;
+      padding-inline: 1rem;
+      font-family: ui-monospace, monospace;
+      font-size: var(--text-small);
+      text-align: center;
+      opacity: 0;
+    }
+    [data-construction="geometry"] .brand_construction-box { border-inline-color: var(--color-primary); }
+    [data-construction="geometry"] .is-geometry,
+    [data-construction="grid"] .brand_construction-grid,
+    [data-construction="clearspace"] .is-clearspace { opacity: 1; }
+    [data-construction="clearspace"] .brand_construction-box {
+      border: 0.125rem dashed var(--color-primary);
+      background-color: var(--color-foam);
+    }
+    .brand_misuse {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .brand_misuse-tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 10rem;
+      overflow: hidden;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-main);
+    }
+    .brand_misuse-mark {
+      &.is-stretched { scale: 1.25 0.75; }
+      &.is-tilted { rotate: -12deg; }
+      &.is-dim { color: var(--color-neutral); }
+      &.is-badge {
+        padding: 1rem 1.25rem;
+        border: 0.125rem solid var(--color-primary);
+        border-radius: var(--radius-round);
+      }
+    }
+
+    /* Type demos */
+    .brand_specimen {
+      font-size: 6.75rem;
+      line-height: 1;
+      &.is-heading {
+        font-family: var(--display-font-family);
+        font-weight: var(--primary-bold);
+        letter-spacing: var(--display-letter-spacing);
+      }
+    }
+    .brand_family-name {
+      font-size: var(--h4);
+      font-weight: var(--primary-medium);
+      line-height: var(--line-height-medium);
+    }
+    .brand_family-name + p,
+    .brand_tile .text-style-h4 + p { margin-top: 0.5rem; }
+    .brand_tester {
+      width: 100%;
+      min-width: 0;
+      padding-top: 1.25rem;
+      border: 0;
+      border-top: var(--border-width) solid var(--border);
+      background-color: transparent;
+      color: var(--text);
+      font-family: var(--primary-family);
+      font-size: 2.5rem;
+      font-weight: var(--primary-bold);
+      line-height: 1.25;
+      &.is-heading {
+        font-family: var(--display-font-family);
+        letter-spacing: var(--display-letter-spacing);
+      }
+    }
+
+    .brand_toast {
+      position: fixed;
+      z-index: 50;
+      left: 50%;
+      bottom: 1.5rem;
+      translate: -50% 0;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-small);
+      background-color: var(--text);
+      color: var(--background);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--hover-duration) var(--hover-ease);
+      &.is-visible { opacity: 1; }
+    }
+  }
+</style>

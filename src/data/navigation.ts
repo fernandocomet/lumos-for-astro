@@ -28,6 +28,7 @@ export const mainLinks: NavItem[] = [
   { label: "About", href: "/about/" },
   { label: "FAQ", href: "/faq/" },
   { label: "Vibecoding", href: "/vibecoding/" },
+  { label: "Brand", href: "/brand/" },
 ];
 
 /** Icons are decorative; the link's aria-label is the only name. */

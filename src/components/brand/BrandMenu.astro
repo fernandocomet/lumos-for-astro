@@ -1,0 +1,213 @@
+---
+import { brandChapters } from "@/data/brand.ts";
+
+const entries = [
+  { id: "top", title: "Introduction", thumb: "/brand/images/covers/cover-thumb.webp", items: [] as [string, string][] },
+  ...brandChapters,
+];
+---
+
+<aside class="brand-menu_wrap" aria-label="Brand guidelines">
+  <div class="brand-menu_search">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+    <input id="brand-search" class="brand-menu_input" type="search" placeholder="Search" aria-label="Search chapters" />
+    <kbd class="brand-menu_key" aria-hidden="true">/</kbd>
+  </div>
+  <nav aria-label="Brand chapters">
+    <ul class="brand-menu_list">
+      {entries.map((ch) => (
+        <li class="brand-menu_item" data-brand-chapter={ch.id} data-keywords={[ch.title, ...ch.items.map(([label]) => label)].join(" ").toLowerCase()}>
+          <a class="brand-menu_link" href={`#${ch.id}`} data-brand-link>
+            <img class="brand-menu_thumb" src={ch.thumb} alt="" width="24" height="24" />
+            <span>{ch.title}</span>
+            {ch.items.length > 0 && <span class="brand-menu_count" aria-hidden="true">{ch.items.length}</span>}
+          </a>
+          {ch.items.length > 0 && (
+            <ul class="brand-menu_sub">
+              {ch.items.map(([label, target]) => (
+                <li><a class="brand-menu_sublink" href={`#${target}`}>{label}</a></li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+    <p id="brand-search-empty" class="brand-menu_empty" role="status" hidden>No chapter matches.</p>
+  </nav>
+</aside>
+
+<script>
+  const items = [...document.querySelectorAll<HTMLElement>("[data-brand-chapter]")];
+  const chapters = items.map((item) => document.getElementById(item.dataset.brandChapter!)!);
+  const root = document.documentElement;
+
+  // Mark the chapter in view.
+  let ticking = false;
+  function markChapter() {
+    ticking = false;
+    const atEnd = window.innerHeight + window.scrollY >= root.scrollHeight - 2;
+    const line = window.innerHeight * 0.35;
+    const passed = chapters.filter((ch) => ch.getBoundingClientRect().top <= line).length;
+    const current = atEnd ? chapters.length - 1 : passed - 1;
+    items.forEach((item, i) => {
+      item.classList.toggle("is-active", i === current);
+      const link = item.querySelector("[data-brand-link]")!;
+      if (i === current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  function queueMark() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(markChapter);
+  }
+  window.addEventListener("scroll", queueMark, { passive: true });
+  window.addEventListener("resize", queueMark);
+  markChapter();
+
+  // Search: "/" focuses it, Escape clears it.
+  const search = document.getElementById("brand-search") as HTMLInputElement;
+  const empty = document.getElementById("brand-search-empty")!;
+  function filterChapters() {
+    const query = search.value.trim().toLowerCase();
+    items.forEach((item) => (item.hidden = !item.dataset.keywords!.includes(query)));
+    empty.hidden = items.some((item) => !item.hidden);
+  }
+  search.addEventListener("input", filterChapters);
+  search.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    search.value = "";
+    filterChapters();
+  });
+  document.addEventListener("keydown", (e) => {
+    const typing = (e.target as HTMLElement).closest("input, textarea");
+    if (e.key !== "/" || typing || !search.offsetParent) return;
+    e.preventDefault();
+    search.focus();
+  });
+
+  // Smooth scrolling only after the first jump to a #section is done, or it cancels that jump.
+  const enableSmooth = () => setTimeout(() => root.classList.add("brand-smooth"), 500);
+  if (document.readyState === "complete") enableSmooth();
+  else window.addEventListener("load", enableSmooth, { once: true });
+</script>
+
+<style is:global>
+  @layer components {
+    .motion-ok.brand-smooth {
+      scroll-behavior: smooth;
+    }
+    .brand-menu_wrap {
+      display: none;
+      @media (width >= 64rem) {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        position: sticky;
+        top: var(--nav-height);
+        height: calc(100svh - var(--nav-height));
+        overflow-y: auto;
+        padding: var(--space-4) var(--space-3) var(--space-4) var(--site-margin);
+        border-right: var(--border-width) solid var(--border);
+        background-color: var(--background-2);
+        font-size: 0.8125rem;
+      }
+    }
+    .brand-menu_wrap [hidden] {
+      display: none;
+    }
+    .brand-menu_search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      color: var(--text-2);
+      > svg {
+        position: absolute;
+        left: 0.75rem;
+        pointer-events: none;
+      }
+    }
+    .brand-menu_input {
+      width: 100%;
+      min-width: 0;
+      padding: 0.5rem 2.25rem;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-small);
+      background-color: var(--background);
+      color: var(--text);
+      &::placeholder {
+        color: var(--text-2);
+        opacity: 1;
+      }
+    }
+    .brand-menu_key {
+      position: absolute;
+      right: 0.625rem;
+      padding-inline: 0.375rem;
+      border: var(--border-width) solid var(--border);
+      border-radius: 0.25rem;
+      background-color: var(--background-2);
+      font-family: ui-monospace, monospace;
+      pointer-events: none;
+    }
+    .brand-menu_list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .brand-menu_link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.625rem;
+      border-radius: var(--radius-small);
+      color: var(--text-2);
+      font-weight: var(--primary-medium);
+      transition: color var(--hover-duration) var(--hover-ease);
+      .is-active > & {
+        background-color: var(--background);
+        color: var(--text);
+      }
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text);
+        }
+      }
+    }
+    .brand-menu_thumb {
+      width: 1.5rem;
+      height: 1.5rem;
+      flex-shrink: 0;
+      border-radius: 0.375rem;
+    }
+    .brand-menu_count {
+      margin-left: auto;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .brand-menu_sub {
+      display: none;
+      margin-left: 1.25rem;
+      padding: 0.25rem 0 0.25rem 0.75rem;
+      border-left: var(--border-width) solid var(--border);
+      .is-active > & {
+        display: block;
+      }
+    }
+    .brand-menu_sublink {
+      display: block;
+      padding: 0.25rem 0.5rem;
+      color: var(--text-2);
+      transition: color var(--hover-duration) var(--hover-ease);
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text);
+        }
+      }
+    }
+    .brand-menu_empty {
+      padding: 0.5rem 0.625rem;
+      color: var(--text-2);
+    }
+  }
+</style>
