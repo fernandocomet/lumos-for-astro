@@ -1,0 +1,131 @@
+---
+import { Image } from "astro:assets";
+import { brandChapterNumber } from "@/data/brand.ts";
+
+interface Props {
+  /** Chapter id. Leave it out on the page cover, which uses an h1 and has no number. */
+  id?: string;
+  title: string;
+  alt: string;
+  /** Photo behind the text. */
+  photo?: ImageMetadata;
+  /** Zoom the photo slightly, to hide a film border. */
+  zoom?: boolean;
+  /** Graphic cover in public/brand/images/covers. */
+  cover?: string;
+  /** Color the picture fades into behind the text. */
+  tone?: "photo" | "graphite" | "lavender" | "foam";
+}
+
+const { id, title, alt, photo, zoom = false, cover, tone = "photo" } = Astro.props;
+const Title = id ? "h2" : "h1";
+const loading = id ? "lazy" : "eager";
+---
+
+<div class:list={["brand-head_wrap", `is-${tone}`]}>
+  {photo ? (
+    <Image src={photo} alt={alt} class:list={["brand-head_image", zoom && "is-zoomed"]} widths={[640, 1080]} sizes="(width >= 64rem) 67.5rem, 100vw" loading={loading} />
+  ) : (
+    <picture class="brand-head_picture">
+      <source media="(min-width: 48rem)" srcset={`/brand/images/covers/${cover}-wide.webp`} />
+      <img src={`/brand/images/covers/${cover}-small.webp`} alt={alt} class="brand-head_image" loading={loading} />
+    </picture>
+  )}
+  <div class="brand-head_fade" aria-hidden="true"></div>
+  <span class="brand-head_top" aria-hidden="true">
+    {id && <span class="brand-head_number text-style-small">{brandChapterNumber(id)}</span>}
+  </span>
+  <div class="brand-head_content">
+    <Title id={id && `${id}-title`} class="text-style-display" data-reveal="title">{title}</Title>
+    <p class="brand-head_text"><slot /></p>
+  </div>
+</div>
+
+<style is:global>
+  @layer components {
+    .brand-head_wrap {
+      --_fade: var(--color-ink);
+      --_solid: 45%;
+      --_clear: 70%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4rem;
+      min-height: 28rem;
+      padding: var(--space-5);
+      overflow: hidden;
+      border-radius: var(--radius-main);
+      color: var(--color-background);
+      @media (width >= 48rem) {
+        --_solid: 26%;
+        --_clear: 52%;
+      }
+      &.is-lavender {
+        --_fade: var(--color-lavender);
+        color: var(--color-ink);
+      }
+      &.is-foam {
+        --_fade: var(--color-foam);
+        color: var(--color-ink);
+      }
+    }
+    .brand-head_picture,
+    .brand-head_image,
+    .brand-head_fade {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .brand-head_image {
+      object-fit: cover;
+      &.is-zoomed {
+        scale: 1.03;
+      }
+    }
+    .brand-head_fade {
+      background-image: linear-gradient(to top, var(--_fade) var(--_solid), transparent var(--_clear));
+      .is-photo > & {
+        background-image: linear-gradient(
+          to top,
+          color-mix(in srgb, var(--color-ink) 90%, transparent),
+          color-mix(in srgb, var(--color-ink) 50%, transparent),
+          color-mix(in srgb, var(--color-ink) 20%, transparent)
+        );
+      }
+    }
+    .brand-head_top,
+    .brand-head_content {
+      position: relative;
+    }
+    .brand-head_number {
+      display: inline-block;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-small);
+      background-color: var(--color-background);
+      color: var(--color-ink);
+      font-family: ui-monospace, monospace;
+    }
+    .brand-head_content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      @media (width >= 48rem) {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-5);
+      }
+    }
+    .brand-head_text {
+      @media (width >= 48rem) {
+        flex: 0 0 22.5rem;
+      }
+    }
+  }
+</style>
+
+<script>
+  import "@/scripts/brand-titles.ts";
+</script>

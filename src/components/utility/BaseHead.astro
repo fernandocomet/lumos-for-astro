@@ -122,6 +122,7 @@ const jsonLd = schemaItems.map((item) =>
 <meta name="twitter:image:alt" content={isDefaultImage ? OG_IMAGE.alt : socialTitle} />
 
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="/webclip.png" />
 {jsonLd.map((json) => (
   <script type="application/ld+json" set:html={json} />
