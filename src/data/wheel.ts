@@ -4,6 +4,7 @@
  */
 import {
   consultancyBackground,
+  consultancyFaqs,
   consultancySections,
 } from "@/data/consultancy.ts";
 import { wheelAbout } from "@/data/wheel-about.ts";
@@ -250,6 +251,22 @@ export async function getWheel(): Promise<WheelData> {
             links: [{ label: "More about consultancy", href: "/consultancy/" }],
           },
         },
+        ...consultancyFaqs.flatMap(({ wheelName, question, answer }) =>
+          wheelName && question && answer
+            ? [
+                {
+                  name: wheelName,
+                  content: {
+                    facts: [],
+                    blocks: [{ heading: question, text: answer }],
+                    links: [
+                      { label: "More about consultancy", href: "/consultancy/" },
+                    ],
+                  },
+                },
+              ]
+            : [],
+        ),
       ],
     },
   ];

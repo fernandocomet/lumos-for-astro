@@ -188,39 +188,46 @@ export const consultancyBackground: ConsultancySection = {
   imagePosition: "center 30%",
 };
 
-export const consultancyFaqs: FaqItem[] = [
+/** Questions with a `wheelName` also appear under Consultancy on /wheel/, with that name on the slice. */
+export const consultancyFaqs: (FaqItem & { wheelName?: string })[] = [
   {
     _id: "consultancy-role",
+    wheelName: "Consultant Role",
     question: "What do you do as a consultant?",
     answer:
       "I help digital transformation programmes explain what they do and keep what they learn. I'm currently an external consultant for a multilateral development bank, working on digital content and communications strategy for digital transformation operations in Latin America. That covers communication plans, institutional content, knowledge management and web platforms.",
   },
   {
     _id: "consultancy-combined",
+    wheelName: "Combined Skills",
     question: "Why does it help to combine communications, research, AI and web?",
     answer:
       "Because the work is connected. If I understand the report, I can write the article, plan the page it lives on and set up the workflow that keeps it up to date. I also speak the language of each specialist on the team, so less gets lost between them.",
   },
   {
     _id: "consultancy-teamwork",
+    wheelName: "PM4R and Teamwork",
     question: "How do you manage projects and work with a team?",
     answer:
       "I use PM4R (Project Management for Results), a methodology created for development projects. We start from the results you need, then agree the plan, the schedule, who is responsible for what, the risks and who needs to be informed. I work as part of your team, alongside project leads, technical specialists, designers and institutional partners, so everyone knows what comes next.",
   },
   {
     _id: "consultancy-reports",
+    wheelName: "Reports to Content",
     question: "Can you turn technical reports into something people will read?",
     answer:
       "Yes, that is a big part of my work. I start from your reports, evaluations and data, find what matters to each audience and write it for them: a brief for executives, a case study for partners, an article for the public or talking points for an event. Every claim traces back to its source.",
   },
   {
     _id: "consultancy-ai",
+    wheelName: "AI in My Work",
     question: "How do you use AI in your work?",
     answer:
       "To read faster, not to think for me. AI helps me compare long documents, organise evidence and prepare first drafts. I check the sources, make the decisions and sign the result. I only use your material in AI tools with your permission, and I tell you where AI was used. I can also teach your team to work this way.",
   },
   {
     _id: "consultancy-websites",
+    wheelName: "Websites",
     question: "Can you also build or improve our website?",
     answer:
       "Yes. I plan the content structure, set up the content management system and build sites that are fast, accessible and easy for your team to update. I can also review a site you already have and tell you what to fix first.",
@@ -228,6 +235,7 @@ export const consultancyFaqs: FaqItem[] = [
   },
   {
     _id: "consultancy-indicators",
+    wheelName: "Measuring Results",
     question: "How do you measure whether communication is working?",
     answer:
       "We agree on a few indicators at the start, linked to your project milestones: who we need to reach, what they should understand and what they should do next. Then I report on them regularly, in plain language, including what isn't working.",
