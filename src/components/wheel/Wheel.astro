@@ -116,8 +116,8 @@ const total = branches.flatMap(leavesOf).length;
   @layer components {
     .wheel_wrap {
       --_size-branch: 18px;
-      --_size-group: 24px;
-      --_size-item: 17px;
+      --_size-group: 20px;
+      --_size-item: 15px;
       --_size-count: 84px;
       --_size-count-label: 20px;
       --_stroke: 2px;
@@ -221,8 +221,10 @@ const total = branches.flatMap(leavesOf).length;
       letter-spacing: normal;
       text-transform: none;
     }
-    .wheel_segment .wheel_label.is-short {
-      font-weight: 700;
+    .wheel_segment.is-level-1 .wheel_label.is-short {
+      font-size: 14px;
+      letter-spacing: normal;
+      text-transform: none;
     }
     .wheel_label.is-long {
       display: none;

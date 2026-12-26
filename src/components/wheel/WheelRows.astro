@@ -11,7 +11,7 @@ interface Props {
   {Astro.props.entries.map((entry) => (
     <li>
       <button type="button" class="wheel-rows_row" data-go={entry.id}>
-        <span class="wheel-rows_code">{entry.code}</span>
+        <span class="wheel-rows_code wheel-page_code">{entry.code}</span>
         <span>{bindWords(entry.name)}</span>
         <span class="wheel-rows_arrow" aria-hidden="true">
           →
@@ -25,7 +25,7 @@ interface Props {
   @layer components {
     .wheel-rows_row {
       display: grid;
-      grid-template-columns: 4em minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: baseline;
       gap: var(--_space-8);
       width: 100%;
@@ -36,6 +36,11 @@ interface Props {
       letter-spacing: var(--_tracking-ui);
       text-align: left;
       color: var(--_color-ink);
+    }
+    @media (width >= 64rem) {
+      .wheel-rows_row {
+        grid-template-columns: 4em minmax(0, 1fr) auto;
+      }
     }
     .wheel-rows_row:hover {
       text-decoration: underline;

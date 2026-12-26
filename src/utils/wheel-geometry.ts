@@ -8,6 +8,9 @@ const MIN_SLOTS = 2;
 /** Label sizes the wrapping is computed for, and the average glyph width in em. */
 const GROUP_SIZE = 13;
 const ITEM_SIZE = 12;
+/** Small screens: the biggest size a name is drawn at there, on the rim and in the middle. */
+const SHORT_ITEM_SIZE = 15;
+const SHORT_BRANCH_SIZE = 14;
 const GLYPH = 0.56;
 const ITEM_GLYPH = 0.52;
 const CAPS_GLYPH = 0.78; // uppercase and tracked
@@ -88,7 +91,7 @@ export interface Segment {
   dx: string;
   dy: string;
   long: RadialLabel | ArcLabel;
-  /** Stands in for `long` on small screens; absent when `long` always fits. */
+  /** Stands in for `long` on small screens, cut to fit; absent when `long` runs along the arc. */
   short?: RadialLabel;
 }
 
@@ -158,12 +161,15 @@ function segment(entry: WheelEntry, from: number, to: number): Segment {
   // A leaf always reaches the rim, whatever level it is on.
   const outer = leaf ? RIM : ringOuter;
   const mid = (from + to) / 2;
-  const room = ([a, b]: [number, number]) =>
-    Math.floor((b - a - 14) / (ITEM_SIZE * ITEM_GLYPH));
+  const room = ([a, b]: [number, number], size = ITEM_SIZE) =>
+    Math.floor((b - a - 14) / (size * ITEM_GLYPH));
   // Leaf names line up on the outer ring; one too long for it uses its whole slice.
   const labelRing: [number, number] =
     leaf && entry.name.length <= room(RINGS[2]) ? RINGS[2] : [inner, outer];
   const labelRadius = (labelRing[0] + labelRing[1]) / 2;
+  const shortRing: [number, number] =
+    entry.level === 1 ? [inner, ringOuter] : RINGS[2];
+  const shortSize = entry.level === 1 ? SHORT_BRANCH_SIZE : SHORT_ITEM_SIZE;
   const upper = leaf ? null : arcLines(entry, [inner, outer], from, to, false);
   const lower = leaf ? null : arcLines(entry, [inner, outer], from, to, true);
   const arc: ArcLabel | null = upper && lower && { kind: "arc", upper, lower };
@@ -183,10 +189,11 @@ function segment(entry: WheelEntry, from: number, to: number): Segment {
       radialLabel(labelRadius, mid, [
         { text: leaf ? shorten(entry.name, room(labelRing)) : entry.name },
       ]),
-    short:
-      arc && entry.level === 1
-        ? undefined
-        : radialLabel(labelRadius, mid, [{ text: entry.code }]),
+    short: arc
+      ? undefined
+      : radialLabel((shortRing[0] + shortRing[1]) / 2, mid, [
+          { text: shorten(entry.name, room(shortRing, shortSize)) },
+        ]),
   };
 }
 

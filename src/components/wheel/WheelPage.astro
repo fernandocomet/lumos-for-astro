@@ -205,6 +205,16 @@ const { title, wheel } = Astro.props;
       }
     }
 
+    /* The wheel shows names instead of codes here, so the codes point at nothing. */
+    @media (width < 64rem) {
+      .wheel-page_wrap {
+        --_tag-room: 0rem;
+      }
+      .wheel-page_code {
+        display: none;
+      }
+    }
+
     @media (width >= 48rem) {
       .wheel-page_wrap {
         --_wheel-max: calc(

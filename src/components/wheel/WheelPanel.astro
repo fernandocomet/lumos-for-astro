@@ -56,7 +56,8 @@ const groups = (entry: WheelEntry) =>
             class="wheel-page_caps wheel-panel_group"
             data-go={group.id}
           >
-            {bindWords(`${group.code} · ${group.name}`)}
+            <span class="wheel-page_code">{`${group.code} · `}</span>
+            {bindWords(group.name)}
           </button>
           <WheelRows entries={group.children} />
         </div>
