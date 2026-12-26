@@ -1,0 +1,145 @@
+---
+import { flatten, type WheelData, type WheelEntry } from "@/data/wheel.ts";
+import { bindWords } from "@/utils/bind-words.ts";
+import WheelCrumbs from "@/components/wheel/WheelCrumbs.astro";
+import WheelNote from "@/components/wheel/WheelNote.astro";
+import WheelRows from "@/components/wheel/WheelRows.astro";
+import WheelStory from "@/components/wheel/WheelStory.astro";
+
+type Props = WheelData;
+
+const { branches, content } = Astro.props;
+const entries = flatten(branches);
+/** The entry and everything above it, from the branch down. */
+const trail = (entry: WheelEntry) =>
+  entries
+    .filter((e) => e === entry || entry.id.startsWith(`${e.id}/`))
+    .map((e) => ({ id: e.id, label: e.name }));
+const leaves = (entry: WheelEntry) =>
+  entry.children.filter((c) => !c.children.length);
+const groups = (entry: WheelEntry) =>
+  entry.children.filter((c) => c.children.length);
+---
+
+<!-- Every view is in the page; src/scripts/wheel.ts shows one at a time. -->
+<div class="wheel-panel_view" data-view="">
+  <div class="wheel-panel_space" aria-hidden="true"></div>
+  {branches.map((branch) => (
+    <WheelNote tag={branch.code} go={branch.id} anchor={branch.id}>
+      <span class="wheel-panel_head">
+        <span class="wheel-panel_title">{bindWords(branch.name)}</span>
+      </span>
+      {branch.children.length > 0 && (
+        <span class="wheel-panel_summary">
+          {branch.children.map((c) => (
+            <span class="wheel-page_caps">{bindWords(c.name)}</span>
+          ))}
+        </span>
+      )}
+    </WheelNote>
+  ))}
+</div>
+
+{entries.map((entry) => (
+  <div class="wheel-panel_view" data-view={entry.id} hidden>
+    <WheelCrumbs trail={trail(entry)} />
+    <WheelNote tag={entry.code} anchor={entry.id}>
+      <div class="wheel-panel_head">
+        <h2 class="wheel-panel_title">{bindWords(entry.name)}</h2>
+      </div>
+      {content[entry.id] && <WheelStory {...content[entry.id]} />}
+      {leaves(entry).length > 0 && <WheelRows entries={leaves(entry)} />}
+      {groups(entry).map((group) => (
+        <div>
+          <button
+            type="button"
+            class="wheel-page_caps wheel-panel_group"
+            data-go={group.id}
+          >
+            {bindWords(`${group.code} · ${group.name}`)}
+          </button>
+          <WheelRows entries={group.children} />
+        </div>
+      ))}
+    </WheelNote>
+  </div>
+))}
+
+<style is:global>
+  @layer components {
+    .wheel-panel_view {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--_space-12);
+    }
+    .wheel-panel_view[hidden] {
+      display: none;
+    }
+    .wheel-panel_view > .wheel-crumbs_wrap + .wheel-note_wrap,
+    .wheel-panel_space + .wheel-note_wrap {
+      margin-top: var(--_tag-room);
+    }
+    .wheel-panel_space {
+      display: none;
+    }
+
+    .wheel-panel_head {
+      display: flex;
+      align-items: baseline;
+      gap: var(--_space-16);
+      min-height: var(--_size-heading);
+    }
+    /* Reserves a heading-size line, so every note opens at the same height. */
+    .wheel-panel_head::after {
+      content: "0";
+      visibility: hidden;
+      margin-left: auto;
+      font-family: var(--_font-display);
+      font-size: var(--_size-heading);
+      line-height: var(--_leading-solid);
+    }
+    .wheel-panel_title {
+      font-family: var(--_font-display);
+      font-size: var(--_size-subheading);
+      font-weight: 700;
+      line-height: var(--_leading-heading);
+      letter-spacing: var(--_tracking-display);
+      color: var(--_color-ink);
+    }
+    .wheel-panel_summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--_space-4) var(--_space-16);
+    }
+    .wheel-panel_group {
+      display: block;
+      margin: var(--_space-8) 0 var(--_space-4);
+      line-height: inherit;
+      text-align: left;
+      transition: color var(--_dur-fast);
+    }
+    .wheel-panel_group:hover {
+      color: var(--_color-ink);
+    }
+    .wheel-panel_group:focus-visible {
+      outline: var(--focus-width) solid var(--_color-ink);
+      outline-offset: var(--_space-2);
+    }
+
+    @media (width < 64rem) {
+      .wheel-panel_view > .wheel-note_wrap + .wheel-note_wrap {
+        margin-top: var(--_space-12);
+      }
+    }
+    @media (width >= 64rem) {
+      .wheel-panel_space {
+        display: block;
+        height: calc(var(--_size-title) * var(--_leading-heading));
+      }
+      .wheel-panel_view > .wheel-crumbs_wrap + .wheel-note_wrap,
+      .wheel-panel_space + .wheel-note_wrap {
+        margin-top: var(--_space-12);
+      }
+    }
+  }
+</style>

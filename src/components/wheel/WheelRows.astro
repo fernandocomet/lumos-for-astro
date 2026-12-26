@@ -1,0 +1,60 @@
+---
+import type { WheelEntry } from "@/data/wheel.ts";
+import { bindWords } from "@/utils/bind-words.ts";
+
+interface Props {
+  entries: WheelEntry[];
+}
+---
+
+<ul class="wheel-rows_wrap">
+  {Astro.props.entries.map((entry) => (
+    <li>
+      <button type="button" class="wheel-rows_row" data-go={entry.id}>
+        <span class="wheel-rows_code">{entry.code}</span>
+        <span>{bindWords(entry.name)}</span>
+        <span class="wheel-rows_arrow" aria-hidden="true">
+          →
+        </span>
+      </button>
+    </li>
+  ))}
+</ul>
+
+<style is:global>
+  @layer components {
+    .wheel-rows_row {
+      display: grid;
+      grid-template-columns: 4em minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--_space-8);
+      width: 100%;
+      padding: var(--_space-8) 0;
+      border-top: var(--border-width) solid var(--_color-line);
+      font-size: var(--_size-ui);
+      line-height: var(--_leading-ui);
+      letter-spacing: var(--_tracking-ui);
+      text-align: left;
+      color: var(--_color-ink);
+    }
+    .wheel-rows_row:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--_color-accent);
+      text-underline-offset: var(--_space-4);
+    }
+    .wheel-rows_row:focus-visible {
+      outline: var(--focus-width) solid var(--_color-ink);
+      outline-offset: var(--_space-2);
+    }
+    .wheel-rows_code,
+    .wheel-rows_arrow {
+      font-variant-numeric: tabular-nums;
+      font-size: var(--_size-small);
+      color: var(--_color-ink-2);
+    }
+    .wheel-rows_arrow {
+      min-width: 3ch;
+      text-align: right;
+    }
+  }
+</style>

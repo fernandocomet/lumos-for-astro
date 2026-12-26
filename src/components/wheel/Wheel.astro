@@ -1,0 +1,288 @@
+---
+import { leavesOf, type WheelEntry } from "@/data/wheel.ts";
+import { buildSegments, type ArcLabel } from "@/utils/wheel-geometry.ts";
+import { CENTRE, CORE_RADIUS, SIZE, TRIM } from "@/utils/wheel-size.ts";
+
+interface Props {
+  branches: WheelEntry[];
+}
+
+const { branches } = Astro.props;
+const segments = buildSegments(branches);
+const arcs = segments.flatMap((s) =>
+  s.long.kind === "arc" ? [...s.long.upper, ...s.long.lower] : [],
+);
+const box = `${TRIM} ${TRIM} ${SIZE - 2 * TRIM} ${SIZE - 2 * TRIM}`;
+const total = branches.flatMap(leavesOf).length;
+---
+
+<svg
+  class="wheel_wrap"
+  viewBox={box}
+  role="group"
+  aria-label={`Wheel: ${branches.map((b) => b.name).join(", ")}`}
+  data-wheel
+>
+  <defs>
+    {arcs.map((a) => (
+      <path id={a.id} d={a.path} />
+    ))}
+  </defs>
+  <g data-rotor>
+    {segments.map((s) => (
+      <g
+        class:list={[
+          "wheel_segment",
+          `is-level-${s.entry.level}`,
+          s.leaf && "is-leaf",
+          s.lower && "is-lower",
+        ]}
+        data-id={s.entry.id}
+        data-from={s.from}
+        data-to={s.to}
+        style={`--_ring:${s.entry.level - 1};--_phase:${((s.from + s.to) / 2).toFixed(3)};--_dx:${s.dx};--_dy:${s.dy}`}
+        {...(s.leaf
+          ? { tabindex: 0, role: "button", "aria-label": s.entry.name }
+          : {})}
+      >
+        <path class="wheel_slice" d={s.path} />
+        {s.long.kind === "arc" &&
+          (["upper", "lower"] as const).map((half) => (
+            <g class={`wheel_${half}`}>
+              {(s.long as ArcLabel)[half].map((l) => (
+                <text
+                  class:list={["wheel_label", s.short && "is-long"]}
+                  dy="0.38em"
+                >
+                  <textPath
+                    href={`#${l.id}`}
+                    startOffset="50%"
+                    text-anchor="middle"
+                  >
+                    {l.text}
+                  </textPath>
+                </text>
+              ))}
+            </g>
+          ))}
+        {[s.long, s.short].map(
+          (label, i) =>
+            label?.kind === "radial" && (
+              <g transform={label.transform}>
+                <text
+                  class:list={[
+                    "wheel_label",
+                    i ? "is-short" : "is-long is-radial",
+                  ]}
+                  text-anchor="middle"
+                  transform={s.left ? "rotate(180)" : undefined}
+                  data-radial
+                >
+                  {label.lines.map((l) => (
+                    <tspan x="0" dy={l.dy}>
+                      {l.text}
+                    </tspan>
+                  ))}
+                </text>
+              </g>
+            ),
+        )}
+        <title>{s.entry.name}</title>
+      </g>
+    ))}
+  </g>
+  <circle class="wheel_core" cx={CENTRE} cy={CENTRE} r={CORE_RADIUS} />
+  <text
+    class="wheel_count"
+    x={CENTRE}
+    y={CENTRE}
+    dy=".2em"
+    text-anchor="middle"
+  >
+    {total}
+  </text>
+  <text
+    class="wheel_count-label"
+    x={CENTRE}
+    y={CENTRE}
+    dy="2.4em"
+    text-anchor="middle"
+  >
+    Entries
+  </text>
+</svg>
+
+<style is:global>
+  @layer components {
+    .wheel_wrap {
+      --_size-branch: 18px;
+      --_size-group: 24px;
+      --_size-item: 17px;
+      --_size-count: 84px;
+      --_size-count-label: 20px;
+      --_stroke: 2px;
+      --_lift: 14px;
+
+      display: block;
+      width: min(100%, var(--_wheel-max));
+      height: auto;
+      overflow: visible;
+      outline: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .wheel_wrap text {
+      font-family: var(--_font-sans);
+      fill: var(--_label);
+      pointer-events: none;
+      transition: fill var(--_dur-fade);
+    }
+
+    .wheel_segment {
+      --_fill: var(--_color-paper);
+      --_label: var(--_color-ink);
+      outline: none;
+      cursor: pointer;
+      transform-box: view-box;
+      transform-origin: 50% 50%;
+      transition:
+        transform var(--_dur-move) var(--_ease-out-soft),
+        opacity var(--_dur-fade);
+      animation: wheel-segment-in var(--_dur-enter) var(--_ease-out-soft)
+        backwards;
+      animation-delay: calc(
+        var(--_ring) * var(--_dur-fast) + var(--_phase) * var(--_dur-enter)
+      );
+    }
+    .wheel_segment:not(.is-lower) .wheel_lower,
+    .wheel_segment.is-lower .wheel_upper {
+      display: none;
+    }
+    .wheel_segment.is-level-1 {
+      --_fill: var(--_color-ink);
+      --_label: var(--_color-paper);
+    }
+    .wheel_segment.is-level-2:not(.is-leaf) {
+      --_fill: var(--_color-foam);
+    }
+    .wheel_slice {
+      fill: var(--_fill);
+      stroke: var(--_color-line);
+      stroke-width: var(--_stroke);
+      transition: fill var(--_dur-fade);
+    }
+    .wheel_segment.is-level-1 .wheel_slice {
+      stroke: var(--_color-page);
+      stroke-width: 2px;
+    }
+    .wheel_segment.is-leaf:focus-visible .wheel_slice {
+      stroke: var(--_color-ink);
+    }
+
+    /* States are set by src/scripts/wheel.ts. */
+    .wheel_wrap.has-hover
+      .wheel_segment:not(.is-hovered, .is-related, .is-selected),
+    .wheel_wrap.has-selection .wheel_segment:not(.in-selection) {
+      opacity: 0.32;
+    }
+    .wheel_segment.is-leaf.is-tinted {
+      --_fill: var(--_color-foam);
+    }
+    .wheel_segment.is-hovered {
+      --_fill: var(--_color-lavender);
+      --_label: var(--_color-on-tint);
+    }
+    .wheel_segment.is-selected {
+      --_fill: var(--_color-accent);
+      --_label: var(--_color-on-tint);
+    }
+    .wheel_segment.is-leaf.is-selected {
+      transform: translate(
+        calc(var(--_dx) * var(--_lift)),
+        calc(var(--_dy) * var(--_lift))
+      );
+    }
+
+    .wheel_segment.is-level-1 .wheel_label {
+      font-size: var(--_size-branch);
+      letter-spacing: var(--_tracking-caps);
+      text-transform: uppercase;
+    }
+    .wheel_segment.is-level-2:not(.is-leaf) .wheel_label {
+      font-size: var(--_size-group);
+      font-weight: 500;
+    }
+    .wheel_segment.is-leaf .wheel_label {
+      font-size: var(--_size-item);
+    }
+    /* Too narrow for its name along the arc, so it runs outwards, smaller. */
+    .wheel_segment.is-level-1 .wheel_label.is-radial {
+      font-size: 11px;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    .wheel_segment .wheel_label.is-short {
+      font-weight: 700;
+    }
+    .wheel_label.is-long {
+      display: none;
+    }
+
+    .wheel_core {
+      fill: var(--_color-page);
+    }
+    .wheel_wrap .wheel_count {
+      fill: var(--_color-ink);
+      font-family: var(--_font-display);
+      font-size: var(--_size-count);
+      font-weight: 700;
+      letter-spacing: var(--_tracking-display);
+    }
+    .wheel_wrap .wheel_count-label {
+      fill: var(--_color-ink-2);
+      font-size: var(--_size-count-label);
+      letter-spacing: var(--_tracking-caps);
+      text-transform: uppercase;
+    }
+
+    @keyframes wheel-segment-in {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+    }
+
+    @media (width < 48rem) {
+      .wheel_wrap {
+        width: 100%;
+        aspect-ratio: 1;
+      }
+    }
+    @media (width >= 48rem) {
+      .wheel_wrap {
+        --_size-branch: 17px;
+        --_size-group: 17px;
+        --_size-item: 14px;
+        --_size-count: 72px;
+        --_size-count-label: 15px;
+      }
+    }
+    @media (width >= 64rem) {
+      .wheel_wrap {
+        --_size-branch: 15px;
+        --_size-group: 13px;
+        --_size-item: 12px;
+        --_size-count: 64px;
+        --_size-count-label: 13px;
+        --_stroke: 1px;
+        width: 100%;
+      }
+      .wheel_label.is-long {
+        display: inline;
+      }
+      .wheel_label.is-short {
+        display: none;
+      }
+    }
+  }
+</style>

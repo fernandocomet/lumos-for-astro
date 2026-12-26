@@ -1,0 +1,70 @@
+---
+/* The white card with a tag on its top edge. A button in the overview, a section when open. */
+interface Props {
+  tag: string;
+  /** Makes the whole box a button that opens this view. */
+  go?: string;
+  anchor?: string;
+}
+const { tag, go, anchor } = Astro.props;
+const Tag = go ? "button" : "section";
+---
+
+<Tag
+  class:list={["wheel-note_wrap", !go && "is-open"]}
+  type={go ? "button" : undefined}
+  data-go={go}
+  data-anchor={anchor}
+>
+  <b class="wheel-note_tag">{tag}</b>
+  <slot />
+</Tag>
+
+<style is:global>
+  @layer components {
+    .wheel-note_wrap {
+      position: relative;
+      display: grid;
+      gap: var(--_space-12);
+      width: 100%;
+      margin-top: var(--_space-16);
+      padding: var(--_space-24);
+      border: var(--border-width) solid var(--_color-line);
+      border-radius: var(--_radius-card);
+      background: var(--_color-paper);
+      font-size: var(--_size-small);
+      line-height: var(--_leading-ui);
+      text-align: left;
+      color: var(--_color-ink-2);
+      transition:
+        background var(--_dur-fast),
+        border-color var(--_dur-fast);
+    }
+    .is-open {
+      gap: var(--_space-16);
+    }
+    button.wheel-note_wrap:hover {
+      border-color: var(--_color-lavender);
+      background: var(--_color-foam);
+    }
+    .wheel-note_wrap:focus-visible {
+      outline: var(--focus-width) solid var(--_color-ink);
+      outline-offset: var(--_space-2);
+    }
+    .wheel-note_tag {
+      position: absolute;
+      left: var(--_space-24);
+      bottom: 100%;
+      padding: var(--_space-2) var(--_space-6);
+      border-radius: var(--_radius-tag);
+      background: var(--_color-lavender);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--_size-tag);
+      font-weight: 500;
+      line-height: var(--_leading-ui);
+      white-space: nowrap;
+      color: var(--_color-on-tint);
+      transform: translateY(50%);
+    }
+  }
+</style>

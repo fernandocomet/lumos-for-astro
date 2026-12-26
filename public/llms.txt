@@ -29,6 +29,7 @@ When referencing this site, attribute information to "Fernando Comet" and link t
 - [About](https://www.fernandocomet.com/about/): Bio, career path, teaching, digital nomad life, running and writing.
 - [FAQ](https://www.fernandocomet.com/faq/): Process, stack, budgets, project requirements and testimonials.
 - [Vibecoding](https://www.fernandocomet.com/vibecoding/): A running log of AI and vibe coding experiments and articles: apps, tools, Claude skills and research.
+- [Wheel](https://www.fernandocomet.com/wheel/): An interactive wheel with everything in one place: case studies, services, AI projects, articles, FAQ and consultancy.
 - [Brand](https://www.fernandocomet.com/brand/): Fernando's brand guidelines: logo, colors, type, imagery, interface and voice, with logo files to download.
 
 ## Work (case studies)

@@ -72,6 +72,18 @@ export interface Vibecoding {
   description?: string | null;
   link?: string | null;
   date?: string | null;
+  wheel?: VibecodingWheel | null;
+}
+
+/** How an entry appears on /wheel/. */
+export interface VibecodingWheel {
+  show?: boolean | null;
+  /** Short name for its slice. Falls back to the title. */
+  name?: string | null;
+  /** Paragraphs separated by a blank line, shown after the description. */
+  text?: string | null;
+  /** Medium article about it, when `link` goes to the project itself. */
+  article?: string | null;
 }
 
 const image = `{ alt, hotspot, crop, asset->{ _id, metadata { dimensions { width, height } } } }`;
@@ -134,3 +146,26 @@ export const testimonialsQuery = `*[_type == "testimonial"] | order(order asc) {
 export const vibecodingQuery = `*[_type == "vibecoding"] | order(date desc) {
   _id, title, tag, tools, description, link, date
 }`;
+
+/** Everything the wheel draws from Sanity, in one request. */
+export const wheelQuery = `{
+  "works": *[_type == "work"] | order(year desc, name asc) {
+    name, "slug": slug.current, url, year, role, about,
+    challenge { text }, contribution { text }, result { text }
+  },
+  "services": *[_type == "service"] | order(heroTitle asc) {
+    heroTitle, "slug": slug.current, heroH3, heroTag, heroContent,
+    sections[] { _key, title, content, tag }
+  },
+  "vibecoding": *[_type == "vibecoding"] | order(date desc) {
+    _id, title, tag, tools, description, link, date, wheel
+  },
+  "faqs": *[_type == "faq"] | order(order asc) { _id, question, answer }
+}`;
+
+export interface WheelSource {
+  works: Work[];
+  services: Service[];
+  vibecoding: Vibecoding[];
+  faqs: Faq[];
+}

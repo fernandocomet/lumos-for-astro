@@ -1,0 +1,118 @@
+---
+import { bindWords } from "@/utils/bind-words.ts";
+
+interface Props {
+  /** From the branch down; the last one is the current view. */
+  trail: { id: string; label: string }[];
+}
+const { trail } = Astro.props;
+const items = trail.length === 1 ? [{ id: "", label: "All" }, ...trail] : trail;
+---
+
+<nav class="wheel-crumbs_wrap" aria-label="Breadcrumb">
+  {items.map((item, i) => (
+    <>
+      {i > 0 && (
+        <svg
+          class="wheel-crumbs_separator"
+          viewBox="0 0 6 10"
+          aria-hidden="true"
+        >
+          <path d="m1 1 4 4-4 4" />
+        </svg>
+      )}
+      <button
+        type="button"
+        class="wheel-crumbs_item"
+        data-go={item.id}
+        aria-current={i === items.length - 1 ? "true" : undefined}
+      >
+        {bindWords(item.label)}
+      </button>
+    </>
+  ))}
+  <button
+    type="button"
+    class="wheel-crumbs_close"
+    data-go=""
+    aria-label="Back to the overview"
+  >
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      <path d="m1.5 1.5 9 9m0-9-9 9" />
+    </svg>
+  </button>
+</nav>
+
+<style is:global>
+  @layer components {
+    .wheel-crumbs_wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--_space-8);
+      min-height: var(--_control);
+      margin-top: calc(var(--_space-24) - var(--_tag-room));
+      font-size: var(--_size-ui);
+      letter-spacing: var(--_tracking-ui);
+      color: var(--_color-ink-2);
+    }
+    .wheel-crumbs_wrap > * {
+      flex: none;
+    }
+    .wheel-crumbs_item {
+      letter-spacing: normal;
+    }
+    .wheel-crumbs_item[aria-current] {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--_color-ink);
+    }
+    .wheel-crumbs_item:hover {
+      color: var(--_color-ink);
+    }
+    .wheel-crumbs_close {
+      display: grid;
+      place-items: center;
+      width: var(--_control);
+      height: var(--_control);
+      margin-left: auto;
+      border: var(--border-width) solid var(--_color-line);
+      border-radius: var(--_radius-pill);
+      background: var(--_color-paper);
+      font-size: var(--_size-ui);
+      line-height: var(--_leading-solid);
+      letter-spacing: normal;
+      color: var(--_color-ink);
+      transition:
+        background var(--_dur-fast),
+        border-color var(--_dur-fast),
+        color var(--_dur-fast);
+    }
+    .wheel-crumbs_close:hover,
+    .wheel-crumbs_close:focus-visible {
+      border-color: var(--_color-ink);
+      background: var(--_color-ink);
+      color: var(--_color-paper);
+      outline: none;
+    }
+
+    .wheel-crumbs_separator {
+      width: 0.35rem;
+    }
+    .wheel-crumbs_wrap path {
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 1.5;
+    }
+
+    @media (width >= 64rem) {
+      .wheel-crumbs_wrap {
+        height: calc(var(--_size-title) * var(--_leading-heading));
+        min-height: 0;
+        margin-top: 0;
+      }
+    }
+  }
+</style>

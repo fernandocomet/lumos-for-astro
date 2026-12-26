@@ -33,6 +33,35 @@ export const vibecoding = defineType({
       type: 'date',
       validation: (rule) => rule.required(),
     }),
+    defineField({
+      name: 'wheel',
+      title: 'Wheel',
+      description: 'How this entry appears on fernandocomet.com/wheel/',
+      type: 'object',
+      options: {collapsible: true, collapsed: false},
+      fields: [
+        defineField({name: 'show', title: 'Show on the wheel', type: 'boolean', initialValue: false}),
+        defineField({
+          name: 'name',
+          title: 'Short name',
+          description: 'Up to 22 characters fit on a slice. Leave empty to use the title.',
+          type: 'string',
+        }),
+        defineField({
+          name: 'text',
+          title: 'Text',
+          description: 'Two or three paragraphs, separated by an empty line. Shown after the description.',
+          type: 'text',
+          rows: 12,
+        }),
+        defineField({
+          name: 'article',
+          title: 'Medium article',
+          description: 'Only if the link above goes to the project itself.',
+          type: 'url',
+        }),
+      ],
+    }),
   ],
   orderings: [
     {title: 'Date, newest first', name: 'dateDesc', by: [{field: 'date', direction: 'desc'}]},

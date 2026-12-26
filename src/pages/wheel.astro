@@ -1,0 +1,17 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import WheelPage from "@/components/wheel/WheelPage.astro";
+import { getWheel } from "@/data/wheel.ts";
+import social from "@/assets/images/wheel/social.png";
+
+const wheel = await getWheel();
+---
+
+<Layout
+  title="Wheel | Fernando Comet"
+  description="My work, services, AI projects and articles on one interactive wheel. Pick a slice to read about it."
+  ogImage={social}
+  schemaType="CollectionPage"
+>
+  <WheelPage title="Everything I do, on one wheel" wheel={wheel} />
+</Layout>

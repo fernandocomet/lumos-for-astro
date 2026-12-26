@@ -1,0 +1,286 @@
+---
+import Heading from "@/components/typography/Heading.astro";
+import Wheel from "@/components/wheel/Wheel.astro";
+import WheelPanel from "@/components/wheel/WheelPanel.astro";
+import type { WheelData } from "@/data/wheel.ts";
+
+interface Props {
+  title: string;
+  wheel: WheelData;
+}
+
+const { title, wheel } = Astro.props;
+---
+
+<section class="wheel-page_wrap is-intro" data-wheel-page>
+  <div class="wheel-page_title">
+    <Heading tag="h1" variant="h2" class="margin-top-0" data-scramble="load">
+      {title}
+    </Heading>
+  </div>
+  <div class="wheel-page_stage">
+    <Wheel branches={wheel.branches} />
+  </div>
+  <aside class="wheel-page_panel" aria-label="Selected entry" data-panel>
+    <WheelPanel {...wheel} />
+  </aside>
+  <svg class="wheel-page_lines" aria-hidden="true" data-lines></svg>
+</section>
+
+<script>
+  import "@/scripts/scramble.ts";
+  import { mountWheel } from "@/scripts/wheel.ts";
+
+  document
+    .querySelectorAll<HTMLElement>("[data-wheel-page]")
+    .forEach(mountWheel);
+</script>
+
+<style is:global>
+  @layer components {
+    .wheel-page_wrap {
+      /* Colors follow the site's theme. */
+      --_color-page: var(--background);
+      --_color-paper: var(--background-2);
+      --_color-ink: var(--text);
+      --_color-ink-2: var(--text-2);
+      --_color-line: var(--border);
+      --_color-foam: var(--background-3);
+      --_color-lavender: var(--color-lavender);
+      --_color-accent: var(--color-primary);
+      --_color-on-tint: var(--color-ink);
+      --_font-sans: var(--primary-family);
+      --_font-display: var(--h1-font-family);
+      --_radius-tag: 0.25rem;
+      --_radius-card: var(--radius-main);
+      --_radius-pill: var(--radius-round);
+      --_ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+      --_space-2: 0.125rem;
+      --_space-4: 0.25rem;
+      --_space-6: 0.375rem;
+      --_space-8: 0.5rem;
+      --_space-12: 0.75rem;
+      --_space-16: 1rem;
+      --_space-24: 1.5rem;
+      --_space-32: 2rem;
+      --_space-48: 3rem;
+      --_space-96: 6rem;
+      --_page-gap: var(--site-gutter);
+      --_control: 2.25rem;
+
+      --_size-title: var(--h2);
+      --_size-heading: 1.625rem;
+      --_size-subheading: 1.375rem;
+      --_size-body: 1rem;
+      --_size-ui: 0.875rem;
+      --_size-small: 0.75rem;
+      --_size-label: 0.75rem;
+      --_size-tag: 0.6875rem;
+      --_tracking-display: -0.02em;
+      --_tracking-ui: 0;
+      --_tracking-caps: 0.08em;
+      --_leading-solid: 1;
+      --_leading-heading: 1.15;
+      --_leading-ui: 1.2;
+      --_leading-text: 1.5;
+
+      --_dur-fast: 0.15s;
+      --_dur-hover: 0.2s;
+      --_dur-fade: 0.3s;
+      --_dur-move: 0.4s;
+      --_dur-enter: 0.6s;
+      --_dur-long: 0.9s;
+
+      --_nav: calc(var(--nav-height) + var(--border-width));
+      --_wheel-max: 100%;
+      /* Clears the tag that sits on a note's top edge. */
+      --_tag-room: calc(
+        var(--_size-tag) * var(--_leading-ui) + 2 * var(--_space-2) -
+          var(--_space-4) - 1px
+      );
+      --_intro-wheel: calc(var(--_dur-long) + var(--_dur-enter));
+      --_intro-line: var(--_dur-enter);
+
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+      padding: var(--_space-32)
+        max(var(--site-margin), (100% - var(--max-width-main)) / 2)
+        var(--section-space-large);
+      font-size: var(--_size-body);
+      line-height: var(--_leading-ui);
+    }
+    .wheel-page_title {
+      display: flex;
+      align-items: center;
+    }
+    /* The wheel spaces its own text, so the site's trim is off. */
+    .wheel-page_wrap :is(h1, h2, h3, p) {
+      text-box: none;
+    }
+    .wheel-page_wrap button {
+      color: inherit;
+    }
+    .wheel-page_caps {
+      font-size: var(--_size-label);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--_color-ink-2);
+    }
+    .wheel-page_stage {
+      display: grid;
+      align-content: start;
+      gap: var(--_space-16);
+      min-width: 0;
+      margin-top: var(--_space-24);
+    }
+    .wheel-page_panel {
+      min-width: 0;
+      margin-top: var(--_space-32);
+      scroll-margin-top: calc(var(--_nav) + var(--_space-16));
+    }
+    .wheel-page_wrap.is-intro .wheel-page_panel {
+      animation: wheel-show var(--_dur-move) var(--_ease-out-soft)
+        calc(var(--_intro-wheel) + var(--_intro-line) + 2 * var(--_dur-fast))
+        both;
+    }
+
+    .wheel-page_lines {
+      display: none;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .wheel-page_lines path {
+      fill: none;
+      stroke: var(--_color-ink);
+      stroke-width: 1;
+    }
+    .wheel-page_lines circle {
+      fill: var(--_color-ink);
+    }
+    /* --_elapsed: lines are redrawn during the intro, so they resume where they were. */
+    .wheel-page_wrap.is-intro .wheel-page_lines path {
+      --_start: calc(
+        var(--_intro-wheel) + var(--_i) * var(--_dur-fast) -
+          var(--_elapsed, 0ms)
+      );
+      stroke-dasharray: 1;
+      animation: wheel-draw var(--_intro-line) var(--_ease-out-soft)
+        var(--_start) both;
+    }
+    .wheel-page_wrap.is-intro .wheel-page_lines circle {
+      --_start: calc(
+        var(--_intro-wheel) + var(--_i) * var(--_dur-fast) -
+          var(--_elapsed, 0ms)
+      );
+      animation: wheel-show var(--_dur-hover) var(--_start) both;
+    }
+    .wheel-page_wrap.is-intro .wheel-page_lines circle.end {
+      animation-delay: calc(var(--_start) + var(--_intro-line));
+    }
+
+    /* Redrawn once the wheel has stopped turning. */
+    .wheel-page_lines.is-fresh path {
+      stroke-dasharray: 1;
+      animation: wheel-draw var(--_dur-fade) var(--_ease-out-soft) both;
+    }
+    .wheel-page_lines.is-fresh circle.end {
+      animation: wheel-show var(--_dur-fast) var(--_dur-hover) both;
+    }
+
+    @keyframes wheel-draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes wheel-show {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @media (width >= 48rem) {
+      .wheel-page_wrap {
+        --_wheel-max: calc(
+          100svh - var(--_nav) - 2 * var(--_space-96) - var(--_space-48)
+        );
+        row-gap: var(--_space-32);
+        padding-top: var(--_space-24);
+      }
+      .wheel-page_stage {
+        justify-items: center;
+        margin-top: 0;
+      }
+      .wheel-page_panel {
+        margin-top: 0;
+      }
+    }
+
+    @media (width >= 64rem) {
+      .wheel-page_wrap {
+        --_title-row: calc(var(--_size-title) * var(--_leading-heading));
+        --_stage-height: calc(
+          100svh - var(--_nav) - var(--_space-16) - var(--_title-row) - 2 *
+            var(--_space-24)
+        );
+        --_pinned-height: calc(
+          var(--_title-row) + var(--_space-24) + var(--_stage-height)
+        );
+        --_wheel-max: calc(var(--_stage-height) - var(--_space-48));
+
+        /* The wheel sits on the left margin; the text gets everything else. */
+        grid-template-columns: min(var(--_wheel-max), 54%) minmax(0, 1fr);
+        grid-template-rows: var(--_title-row) 1fr;
+        /* Wide enough for the lines to run between the two. */
+        gap: var(--_space-24) calc(var(--_page-gap) + var(--_space-48));
+        padding-top: var(--_space-16);
+      }
+      .wheel-page_title {
+        grid-area: 1 / 1;
+        position: sticky;
+        top: calc(var(--_nav) + var(--_space-16));
+        margin-bottom: 0;
+      }
+      .wheel-page_stage {
+        grid-area: 2 / 1;
+        position: sticky;
+        top: calc(
+          var(--_nav) + var(--_space-16) + var(--_title-row) + var(--_space-24)
+        );
+        align-self: start;
+        grid-template-rows: auto 1fr;
+        height: var(--_stage-height);
+      }
+      .wheel-page_panel {
+        grid-area: 1 / 2 / span 2;
+        position: sticky;
+        top: calc(var(--_nav) + var(--_space-16));
+        align-self: start;
+        min-height: var(--_pinned-height);
+      }
+      .wheel-page_lines {
+        display: block;
+        grid-area: 1 / 1 / span 2 / -1;
+        position: sticky;
+        z-index: 1;
+        top: calc(var(--_nav) + var(--_space-16));
+        align-self: start;
+        width: 100%;
+        height: var(--_pinned-height);
+      }
+    }
+    .motion-reduced .wheel-page_wrap * {
+      animation: none;
+      transition-property: none;
+    }
+    .theme-dark .wheel-page_wrap {
+      --_color-accent: var(--brand-500);
+    }
+  }
+</style>

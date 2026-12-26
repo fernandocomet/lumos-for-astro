@@ -5,7 +5,8 @@ export const client = createClient({
   projectId: "0oy97pjb",
   dataset: "production",
   apiVersion: "2025-01-01",
-  useCdn: true,
+  // Pages are built once, so read the live data: the CDN can lag behind a fresh edit.
+  useCdn: false,
   perspective: "published",
 });
 

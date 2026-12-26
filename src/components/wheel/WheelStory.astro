@@ -1,0 +1,108 @@
+---
+import type { WheelContent } from "@/data/wheel.ts";
+import { bindWords } from "@/utils/bind-words.ts";
+
+type Props = WheelContent;
+const { facts, blocks, links } = Astro.props;
+---
+
+<!-- What an entry says when opened: its facts, a paragraph or two, and where to read on. -->
+<div class="wheel-story_wrap">
+  {facts.length > 0 && (
+    <p class="wheel-story_facts">
+      {facts.map((fact) => (
+        <span class="wheel-page_caps">{fact}</span>
+      ))}
+    </p>
+  )}
+  {blocks.map((block) =>
+    "text" in block ? (
+      <div>
+        {block.heading && (
+          <h3 class="wheel-story_heading">{bindWords(block.heading)}</h3>
+        )}
+        <p>{bindWords(block.text)}</p>
+      </div>
+    ) : (
+      <ul class="wheel-story_list">
+        {block.list.map((item) => (
+          <li>{bindWords(item)}</li>
+        ))}
+      </ul>
+    ),
+  )}
+  {links.length > 0 && (
+    <p class="wheel-story_links">
+      {links.map(({ label, href }) =>
+        href.startsWith("/") ? (
+          <a href={href} class="wheel-story_link">
+            {label} <span aria-hidden="true">→</span>
+          </a>
+        ) : (
+          <a
+            href={href}
+            class="wheel-story_link"
+            target="_blank"
+            rel="noopener"
+            aria-label={`${label} (opens in a new tab)`}
+          >
+            {label} <span aria-hidden="true">↗</span>
+          </a>
+        ),
+      )}
+    </p>
+  )}
+</div>
+
+<style is:global>
+  @layer components {
+    .wheel-story_wrap {
+      display: grid;
+      gap: var(--_space-16);
+      max-width: 65ch;
+      font-size: var(--_size-body);
+      line-height: var(--_leading-text);
+      overflow-wrap: anywhere;
+      color: var(--_color-ink);
+    }
+    .wheel-story_facts,
+    .wheel-story_links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--_space-4) var(--_space-16);
+    }
+    .wheel-story_heading {
+      margin-bottom: var(--_space-4);
+      font-family: var(--_font-display);
+      font-size: inherit;
+      font-weight: 700;
+      line-height: var(--_leading-ui);
+      letter-spacing: var(--_tracking-display);
+    }
+    .wheel-story_list {
+      display: grid;
+      gap: var(--_space-6);
+    }
+    .wheel-story_list > li {
+      padding-left: var(--_space-16);
+      border-left: var(--border-width) solid var(--_color-lavender);
+    }
+    .wheel-story_link {
+      font-size: var(--_size-ui);
+      letter-spacing: var(--_tracking-ui);
+      font-weight: 500;
+      color: var(--link-text);
+      text-decoration: underline;
+      text-decoration-color: var(--link-border);
+      text-underline-offset: var(--_space-4);
+    }
+    .wheel-story_link:hover {
+      color: var(--link-text-hover);
+      text-decoration-color: var(--link-border-hover);
+    }
+    .wheel-story_link:focus-visible {
+      outline: var(--focus-width) solid var(--_color-ink);
+      outline-offset: var(--_space-2);
+    }
+  }
+</style>
