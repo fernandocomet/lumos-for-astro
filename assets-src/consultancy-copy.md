@@ -78,11 +78,17 @@ Today I bring all of that to consultancy: clear communication, structured knowle
 Link: More about me → /about/
 
 ## 10. FAQ (existing FAQ component)
+- What do you do as a consultant? I help digital transformation programmes explain what they do and keep what they learn. I'm currently an external consultant for a multilateral development bank, working on digital content and communications strategy for digital transformation operations in Latin America. That covers communication plans, institutional content, knowledge management and web platforms.
+- Why does it help to combine communications, research, AI and web? Because the work is connected. If I understand the report, I can write the article, plan the page it lives on and set up the workflow that keeps it up to date. I also speak the language of each specialist on the team, so less gets lost between them.
+- How do you manage projects and work with a team? I use PM4R (Project Management for Results), a methodology created for development projects. We start from the results you need, then agree the plan, the schedule, who is responsible for what, the risks and who needs to be informed. I work as part of your team, alongside project leads, technical specialists, designers and institutional partners, so everyone knows what comes next.
+- Can you turn technical reports into something people will read? Yes, that is a big part of my work. I start from your reports, evaluations and data, find what matters to each audience and write it for them: a brief for executives, a case study for partners, an article for the public or talking points for an event. Every claim traces back to its source.
+- How do you use AI in your work? To read faster, not to think for me. AI helps me compare long documents, organise evidence and prepare first drafts. I check the sources, make the decisions and sign the result. I only use your material in AI tools with your permission, and I tell you where AI was used. I can also teach your team to work this way.
+- Can you also build or improve our website? Yes. I plan the content structure, set up the content management system and build sites that are fast, accessible and easy for your team to update. I can also review a site you already have and tell you what to fix first. Link: See my web services → /services/
+- How do you measure whether communication is working? We agree on a few indicators at the start, linked to your project milestones: who we need to reach, what they should understand and what they should do next. Then I report on them regularly, in plain language, including what isn't working.
 - What kind of contracts do you work with? Individual consultancy contracts, product-based contracts with development banks and international organisations, and expert roles within framework contracts led by consulting firms. For private organisations, fixed-price packages or a monthly retainer.
 - Do you work remotely? Yes. I am based in Madrid and work remotely with teams in Europe, the Americas and beyond. I travel for workshops and missions when needed.
-- In which languages? Spanish and English, written and spoken. I produce content natively in both.
+- In which languages? Spanish and English, written and spoken. Spanish is my native language and I work professionally in English.
 - How do you handle confidential information? Carefully. I sign and respect confidentiality agreements, and I never use client material or data in public work, portfolios or AI tools without written permission.
-- Do you still build websites? Yes, selectively. As a Certified Webflow Expert I take on web and AI engineering projects: CMS architecture, migrations, accessibility and AI-ready sites. Link: See my web services → /services/
 
 ## 11. Closing CTA (existing CTA component)
 Title: Let's talk about your programme
