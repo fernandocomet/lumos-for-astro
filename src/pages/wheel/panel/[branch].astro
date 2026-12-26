@@ -1,0 +1,25 @@
+---
+/**
+ * The texts of one branch, as a piece of HTML that /wheel/ loads by itself.
+ * All in one page they made it so heavy that the host sometimes cut it off.
+ */
+import WheelViews from "@/components/wheel/WheelViews.astro";
+import { getWheel, type WheelData, type WheelEntry } from "@/data/wheel.ts";
+
+export const partial = true;
+
+export async function getStaticPaths() {
+  const { branches, content } = await getWheel();
+  return branches.map((branch) => ({
+    params: { branch: branch.id },
+    props: { branch, content },
+  }));
+}
+
+interface Props {
+  branch: WheelEntry;
+  content: WheelData["content"];
+}
+---
+
+<WheelViews {...Astro.props} />

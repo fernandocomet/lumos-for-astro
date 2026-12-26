@@ -1,0 +1,52 @@
+---
+/* The opened views of one branch. Served on their own by src/pages/wheel/panel/[branch].astro. */
+import { flatten, type WheelData, type WheelEntry } from "@/data/wheel.ts";
+import { bindWords } from "@/utils/bind-words.ts";
+import WheelCrumbs from "@/components/wheel/WheelCrumbs.astro";
+import WheelNote from "@/components/wheel/WheelNote.astro";
+import WheelRows from "@/components/wheel/WheelRows.astro";
+import WheelStory from "@/components/wheel/WheelStory.astro";
+
+interface Props {
+  branch: WheelEntry;
+  content: WheelData["content"];
+}
+
+const { branch, content } = Astro.props;
+const entries = flatten([branch]);
+/** The entry and everything above it, from the branch down. */
+const trail = (entry: WheelEntry) =>
+  entries
+    .filter((e) => e === entry || entry.id.startsWith(`${e.id}/`))
+    .map((e) => ({ id: e.id, label: e.name }));
+const leaves = (entry: WheelEntry) =>
+  entry.children.filter((c) => !c.children.length);
+const groups = (entry: WheelEntry) =>
+  entry.children.filter((c) => c.children.length);
+---
+
+{entries.map((entry) => (
+  <div class="wheel-panel_view" data-view={entry.id} hidden>
+    <WheelCrumbs trail={trail(entry)} />
+    <WheelNote tag={entry.code} anchor={entry.id}>
+      <div class="wheel-panel_head">
+        <h2 class="wheel-panel_title">{bindWords(entry.name)}</h2>
+      </div>
+      {content[entry.id] && <WheelStory {...content[entry.id]} />}
+      {leaves(entry).length > 0 && <WheelRows entries={leaves(entry)} />}
+      {groups(entry).map((group) => (
+        <div>
+          <button
+            type="button"
+            class="wheel-page_caps wheel-panel_group"
+            data-go={group.id}
+          >
+            <span class="wheel-page_code">{`${group.code} · `}</span>
+            {bindWords(group.name)}
+          </button>
+          <WheelRows entries={group.children} />
+        </div>
+      ))}
+    </WheelNote>
+  </div>
+))}

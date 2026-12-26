@@ -1,27 +1,18 @@
 ---
-import { flatten, type WheelData, type WheelEntry } from "@/data/wheel.ts";
+import type { WheelEntry } from "@/data/wheel.ts";
 import { bindWords } from "@/utils/bind-words.ts";
-import WheelCrumbs from "@/components/wheel/WheelCrumbs.astro";
 import WheelNote from "@/components/wheel/WheelNote.astro";
-import WheelRows from "@/components/wheel/WheelRows.astro";
-import WheelStory from "@/components/wheel/WheelStory.astro";
+// Not rendered here: its import puts the styles of the opened views on the page.
+import "@/components/wheel/WheelViews.astro";
 
-type Props = WheelData;
+interface Props {
+  branches: WheelEntry[];
+}
 
-const { branches, content } = Astro.props;
-const entries = flatten(branches);
-/** The entry and everything above it, from the branch down. */
-const trail = (entry: WheelEntry) =>
-  entries
-    .filter((e) => e === entry || entry.id.startsWith(`${e.id}/`))
-    .map((e) => ({ id: e.id, label: e.name }));
-const leaves = (entry: WheelEntry) =>
-  entry.children.filter((c) => !c.children.length);
-const groups = (entry: WheelEntry) =>
-  entry.children.filter((c) => c.children.length);
+const { branches } = Astro.props;
 ---
 
-<!-- Every view is in the page; src/scripts/wheel.ts shows one at a time. -->
+<!-- Only the overview is in the page; src/scripts/wheel.ts loads the views of each branch. -->
 <div class="wheel-panel_view" data-view="">
   <div class="wheel-panel_space" aria-hidden="true"></div>
   {branches.map((branch) => (
@@ -40,31 +31,11 @@ const groups = (entry: WheelEntry) =>
   ))}
 </div>
 
-{entries.map((entry) => (
-  <div class="wheel-panel_view" data-view={entry.id} hidden>
-    <WheelCrumbs trail={trail(entry)} />
-    <WheelNote tag={entry.code} anchor={entry.id}>
-      <div class="wheel-panel_head">
-        <h2 class="wheel-panel_title">{bindWords(entry.name)}</h2>
-      </div>
-      {content[entry.id] && <WheelStory {...content[entry.id]} />}
-      {leaves(entry).length > 0 && <WheelRows entries={leaves(entry)} />}
-      {groups(entry).map((group) => (
-        <div>
-          <button
-            type="button"
-            class="wheel-page_caps wheel-panel_group"
-            data-go={group.id}
-          >
-            <span class="wheel-page_code">{`${group.code} · `}</span>
-            {bindWords(group.name)}
-          </button>
-          <WheelRows entries={group.children} />
-        </div>
-      ))}
-    </WheelNote>
-  </div>
-))}
+<div class="wheel-panel_view" data-view-error hidden>
+  <button type="button" class="wheel-page_caps wheel-panel_group" data-retry>
+    This text did not load. Try again
+  </button>
+</div>
 
 <style is:global>
   @layer components {

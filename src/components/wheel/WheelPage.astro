@@ -22,7 +22,7 @@ const { title, wheel } = Astro.props;
     <Wheel branches={wheel.branches} />
   </div>
   <aside class="wheel-page_panel" aria-label="Selected entry" data-panel>
-    <WheelPanel {...wheel} />
+    <WheelPanel branches={wheel.branches} />
   </aside>
   <svg class="wheel-page_lines" aria-hidden="true" data-lines></svg>
 </section>

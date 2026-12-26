@@ -12,6 +12,8 @@ const DROP = 24; // how far below a note's top edge its line arrives, clear of t
 const REST = { beside: 0.25, stacked: 0.5 };
 const SPIN_MS = { min: 600, perTurn: 1600 };
 const EPSILON = 1e-6;
+const PANEL_URL = "/wheel/panel/"; // + branch: the opened views of that branch
+const LOAD_TRIES = 3;
 const LIFT = 14; // matches --_lift in Wheel.astro, in wheel units
 
 /** Ids are paths ("web/works/codon65"), so belonging is a prefix. */
@@ -32,6 +34,7 @@ export function mountWheel(root: HTMLElement) {
       v,
     ]),
   );
+  const loadError = panel.querySelector<HTMLElement>("[data-view-error]")!;
   const byId = new Map(segments.map((s) => [s.dataset.id!, s]));
   const isLeaf = (s: Element) => s.classList.contains("is-leaf");
 
@@ -64,6 +67,54 @@ export function mountWheel(root: HTMLElement) {
       );
     }
     views.forEach((view, id) => (view.hidden = id !== selected));
+    loadError.hidden = true;
+  }
+
+  // ── Loading the texts ───────────────────────────────────────
+
+  const loads = new Map<string, Promise<void>>();
+
+  async function fetchViews(branch: string) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await fetch(`${PANEL_URL}${branch}/`);
+        if (!response.ok) throw new Error(`${response.status}`);
+        return await response.text();
+      } catch (error) {
+        if (attempt === LOAD_TRIES) throw error;
+      }
+    }
+  }
+
+  function loadBranch(branch: string) {
+    let load = loads.get(branch);
+    if (!load) {
+      load = fetchViews(branch).then((html) => {
+        const piece = document.createRange().createContextualFragment(html);
+        for (const view of piece.querySelectorAll<HTMLElement>("[data-view]"))
+          views.set(view.dataset.view!, view);
+        panel.append(piece);
+      });
+      loads.set(branch, load);
+      // A failed load is forgotten, so the next click asks again.
+      load.catch(() => loads.delete(branch));
+    }
+    return load;
+  }
+
+  /** Shows the selection once its text is here, unless the visitor has moved on. */
+  function showWhenLoaded(id: string) {
+    if (views.has(id)) return;
+    loadBranch(branchOf(id)).then(
+      () => {
+        if (selected !== id) return;
+        render();
+        drawLines();
+      },
+      () => {
+        if (selected === id) loadError.hidden = false;
+      },
+    );
   }
 
   const isStacked = () => getComputedStyle(lines).display === "none";
@@ -74,6 +125,7 @@ export function mountWheel(root: HTMLElement) {
   ) {
     selected = byId.has(id) ? id : "";
     render();
+    showWhenLoaded(selected);
     spin(animate, then);
     if (!isStacked() && scrollY && root.getBoundingClientRect().bottom > 0) {
       scrollTo(0, 0);
@@ -170,12 +222,13 @@ export function mountWheel(root: HTMLElement) {
 
   function drawLines() {
     if (turning) return; // drawn on arrival
-    if (isStacked()) {
+    const view = views.get(selected);
+    if (isStacked() || !view) {
       lines.replaceChildren();
       return;
     }
     const notes = [
-      ...views.get(selected)!.querySelectorAll<HTMLElement>("[data-anchor]"),
+      ...view.querySelectorAll<HTMLElement>("[data-anchor]"),
     ];
     const frame = lines.getBoundingClientRect();
     const w = wheel.getBoundingClientRect();
@@ -316,6 +369,10 @@ export function mountWheel(root: HTMLElement) {
     select(target.dataset.id!);
   });
   panel.addEventListener("click", (e) => {
+    if ((e.target as Element).closest("[data-retry]")) {
+      select(selected, { updateUrl: false, animate: false });
+      return;
+    }
     const target = (e.target as Element).closest<HTMLElement>("[data-go]");
     if (!target) return;
     select(target.dataset.go!);
@@ -334,6 +391,9 @@ export function mountWheel(root: HTMLElement) {
   document.fonts.ready.then(drawLines);
 
   readHash(false);
+  // The rest right away, so a click never waits.
+  for (const id of byId.keys())
+    if (!id.includes("/")) loadBranch(id).catch(() => {});
 }
 
 const f = (n: number) => n.toFixed(1);

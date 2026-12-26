@@ -23,7 +23,9 @@ export default defineConfig({
       },
     },
     sitemap({
-      filter: (page) => !isNoindexRoute(new URL(page).pathname),
+      // The wheel's panel texts are pieces of /wheel/, not pages.
+      filter: (page) =>
+        !isNoindexRoute(new URL(page).pathname) && !page.includes("/wheel/panel/"),
     }),
   ],
   fonts: [
