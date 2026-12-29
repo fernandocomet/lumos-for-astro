@@ -11,6 +11,7 @@ import {
   consultancyHero as hero,
   consultancySections as sections,
   consultancyStats as stats,
+  consultancyStatsNote as statsNote,
   consultancyBackground as background,
   consultancyFaqs as faqs,
   consultancyCta as cta,
@@ -69,7 +70,7 @@ const catalog = offerCatalog(
     ))
   }
 
-  <Stats items={stats} reveal />
+  <Stats items={stats} note={statsNote} reveal />
 
   <MediaText
     tag={background.tag}

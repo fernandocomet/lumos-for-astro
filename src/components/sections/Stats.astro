@@ -16,11 +16,13 @@ interface Props {
   heading?: string | null;
   headingLevel?: HeadingLevel;
   ariaLabel?: string;
+  /** Optional line of text below the figures. */
+  note?: string | null;
   /** Items reveal from below with a stagger as they enter the viewport. */
   reveal?: boolean;
 }
 
-const { items, heading, headingLevel = "h2", ariaLabel = "Key figures", reveal = false } = Astro.props;
+const { items, heading, headingLevel = "h2", ariaLabel = "Key figures", note, reveal = false } = Astro.props;
 const stats = items.filter((s) => s.value && s.label);
 ---
 
@@ -35,6 +37,11 @@ const stats = items.filter((s) => s.value && s.label);
         </div>
       ))}
     </dl>
+    {note && (
+      <div data-reveal={reveal ? "group" : undefined}>
+        <Paragraph>{note}</Paragraph>
+      </div>
+    )}
   </Section>
 )}
 

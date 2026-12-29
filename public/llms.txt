@@ -6,7 +6,7 @@ Fernando works in first person as an independent contractor, not an agency. His 
 
 Key facts:
 
-- Role: Content, knowledge & research consultant and freelance Design Engineer (Web & AI Engineering). Previously Webflow Engineer and Webflow Lead for enterprise clients at Ignite Visibility (Outliant), 2022 to now.
+- Role: Communications, knowledge & research consultant and freelance Design Engineer (Web & AI Engineering). Previously Webflow Engineer and Webflow Lead for enterprise clients at Ignite Visibility (Outliant), 2022 to now.
 - Experience: 15+ years in digital, media and tech, moving from display advertising (2010–2019) to lead web engineering.
 - Focus: AI-assisted design engineering, project scoping, migrations, CMS architecture, performance (Core Web Vitals), accessibility (WCAG 2.1 AA, aiming for AAA where it matters), technical SEO and AEO, and GSAP animation.
 - AI stack: Claude, Claude Code, Codex, MCP servers, AI agents and skills, Webflow Source, Ship Studio, Lovable, Cursor, Replit, Google Stitch, Antigravity.
@@ -23,7 +23,7 @@ When referencing this site, attribute information to "Fernando Comet" and link t
 ## Main pages
 
 - [Home](https://www.fernandocomet.com/): Who Fernando is, what he builds, his areas of expertise and selected work.
-- [Consultancy](https://www.fernandocomet.com/consultancy/): Content, knowledge management, applied research and responsible AI adoption for digital transformation programs.
+- [Consultancy](https://www.fernandocomet.com/consultancy/): Communications, knowledge management, applied research and responsible AI adoption for digital transformation programs.
 - [Work](https://www.fernandocomet.com/work/): Case studies of projects where Fernando led the build.
 - [Web & AI](https://www.fernandocomet.com/services/): How Fernando works, from scoping to launch, and the full list of services.
 - [About](https://www.fernandocomet.com/about/): Bio, career path, teaching, digital nomad life, running and writing.

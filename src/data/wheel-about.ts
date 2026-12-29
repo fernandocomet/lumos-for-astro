@@ -54,10 +54,10 @@ export const wheelAbout: WheelNode[] = [
           text: "I started out shooting with an Olympus. Then I won a National Geographic photography competition, and the prize was my first Sony, an Alpha that I used for a long time. Later I moved to Canon, and I now shoot with an EOS 5D Mark III. I also took a Master's in Advanced Photography at Workshop Experience, where I deepened my technique.",
         },
         {
-          text: "I often shoot video, landscapes and nature, especially when I'm travelling the world. The Cormoranes project is a good example of my nature work. I'm also drawn to the street: night lights, crowds and architecture. On the more experimental side, I've tried steel wool photography and night photography.",
+          text: "I often shoot video, landscapes and nature, especially when I'm traveling the world. The Cormoranes project is a good example of my nature work. I'm also drawn to the street: night lights, crowds and architecture. On the more experimental side, I've tried steel wool photography and night photography.",
         },
         {
-          text: "Last year I bought a DJI Mini drone, got my licence and spent the whole summer flying. It was great fun, although sometimes you have to pay far more attention to the location and the flying conditions than to the flight itself.",
+          text: "Last year I bought a DJI Mini drone, got my license and spent the whole summer flying. It was great fun, although sometimes you have to pay far more attention to the location and the flying conditions than to the flight itself.",
         },
       ],
       links: [

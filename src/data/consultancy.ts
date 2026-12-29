@@ -1,7 +1,7 @@
 /**
  * Content for /consultancy/. Source copy: assets-src/consultancy-copy.md.
  * Local data, not Sanity: Consultancy isn't a service and doesn't appear in ServicesGrid.
- * British spelling on this page is intentional.
+ * American spelling, like the rest of the site.
  */
 import type { LocalMedia, MediaRatio, SectionButton } from "@/components/sections/types.ts";
 import type { StatItem } from "@/components/sections/Stats.astro";
@@ -25,16 +25,16 @@ const img = (src: ImageMetadata, alt: string): LocalMedia => ({ kind: "local", s
 
 export const consultancySeo = {
   path: "/consultancy/",
-  title: "Content, Knowledge & Research Consultant | Fernando Comet",
+  title: "Communications, Knowledge & Research | Fernando Comet",
   description:
-    "Content, knowledge management and research for digital transformation programmes, with responsible AI. Remote, in English and Spanish.",
-  ogTitle: "Content, Knowledge & Research for Digital Transformation",
-  serviceName: "Content, Knowledge & Research Consultancy",
+    "Communications, knowledge management and research for digital transformation programs, with responsible AI. Remote, in English and Spanish.",
+  ogTitle: "Communications, Knowledge & Research for Digital Transformation",
+  serviceName: "Communications, Knowledge & Research Consultancy",
   breadcrumb: "Consultancy",
-  serviceType: "Content, knowledge management and research consultancy",
+  serviceType: "Communications, knowledge management and research consultancy",
   areaServed: "Worldwide",
   availableLanguage: ["en", "es"],
-  audience: ["Development banks", "International organisations", "Governments"],
+  audience: ["Development banks", "International organizations", "Governments"],
   catalogName: "Consultancy services",
 };
 
@@ -49,8 +49,8 @@ export const consultancyTopics = [
 
 export const consultancyHero = {
   tag: "Consultancy",
-  title: "Content, knowledge & research for digital transformation",
-  text: "I help digital transformation programmes explain what they do, capture what they learn and put AI to work responsibly. I work with development banks, international organisations, governments and the teams that support them.",
+  title: "Communications, knowledge & research for digital transformation",
+  text: "I help digital transformation and development programs capture what they learn, explain what they do and build the AI tools that put that knowledge to work — for development banks, international organizations, governments and the teams that work with them.",
   image: img(heroImg, ""),
   buttons: [
     { label: "Let's talk", href: contactHref, external: true, emphasis: "primary" },
@@ -66,7 +66,7 @@ export interface ConsultancyOffer {
 const startWith = (o: ConsultancyOffer) => `Start with: ${o.name}. ${o.description}`;
 const offerComms: ConsultancyOffer = {
   name: "Communications Diagnostic",
-  description: "In about a week: a review of what exists, team interviews, audiences and key messages, and a prioritised six-month plan.",
+  description: "In about a week: a review of what exists, team interviews, audiences and key messages, and a prioritized six-month plan.",
 };
 const offerLessons: ConsultancyOffer = {
   name: "Lessons Learned Sprint",
@@ -74,7 +74,7 @@ const offerLessons: ConsultancyOffer = {
 };
 const offerWorkshop: ConsultancyOffer = {
   name: "AI Workshop",
-  description: "Half a day or a full day, built on your own use case, with a basic responsible-use guide. Or go further with a 4–8 week AI Adoption Programme.",
+  description: "Half a day or a full day, built on your own use case, with a basic responsible-use guide. Or go further with a 4–8 week AI Adoption Program.",
 };
 
 export interface ConsultancySection {
@@ -98,10 +98,10 @@ export interface ConsultancySection {
 export const consultancySections: ConsultancySection[] = [
   {
     tag: "The problem",
-    title: "Good programmes deserve to be understood",
+    title: "Good programs deserve to be understood",
     text: [
       "Digital transformation is technical, slow and easy to misread. Citizens don't see what they gain. Officials don't adopt what they don't understand. Funders can't find the results. And the lessons learned end up buried in reports nobody opens.",
-      "I work on that gap: between what a programme does and what people understand, between what a team learns and what the next project uses.",
+      "I work on that gap: between what a program does and what people understand, between what a team learns and what the next project uses.",
     ],
     image: img(problemImg, ""),
   },
@@ -110,7 +110,7 @@ export const consultancySections: ConsultancySection[] = [
     tag: "How I can help · 01",
     title: "Communications & Content Strategy",
     text: [
-      "Helping digital transformation programmes explain what they do, to the right people, at the right time.",
+      "Helping digital transformation programs explain what they do, to the right people, at the right time.",
       "Audience and message mapping, communication plans tied to project milestones, institutional content (articles, blogs, case studies, talking points, presentations, infographics), web content architecture and communication indicators.",
       startWith(offerComms),
     ],
@@ -132,8 +132,8 @@ export const consultancySections: ConsultancySection[] = [
     tag: "How I can help · 03",
     title: "Responsible AI Adoption",
     text: [
-      "Helping teams put AI to work with judgement: practical workflows, clear guidelines, real skills.",
-      "Hands-on workshops for communications and knowledge teams, AI-assisted workflows for research, writing and content management, responsible-use guidelines tailored to your organisation, and follow-up support.",
+      "Helping teams put AI to work with judgment: practical workflows, clear guidelines, real skills.",
+      "Hands-on workshops for communications and knowledge teams, AI-assisted workflows for research, writing and content management, responsible-use guidelines tailored to your organization, and follow-up support.",
       startWith(offerWorkshop),
     ],
     offer: offerWorkshop,
@@ -145,7 +145,7 @@ export const consultancySections: ConsultancySection[] = [
     text: [],
     list: [
       "Listen. I start with your team, your audiences and what already exists. No templates imposed from outside.",
-      "Research. Documents, data and evidence, synthesised so decisions rest on something solid.",
+      "Research. Documents, data and evidence, synthesized so decisions rest on something solid.",
       "Build. Plans, content and knowledge products, written for the people who will use them.",
       "Hand over. Clear formats, documentation and training, so your team can keep going without me.",
     ],
@@ -155,11 +155,11 @@ export const consultancySections: ConsultancySection[] = [
   },
   {
     tag: "Responsible AI",
-    title: "AI with judgement",
+    title: "AI with judgment",
     text: ["I use AI every day to research, structure and produce faster. These principles come with it:"],
     list: [
-      "Human judgement first. AI drafts and organises; people decide, check and sign.",
-      "Your data stays protected. No confidential information goes into AI tools without your organisation's approval.",
+      "Human judgment first. AI drafts and organizes; people decide, check and sign.",
+      "Your data stays protected. No confidential information goes into AI tools without your organization's approval.",
       "Sources you can check. Every claim traces back to a document you can open.",
       "Transparency. I tell you where and how AI was used in each deliverable.",
     ],
@@ -173,6 +173,10 @@ export const consultancyStats: StatItem[] = [
   { value: "6", label: "schools where I have trained adult professionals: KSchool, Universidad Europea, Neoland, ThePowerMBA, Ironhack and NorthCamp" },
   { value: "2", label: "working languages: Spanish (native) and English (professional)" },
 ];
+
+/** Line under the numbers. Text only: never add the IDB logo. */
+export const consultancyStatsNote =
+  "Currently supporting digital transformation operations at the Inter-American Development Bank (IDB).";
 
 /** Image section after the numbers. */
 export const consultancyBackground: ConsultancySection = {
@@ -195,7 +199,7 @@ export const consultancyFaqs: (FaqItem & { wheelName?: string })[] = [
     wheelName: "Consultant Role",
     question: "What do you do as a consultant?",
     answer:
-      "I help digital transformation programmes explain what they do and keep what they learn. I'm currently an external consultant for a multilateral development bank, working on digital content and communications strategy for digital transformation operations in Latin America. That covers communication plans, institutional content, knowledge management and web platforms.",
+      "I help digital transformation programs explain what they do and keep what they learn. I'm currently an external consultant for a multilateral development bank, working on digital content and communications strategy for digital transformation operations in Latin America. That covers communication plans, institutional content, knowledge management and web platforms.",
   },
   {
     _id: "consultancy-combined",
@@ -209,7 +213,7 @@ export const consultancyFaqs: (FaqItem & { wheelName?: string })[] = [
     wheelName: "PM4R and Teamwork",
     question: "How do you manage projects and work with a team?",
     answer:
-      "I use PM4R (Project Management for Results), a methodology created for development projects. We start from the results you need, then agree the plan, the schedule, who is responsible for what, the risks and who needs to be informed. I work as part of your team, alongside project leads, technical specialists, designers and institutional partners, so everyone knows what comes next.",
+      "I use PM4R (Project Management for Results), a methodology created for development projects. We start from the results you need, then agree on the plan, the schedule, who is responsible for what, the risks and who needs to be informed. I work as part of your team, alongside project leads, technical specialists, designers and institutional partners, so everyone knows what comes next.",
   },
   {
     _id: "consultancy-reports",
@@ -223,7 +227,7 @@ export const consultancyFaqs: (FaqItem & { wheelName?: string })[] = [
     wheelName: "AI in My Work",
     question: "How do you use AI in your work?",
     answer:
-      "To read faster, not to think for me. AI helps me compare long documents, organise evidence and prepare first drafts. I check the sources, make the decisions and sign the result. I only use your material in AI tools with your permission, and I tell you where AI was used. I can also teach your team to work this way.",
+      "To read faster, not to think for me. AI helps me compare long documents, organize evidence and prepare first drafts. I check the sources, make the decisions and sign the result. I only use your material in AI tools with your permission, and I tell you where AI was used. I can also teach your team to work this way.",
   },
   {
     _id: "consultancy-websites",
@@ -244,7 +248,7 @@ export const consultancyFaqs: (FaqItem & { wheelName?: string })[] = [
     _id: "consultancy-contracts",
     question: "What kind of contracts do you work with?",
     answer:
-      "Individual consultancy contracts, product-based contracts with development banks and international organisations, and expert roles within framework contracts led by consulting firms. For private organisations, fixed-price packages or a monthly retainer.",
+      "Individual consultancy contracts, product-based contracts with development banks and international organizations, and expert roles within framework contracts led by consulting firms. For private organizations, fixed-price packages or a monthly retainer.",
   },
   {
     _id: "consultancy-remote",
@@ -267,7 +271,7 @@ export const consultancyFaqs: (FaqItem & { wheelName?: string })[] = [
 ];
 
 export const consultancyCta = {
-  title: "Let's talk about your programme",
+  title: "Let's talk about your program",
   text: "Tell me what you need to explain, document or improve. I'll reply within two working days with a first idea of how I can help.",
   buttonLabel: "Let's talk on LinkedIn",
   buttonHref: contactHref,

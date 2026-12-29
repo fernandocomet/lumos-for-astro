@@ -23,9 +23,9 @@ export const person = {
   "@type": "Person",
   "@id": PERSON_ID,
   name: SITE_NAME,
-  jobTitle: "Content, Knowledge & Research Consultant and Design Engineer",
+  jobTitle: "Communications, Knowledge & Research Consultant and Design Engineer",
   description:
-    "Consultant in content, knowledge management and research for digital transformation programs, and Certified Webflow Expert building fast, accessible, AI-ready websites.",
+    "Consultant in communications, knowledge management and research for digital transformation programs, and Certified Webflow Expert building fast, accessible, AI-ready websites.",
   url: abs("/"),
   image: abs(OG_IMAGE.src),
   sameAs: socialLinks.map((l) => l.href),
