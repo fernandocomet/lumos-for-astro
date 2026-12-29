@@ -30,7 +30,7 @@ const { works, variant = "list", heading, exclude, limit, headingLevel = "h2", l
 const items = works
   .filter((w) => w.slug && w.name && w.slug !== exclude)
   .slice(0, limit ?? undefined);
-const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
+const itemLevel = heading || headingLevel === "h1" ? childLevel(headingLevel) : headingLevel;
 const isList = variant === "list";
 const isCards = variant === "cards" || variant === "slider";
 const cards = items.map((w) => ({

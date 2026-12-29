@@ -24,7 +24,7 @@ interface Props {
 
 const { services, heading, exclude, showImage = true, headingLevel = "h2", variant = "grid", label = "Services", reveal = false } = Astro.props;
 const items = services.filter((s) => s.slug && s.heroTitle && s.slug !== exclude);
-const itemLevel = heading ? childLevel(headingLevel) : headingLevel;
+const itemLevel = heading || headingLevel === "h1" ? childLevel(headingLevel) : headingLevel;
 const cards = items.map((s) => ({
   href: `/services/${s.slug}/`,
   title: s.heroTitle!,

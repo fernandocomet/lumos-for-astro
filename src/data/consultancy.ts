@@ -21,7 +21,7 @@ import backgroundImg from "@/assets/consultancy/background-portrait.jpg";
 const contactHref = socialLinks.find((l) => l.label === "LinkedIn")!.href;
 
 // Photos are decorative (alt="") except the portrait.
-const img = (src: ImageMetadata, alt: string): LocalMedia => ({ kind: "local", src, alt });
+const img = (src: ImageMetadata, alt: string) => ({ kind: "local", src, alt }) satisfies LocalMedia;
 
 export const consultancySeo = {
   path: "/consultancy/",

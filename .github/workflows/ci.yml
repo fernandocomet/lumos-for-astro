@@ -37,7 +37,10 @@ jobs:
 
       - run: npm run build
 
+      # Tests the Lumos template and its installer, so it only applies upstream:
+      # this repository is a finished site and can't be scaffolded.
       - name: Verify the version in freshly scaffolded sites
+        if: github.repository == 'lumosframework/lumos-for-astro'
         run: node .github/scripts/check-starter-version.mjs
 
       # The latest npm can require a newer Node than the template minimum.
