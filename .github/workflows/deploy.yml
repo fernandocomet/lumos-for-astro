@@ -7,6 +7,12 @@ on:
   # Manual "Run workflow" button (Actions → Deploy).
   workflow_dispatch:
 
+  # Once a month, on the 1st at 06:17 UTC. CDmon seems to switch FTP off when it
+  # goes unused, so this keeps it in use. It publishes whatever is in main and Sanity,
+  # and on January 1st it also rebuilds the footer year in the HTML.
+  schedule:
+    - cron: "17 6 1 * *"
+
   # To enable an automatic trigger, uncomment its block (keep the indentation).
 
   # 1. Every push to main, except changes only under these paths.
@@ -20,10 +26,6 @@ on:
   # 2. Sanity webhook (Sanity manage → API → Webhooks → GitHub repository_dispatch).
   # repository_dispatch:
   #   types: [sanity-publish]
-
-  # 3. January 1st, 06:00 UTC, so the footer year in the HTML is rebuilt.
-  # schedule:
-  #   - cron: "0 6 1 1 *"
 
 # One deploy at a time. A running upload finishes; the next one waits.
 concurrency:
@@ -53,7 +55,34 @@ jobs:
       - name: Build
         run: npm run build
 
+      # CDmon's FTP sometimes doesn't answer. If this fails, the steps below try once more.
       - name: Deploy over FTP
+        id: ftp
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp # server has no FTP over TLS
+          port: 21
+          local-dir: ./dist/
+          server-dir: /
+          # Dotfiles (.htaccess) are uploaded by default. This list replaces
+          # the default excludes; never add a "**/.*" pattern here.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+          # Never set dangerous-clean-slate: it deletes everything on the server.
+
+      - name: Wait before the second try
+        if: steps.ftp.outcome == 'failure'
+        run: sleep 60
+
+      # Same settings as the first try: change both together. If this fails, the run fails.
+      - name: Deploy over FTP (second try)
+        if: steps.ftp.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_SERVER }}

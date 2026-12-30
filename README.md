@@ -41,13 +41,14 @@ npm run dev
 
 **One-time setup.** In GitHub, go to Settings → Secrets and variables → Actions and add three repository secrets: `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
 
-**Run a deploy.** Actions → Deploy → Run workflow.
+**Run a deploy.** Actions → Deploy → Run workflow. If CDmon's FTP doesn't answer, it waits a minute and tries once more.
+
+**Monthly deploy.** It also runs on the 1st of each month, so CDmon doesn't switch FTP off for lack of use. It publishes whatever is in `main` and Sanity that day. GitHub pauses scheduled runs after 60 days without activity in a public repository; turn them back on from Actions → Deploy.
 
 **Turn on automatic deploys.** In `deploy.yml`, uncomment the trigger you want under `on:`:
 
 - `push` deploys on every push to `main` (ignoring changes only under `studio/`, `assets-src/` or Markdown files).
 - `repository_dispatch` deploys when Sanity content is published (needs the webhook below).
-- `schedule` rebuilds on January 1st so the footer year in the HTML is current.
 
 **Sanity webhook (later).**
 
