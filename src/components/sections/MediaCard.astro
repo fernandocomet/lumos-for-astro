@@ -74,7 +74,13 @@ const hasImage = image && (image.kind === "local" ? !!image.src : !!image.image?
     background-color: var(--background);
     color: var(--text);
   }
-  .media-card_chip.is-tag { font-size: var(--text-small); line-height: 1.4; }
+  /* Same pair as the main button: Coral in light mode, Lavender in dark, Graphite text on both. */
+  .media-card_chips .media-card_chip.is-tag {
+    background-color: var(--button-background);
+    color: var(--button-text);
+    font-size: var(--text-small);
+    line-height: 1.4;
+  }
   .media-card_chips :global(.is-title) {
     padding-block: var(--space-1);
     display: -webkit-box;

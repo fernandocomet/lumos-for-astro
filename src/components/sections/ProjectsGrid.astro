@@ -256,7 +256,13 @@ const formatDate = (d: string) =>
 
     .projects-grid_card { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; width: 100%; }
     .projects-grid_meta, .projects-grid_body { display: contents; }
-    .projects-grid_card .section-tag { order: 0; }
+    /* Same pair as the main button: Coral in light mode, Lavender in dark, Graphite text on both. */
+    .projects-grid_card .section-tag {
+      order: 0;
+      background-color: var(--button-background);
+      border-color: var(--button-background);
+      color: var(--button-text);
+    }
     .projects-grid_title { order: 1; margin: 0; }
     .projects-grid_tools { order: 2; }
     .projects-grid_card time { order: 3; }
