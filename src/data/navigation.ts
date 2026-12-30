@@ -3,6 +3,7 @@
  * Social icons: Fernando's own set in src/assets/icons/social-fc/.
  */
 import linkedin from "@/assets/icons/social-fc/white_linkedin.svg?raw";
+import github from "@/assets/icons/social-fc/white_github.svg?raw";
 import webflow from "@/assets/icons/social-fc/white_webflow.svg?raw";
 import medium from "@/assets/icons/social-fc/white_medium.svg?raw";
 import x from "@/assets/icons/social-fc/white_twitter.svg?raw";
@@ -39,6 +40,7 @@ const decorative = (svg: string) =>
 
 export const socialLinks: SocialItem[] = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/fernandocomet/", svg: decorative(linkedin) },
+  { label: "GitHub", href: "https://github.com/fernandocomet", svg: decorative(github) },
   { label: "Webflow", href: "https://webflow.com/@fernando-comet", svg: decorative(webflow) },
   { label: "Medium", href: "https://fernandocomet.medium.com/", svg: decorative(medium) },
   { label: "X", href: "https://twitter.com/fernandocomet", svg: decorative(x) },
